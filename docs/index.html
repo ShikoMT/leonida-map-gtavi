@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leonida Map — Mapa Interactivo 3D Oficial de GTA VI (PC & Android)</title>
+<link rel="icon" type="image/png" href="img/logo.png">
+<style>
+  :root {
+    --bg: #080614;
+    --bg2: #110c26;
+    --card: rgba(20, 15, 42, 0.72);
+    --card-solid: #140f2a;
+    --border: rgba(255, 255, 255, 0.11);
+    --pink: #ff4f9a;
+    --coral: #ff8c66;
+    --teal: #49e2a8;
+    --cyan: #5ce1ff;
+    --gold: #ffd166;
+    --violet: #a855f7;
+    --txt: #f4f6ff;
+    --muted: rgba(215, 223, 252, 0.72);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--txt);
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  /* Animated Vice City Aurora Background */
+  .bg-aurora {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden;
+    background: radial-gradient(circle at 18% 12%, rgba(255, 79, 154, 0.18), transparent 45%),
+                radial-gradient(circle at 82% 18%, rgba(73, 226, 168, 0.14), transparent 46%),
+                radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.16), transparent 52%),
+                linear-gradient(180deg, #090616 0%, #0e0a21 55%, #070512 100%);
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.36;
+    animation: floatOrb 18s ease-in-out infinite alternate;
+  }
+  .orb.o1 { width: 460px; height: 460px; left: -120px; top: -80px; background: var(--pink); }
+  .orb.o2 { width: 420px; height: 420px; right: -100px; top: 18%; background: var(--teal); animation-delay: -6s; }
+  .orb.o3 { width: 520px; height: 520px; left: 32%; bottom: -160px; background: var(--violet); animation-delay: -11s; }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(45px, -30px) scale(1.08); }
+    100% { transform: translate(-35px, 40px) scale(0.95); }
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, black 35%, transparent 82%);
+  }
+
+  /* Top Sticky Glass Navbar */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    background: rgba(10, 8, 22, 0.78);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-in {
+    max-width: 1200px; margin: 0 auto; padding: 13px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff;
+    font-weight: 900; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 10px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 22px rgba(255, 79, 154, 0.45);
+  }
+  .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .brand span em { font-style: normal; color: var(--teal); }
+  .nav-links { display: flex; align-items: center; gap: 22px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.03em; transition: color 0.18s;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta {
+    padding: 8px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 800;
+    color: #fff !important; text-decoration: none;
+    background: linear-gradient(90deg, var(--pink), #d946ef);
+    box-shadow: 0 4px 18px rgba(255, 79, 154, 0.42);
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(255, 79, 154, 0.62); }
+
+  /* Container & Reveal Animations */
+  section { max-width: 1200px; margin: 0 auto; padding: 76px 22px; }
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* HERO */
+  .hero {
+    padding-top: 64px; padding-bottom: 54px;
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 800;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    background: rgba(255, 79, 154, 0.14); border: 1px solid rgba(255, 79, 154, 0.45);
+    color: #ff9ec9; margin-bottom: 18px;
+  }
+  .eyebrow .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--teal);
+    box-shadow: 0 0 10px var(--teal); animation: pulseDot 1.8s infinite;
+  }
+  @keyframes pulseDot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.55; } }
+  h1 {
+    font-size: clamp(36px, 5vw, 58px); font-weight: 900; line-height: 1.04;
+    letter-spacing: -0.02em; margin-bottom: 18px;
+  }
+  .grad-text {
+    background: linear-gradient(95deg, #ff6fb0 0%, #ffb067 44%, #57f0be 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-lead {
+    font-size: 16.5px; color: var(--muted); max-width: 540px; margin-bottom: 28px;
+  }
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 13px 22px; border-radius: 12px; font-size: 14px; font-weight: 800;
+    text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .btn-pri {
+    background: linear-gradient(100deg, var(--pink), #e141a8 55%, var(--violet));
+    border-color: rgba(255, 160, 206, 0.5); color: #fff;
+    box-shadow: 0 10px 30px rgba(255, 79, 154, 0.36);
+  }
+  .btn-pri:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(255, 79, 154, 0.54); }
+  .btn-sec {
+    background: rgba(255,255,255,0.06); color: #fff;
+  }
+  .btn-sec:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(235, 240, 255, 0.88);
+  }
+
+  /* Hero 3D Interactive Device Stack */
+  .hero-stage {
+    position: relative; perspective: 1200px;
+  }
+  .stage-laptop {
+    position: relative; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 50px rgba(255, 79, 154, 0.22);
+    transform: rotateY(-7deg) rotateX(4deg);
+    transition: transform 0.45s cubic-bezier(.22,1,.36,1);
+    background: #0d0a1c;
+  }
+  .hero-stage:hover .stage-laptop { transform: rotateY(-1deg) rotateX(1deg) scale(1.015); }
+  .stage-bar {
+    height: 28px; padding: 0 12px; display: flex; align-items: center; gap: 7px;
+    background: rgba(18, 14, 36, 0.96); border-bottom: 1px solid rgba(255,255,255,0.09);
+  }
+  .stage-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .stage-bar span { margin-left: 8px; font-size: 11px; font-weight: 700; color: rgba(220,228,255,0.65); }
+  .stage-laptop img { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; }
+
+  .stage-phone {
+    position: absolute; right: -16px; bottom: -28px; width: 168px;
+    border-radius: 24px; padding: 6px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.28), rgba(255,79,154,0.35), rgba(73,226,168,0.25));
+    box-shadow: 0 24px 55px rgba(0,0,0,0.82);
+    animation: phoneFloat 5.2s ease-in-out infinite;
+  }
+  @keyframes phoneFloat { 0%,100% { transform: translateY(0) rotate(2deg); } 50% { transform: translateY(-10px) rotate(0.5deg); } }
+  .stage-phone img {
+    width: 100%; display: block; border-radius: 19px; aspect-ratio: 9/19.2; object-fit: cover;
+  }
+  .stage-pill {
+    position: absolute; left: -14px; bottom: 26px;
+    padding: 9px 14px; border-radius: 12px;
+    background: rgba(14, 12, 32, 0.94); border: 1px solid rgba(73, 226, 168, 0.55);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+    display: flex; align-items: center; gap: 10px;
+    animation: badgeFloat 4.4s ease-in-out infinite;
+  }
+  @keyframes badgeFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+  .stage-pill strong { display: block; font-size: 12.5px; color: #fff; }
+  .stage-pill small { font-size: 11px; color: var(--teal); font-weight: 700; }
+
+  /* Live Animated Stats Strip */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+    margin-top: 12px;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px 16px; text-align: center;
+    backdrop-filter: blur(12px);
+    transition: transform 0.22s, border-color 0.22s;
+  }
+  .stat-card:hover { transform: translateY(-4px); border-color: rgba(255, 79, 154, 0.5); }
+  .stat-num {
+    font-size: clamp(26px, 3vw, 36px); font-weight: 900; line-height: 1.1;
+    background: linear-gradient(120deg, #fff, #ffd4e8 50%, var(--teal));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-lbl { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 6px; letter-spacing: 0.03em; }
+
+  /* Section Headings */
+  .sec-head { text-align: center; max-width: 720px; margin: 0 auto 42px; }
+  .sec-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 900; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 10px;
+  }
+  h2 { font-size: clamp(28px, 3.8vw, 42px); font-weight: 900; line-height: 1.1; margin-bottom: 12px; }
+  .sec-head p { color: var(--muted); font-size: 15.5px; }
+
+  /* Interactive Screenshot Gallery Tabs */
+  .gallery-tabs {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px;
+  }
+  .g-tab {
+    padding: 10px 18px; border-radius: 99px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05); color: var(--muted);
+    font-size: 13px; font-weight: 800; cursor: pointer; transition: all 0.2s;
+  }
+  .g-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .g-tab.active {
+    background: linear-gradient(90deg, rgba(255,79,154,0.38), rgba(73,226,168,0.28));
+    border-color: var(--pink); color: #fff;
+    box-shadow: 0 6px 22px rgba(255, 79, 154, 0.28);
+  }
+  .gallery-frame {
+    position: relative; background: var(--card); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 20px; padding: 18px; overflow: hidden;
+    box-shadow: 0 26px 70px rgba(0,0,0,0.62);
+  }
+  .gallery-grid {
+    display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 22px; align-items: center;
+  }
+  .gallery-img-wrap {
+    border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);
+    background: #0a0818; position: relative;
+  }
+  .gallery-img-wrap img {
+    width: 100%; display: block; max-height: 500px; object-fit: contain;
+    transition: opacity 0.3s ease, transform 0.35s ease;
+  }
+  .gallery-img-wrap img.fading { opacity: 0.2; transform: scale(0.985); }
+  .gallery-caption h3 { font-size: 22px; font-weight: 900; margin-bottom: 10px; color: #fff; }
+  .gallery-caption p { color: var(--muted); font-size: 14.5px; margin-bottom: 16px; }
+  .g-bullets { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .g-bullets li {
+    display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; color: rgba(235,240,255,0.92);
+  }
+  .g-bullets li span { color: var(--teal); font-weight: 900; }
+
+  /* Bento Features Grid */
+  .bento {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  }
+  .b-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 24px 22px; position: relative; overflow: hidden;
+    backdrop-filter: blur(12px);
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .b-card:hover {
+    transform: translateY(-5px); border-color: rgba(255, 79, 154, 0.48);
+    box-shadow: 0 18px 46px rgba(0,0,0,0.52);
+  }
+  .b-card.wide { grid-column: span 2; }
+  .b-ico {
+    width: 46px; height: 46px; border-radius: 12px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    background: linear-gradient(135deg, rgba(255,79,154,0.22), rgba(73,226,168,0.18));
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .b-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .b-card p { font-size: 13.8px; color: var(--muted); }
+  .b-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .b-tag {
+    font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 6px;
+    background: rgba(73, 226, 168, 0.12); border: 1px solid rgba(73, 226, 168, 0.32);
+    color: #9ff7d6;
+  }
+  .b-tag.pink { background: rgba(255, 79, 154, 0.14); border-color: rgba(255, 79, 154, 0.35); color: #ffb3d5; }
+  .b-tag.gold { background: rgba(255, 209, 102, 0.14); border-color: rgba(255, 209, 102, 0.35); color: #ffe69c; }
+
+  /* Interactive Safe Codes Demo Widget */
+  .codes-wrap {
+    display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: center;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(20, 15, 42, 0.85) 55%, rgba(255, 79, 154, 0.10));
+    border: 1px solid rgba(73, 226, 168, 0.32); border-radius: 22px; padding: 30px;
+  }
+  .codes-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .code-chip {
+    background: rgba(12, 10, 26, 0.88); border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 12px; padding: 12px 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: transform 0.18s, border-color 0.18s, background 0.18s;
+  }
+  .code-chip:hover { transform: translateY(-2px); border-color: var(--teal); background: rgba(16, 46, 38, 0.6); }
+  .code-chip .cc-name { font-size: 12.5px; font-weight: 800; color: #fff; }
+  .code-chip .cc-sub { font-size: 11px; color: var(--muted); }
+  .code-chip .cc-num {
+    font-family: Consolas, monospace; font-size: 16px; font-weight: 900; letter-spacing: 0.1em;
+    color: var(--teal); background: rgba(52, 211, 153, 0.14); padding: 4px 9px; border-radius: 7px;
+  }
+
+  /* Official 331 Studio Renders Scrolling Marquee */
+  .marquee-wrap {
+    overflow: hidden; position: relative; padding: 10px 0;
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  }
+  .marquee-track {
+    display: flex; gap: 16px; width: max-content;
+    animation: scrollMarquee 28s linear infinite;
+  }
+  .marquee-track:hover { animation-play-state: paused; }
+  @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .ref-card {
+    width: 248px; flex-shrink: 0; border-radius: 14px; overflow: hidden;
+    background: var(--card-solid); border: 1px solid var(--border);
+  }
+  .ref-card img { width: 100%; height: 142px; object-fit: cover; display: block; }
+  .ref-card .rc-info { padding: 10px 12px; }
+  .ref-card .rc-cat { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); }
+  .ref-card .rc-name { font-size: 13.5px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+  /* Platform Comparison Cards (PC Rust + Android APK + Cloud R2) */
+  .plat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .plat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 26px 22px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .plat-card.featured {
+    border-color: rgba(255, 79, 154, 0.6);
+    background: linear-gradient(165deg, rgba(255,79,154,0.14), rgba(20,15,42,0.88) 52%);
+    box-shadow: 0 20px 50px rgba(255, 79, 154, 0.16);
+  }
+  .plat-badge {
+    align-self: flex-start; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 99px;
+    background: rgba(255,255,255,0.1); color: #fff;
+  }
+  .plat-card h3 { font-size: 21px; font-weight: 900; }
+  .plat-list { list-style: none; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .plat-list li { font-size: 13.5px; color: rgba(230,236,255,0.88); position: relative; padding-left: 18px; line-height: 1.45; }
+  .plat-list li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--teal); font-weight: 900; }
+  .plat-btn {
+    margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 14px; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 800;
+    color: #fff; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+    transition: transform 0.18s, background 0.18s, box-shadow 0.18s; cursor: pointer;
+  }
+  .plat-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.15); }
+  .plat-btn.pri {
+    background: linear-gradient(95deg, var(--pink), #d946ef);
+    border-color: rgba(255, 160, 206, 0.55); box-shadow: 0 8px 24px rgba(255, 79, 154, 0.34);
+  }
+  .plat-btn.teal {
+    background: rgba(73, 226, 168, 0.22); border-color: rgba(73, 226, 168, 0.6); color: #c2fce5;
+  }
+
+  /* Dedicated Download Hub Section */
+  .dl-box {
+    background: linear-gradient(135deg, rgba(255,79,154,0.16), rgba(20,15,42,0.92) 50%, rgba(73,226,168,0.14));
+    border: 1px solid rgba(255, 79, 154, 0.42); border-radius: 24px;
+    padding: 38px 30px; text-align: center;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.58);
+  }
+  .dl-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 26px 0 18px;
+  }
+  .dl-btn {
+    display: inline-flex; align-items: center; gap: 12px; text-align: left;
+    padding: 15px 24px; border-radius: 14px; text-decoration: none; color: #fff;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.07);
+    min-width: 245px; transition: transform 0.2s, box-shadow 0.2s, background 0.2s; cursor: pointer;
+  }
+  .dl-btn:hover { transform: translateY(-3px); background: rgba(255,255,255,0.14); }
+  .dl-btn.win {
+    background: linear-gradient(100deg, var(--pink), #d946ef 60%, var(--violet));
+    border-color: rgba(255, 170, 212, 0.6);
+    box-shadow: 0 12px 32px rgba(255, 79, 154, 0.38);
+  }
+  .dl-btn.win:hover { box-shadow: 0 18px 42px rgba(255, 79, 154, 0.58); }
+  .dl-btn.apk {
+    background: linear-gradient(100deg, rgba(16, 185, 129, 0.85), rgba(14, 165, 233, 0.72));
+    border-color: rgba(110, 231, 183, 0.65);
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.30);
+  }
+  .dl-btn.apk:hover { box-shadow: 0 18px 42px rgba(16, 185, 129, 0.50); }
+  .dl-btn .dl-ico { font-size: 26px; line-height: 1; }
+  .dl-btn strong { display: block; font-size: 15px; font-weight: 900; }
+  .dl-btn small { display: block; font-size: 11.5px; color: rgba(245, 248, 255, 0.84); font-weight: 600; }
+  .dl-note { font-size: 12.5px; color: var(--muted); max-width: 640px; margin: 0 auto; }
+
+  /* 3-Step Quickstart */
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px 20px; position: relative;
+  }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 10px; margin-bottom: 14px;
+    background: linear-gradient(135deg, var(--pink), var(--violet));
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;
+  }
+  .step-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+  .step-card p { font-size: 13.5px; color: var(--muted); }
+
+  /* Footer & Copy Toast */
+  footer {
+    border-top: 1px solid var(--border); padding: 36px 22px; text-align: center;
+    color: var(--muted); font-size: 13px;
+  }
+  footer strong { color: #fff; }
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    opacity: 0; pointer-events: none; z-index: 99;
+    padding: 11px 18px; border-radius: 99px; font-size: 13px; font-weight: 800;
+    background: rgba(14, 46, 38, 0.96); border: 1px solid var(--teal); color: #b9fae2;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65); transition: all 0.25s ease;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Key Unlock Modal for Private Cloud Downloads */
+  #key-modal-bg {
+    position: fixed; inset: 0; z-index: 120; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(6, 5, 16, 0.78); backdrop-filter: blur(8px);
+  }
+  #key-modal-bg.open { display: flex; }
+  .km-card {
+    width: 440px; max-width: 100%; border-radius: 18px; padding: 24px 22px;
+    background: linear-gradient(180deg, rgba(22, 18, 48, 0.98), rgba(12, 10, 28, 0.98));
+    border: 1px solid rgba(255, 77, 148, 0.42);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.75), 0 0 36px rgba(255, 77, 148, 0.16);
+  }
+  .km-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .km-head h3 { font-size: 18px; font-weight: 900; color: #fff; }
+  .km-close {
+    background: none; border: none; color: rgba(255,255,255,0.6); font-size: 24px;
+    cursor: pointer; line-height: 1; padding: 2px 6px;
+  }
+  .km-close:hover { color: #fff; }
+  .km-desc { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+  .km-input {
+    width: 100%; padding: 12px 14px; border-radius: 11px; font-size: 14px;
+    font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: #fff;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.2);
+    outline: none; margin-bottom: 10px;
+  }
+  .km-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(73,226,168,0.18); }
+  .km-err { font-size: 12.5px; color: #fda4af; min-height: 18px; margin-bottom: 10px; font-weight: 700; }
+  .km-go {
+    width: 100%; padding: 12px 16px; border-radius: 11px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--pink), var(--violet)); color: #fff;
+    font-weight: 800; font-size: 14px; transition: transform 0.15s, opacity 0.15s;
+  }
+  .km-go:hover { transform: translateY(-1px); }
+  .km-go:disabled { opacity: 0.6; cursor: wait; }
+  .km-foot { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; }
+  .km-foot a { color: var(--cyan); text-decoration: none; }
+  .km-foot a:hover { text-decoration: underline; }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .hero, .gallery-grid, .codes-wrap { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .bento, .plat-grid, .steps-grid { grid-template-columns: 1fr; }
+    .b-card.wide { grid-column: span 1; }
+    .stage-phone { width: 128px; right: 4px; bottom: -18px; }
+    .nav-links a:not(.nav-cta) { display: none; }
+  }
+  @media (max-width: 560px) {
+    .codes-list { grid-template-columns: 1fr; }
+    .stage-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-aurora">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
+<div class="bg-grid"></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="#inicio">
+      <div class="brand-badge"><img src="img/logo.png" alt="Leonida Map"></div>
+      <span>LEONIDA <em>MAP</em></span>
+    </a>
+    <div class="nav-links">
+      <a href="#capturas">Capturas</a>
+      <a href="#funciones">Qué incluye</a>
+      <a href="#claves">Claves</a>
+      <a href="#plataformas">PC & Android</a>
+      <a class="nav-cta" href="#descargar">⬇ Descargar</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="reveal">
+    <div class="eyebrow"><span class="dot"></span> Mapa Oficial 1:1 · GTA VI (PC & Android)</div>
+    <h1>Todo <span class="grad-text">Leonida</span> en 2D y 3D, en vivo en tu PC y tu celular.</h1>
+    <p class="hero-lead">
+      El mapa interactivo definitivo de GTA VI: geometría oficial en 3D, rastreo GPS en tiempo real, waypoints bidireccionales, 331 fotos oficiales de referencia, claves de cajas fuertes y puertas, 100% offline y sincronizado por Wi-Fi.
+    </p>
+    <div class="hero-btns">
+      <a class="btn btn-pri" href="#descargar">⬇ Descargar App (PC & Android)</a>
+      <a class="btn btn-sec" href="#capturas">✨ Ver capturas reales</a>
+    </div>
+    <div class="hero-chips">
+      <span class="chip">🦀 Nativa en Rust (8.8 MB)</span>
+      <span class="chip">📱 APK Android Offline</span>
+      <span class="chip">🌙 Día / Noche en vivo</span>
+      <span class="chip">🔑 Claves oficiales</span>
+      <span class="chip">☁️ Updates Cloudflare + GitHub</span>
+    </div>
+  </div>
+
+  <div class="hero-stage reveal">
+    <div class="stage-laptop">
+      <div class="stage-bar">
+        <div class="stage-dot" style="background:#ff5f57"></div>
+        <div class="stage-dot" style="background:#febc2e"></div>
+        <div class="stage-dot" style="background:#28c840"></div>
+        <span>Leonida Map — Mapa Interactivo 3D (Rust)</span>
+      </div>
+      <img src="img/shot_3d_day.png" alt="Mapa 3D interactivo de Leonida en PC">
+    </div>
+    <div class="stage-phone">
+      <img src="img/shot_mobile_night.png" alt="App Android Leonida Map en modo noche">
+    </div>
+    <div class="stage-pill">
+      <span style="font-size:20px">📡</span>
+      <div>
+        <strong>GPS en vivo + Waypoints</strong>
+        <small>PC ↔ GTA VI ↔ Android Wi-Fi</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANIMATED COUNTERS -->
+<section style="padding-top:16px;padding-bottom:32px">
+  <div class="stats-grid reveal">
+    <div class="stat-card">
+      <div class="stat-num" data-target="4913">0</div>
+      <div class="stat-lbl">Puntos y secretos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="331">0</div>
+      <div class="stat-lbl">Fotos oficiales GTA VI</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="191">0</div>
+      <div class="stat-lbl">Vehículos únicos exactos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="74">0</div>
+      <div class="stat-lbl">Armas únicas + 25 perdibles</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="25">0</div>
+      <div class="stat-lbl">Claves de cajas y puertas</div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE SCREENSHOT GALLERY -->
+<section id="capturas">
+  <div class="sec-head reveal">
+    <span class="sec-tag">Capturas reales de la app</span>
+    <h2>Explorá cada modo en acción</h2>
+    <p>Tocá las pestañas para ver el mapa real funcionando en 3D de día, 3D de noche con claves, vista 2D por condados y la app nativa de Android.</p>
+  </div>
+
+  <div class="gallery-tabs reveal">
+    <button class="g-tab active" data-slide="0">🌆 Noche 3D + Claves</button>
+    <button class="g-tab" data-slide="1">☀️ Día 3D + GPS Destino</button>
+    <button class="g-tab" data-slide="2">🗺️ 2D Condados + Barrios</button>
+    <button class="g-tab" data-slide="3">🐾 Legendarios + Caza</button>
+    <button class="g-tab" data-slide="4">📱 App Android + Updates</button>
+    <button class="g-tab" data-slide="5">📸 Tarjeta Móvil + Fotos</button>
+  </div>
+
+  <div class="gallery-frame reveal">
+    <div class="gallery-grid">
+      <div class="gallery-img-wrap">
+        <img id="gal-img" src="img/shot_3d_night_code.png" alt="Captura del mapa Leonida Map">
+      </div>
+      <div class="gallery-caption">
+        <h3 id="gal-title">Modo Noche 3D y Claves Oficiales</h3>
+        <p id="gal-desc">Al hacer zoom, la cámara pasa sola de 2D a 3D con edificios reales. Cada joyería, banco, caja fuerte y depósito muestra su clave oficial con botón para copiar.</p>
+        <ul class="g-bullets" id="gal-bullets">
+          <li><span>✦</span> Transición automática 2D ↔ 3D como el mapa de pausa de GTA VI</li>
+          <li><span>✦</span> Paleta Día / Atardecer / Noche sincronizada con el reloj del juego</li>
+          <li><span>✦</span> Buscador instantáneo por nombre, barrio, calle o número de clave</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES BENTO GRID -->
+<section id="funciones">
+  <div class="sec-head reveal">
+    <span class="sec-tag">Todo en una sola herramienta</span>
+    <h2>Pensado para completar el 100% sin perderte nada</h2>
+    <p>Cada detalle del mapa está pensado para jugar cómodo, ya sea con dos monitores, en un solo monitor o con el teléfono al lado.</p>
+  </div>
+
+  <div class="bento">
+    <div class="b-card wide reveal">
+      <div class="b-ico">📡</div>
+      <h3>Rastreo GPS en vivo y Waypoints bidireccionales</h3>
+      <p>Instalá el mod de VISE en 1 clic desde la app de PC. Ves tu flecha moviéndose en tiempo real, tu estela recorrida, la hora exacta del juego y un <b>Radar de Cercanía</b> que te avisa cuando pasás a menos de 220 m de un coleccionable sin encontrar. Si fijás un punto en el mapa (en PC o desde el celular), aparece el waypoint GPS directo adentro de GTA VI.</p>
+      <div class="b-tags">
+        <span class="b-tag">Instalador 1 clic</span>
+        <span class="b-tag pink">Fijar destino en GTA VI</span>
+        <span class="b-tag gold">Radar 220 m con alerta</span>
+      </div>
+    </div>
+
+    <div class="b-card reveal">
+      <div class="b-ico">📌</div>
+      <h3>Modo Ventana Flotante (1 monitor)</h3>
+      <p>Activá <b>Siempre arriba</b>, regulá la <b>transparencia</b> de la ventana y usá el atajo global <b>Ctrl + Shift + M</b> para mostrar u ocultar el mapa encima del juego al instante.</p>
+      <div class="b-tags">
+        <span class="b-tag pink">Ctrl+Shift+M</span>
+        <span class="b-tag">Transparencia</span>
+      </div>
+    </div>
+
+    <div class="b-card reveal">
+      <div class="b-ico">⚠️</div>
+      <h3>Perdibles por Capítulo y Subfiltros</h3>
+      <p>Filtrá los <b>25 objetos y encargos perdibles</b> por capítulo (Prólogo a Cap. 5), vehículos únicos por método (Garaje, Guarida amarilla, Evento, Misión), armas únicas y los 8 animales legendarios.</p>
+      <div class="b-tags">
+        <span class="b-tag gold">Prólogo → Cap. 5</span>
+        <span class="b-tag">Ocultar encontrados</span>
+      </div>
+    </div>
+
+    <div class="b-card reveal">
+      <div class="b-ico">📸</div>
+      <h3>331 Fotos Oficiales + Tus Capturas</h3>
+      <p>Cada vehículo único, arma, guarida, salto y animal legendario trae su <b>render oficial del compendio de GTA VI</b>. Además podés pegar tu propia captura con <b>Ctrl + V</b> o subirla desde el celular y sumar notas.</p>
+      <div class="b-tags">
+        <span class="b-tag">331 renders oficiales</span>
+        <span class="b-tag pink">Pegar con Ctrl+V</span>
+      </div>
+    </div>
+
+    <div class="b-card reveal">
+      <div class="b-ico">🛡️</div>
+      <h3>Host Wi-Fi Integrado + Firewall 1 clic</h3>
+      <p>La app de PC trae su propio servidor Wi-Fi en Rust: tocás <b>📱 CELU → Abrir Firewall → Iniciar Host</b> y tu teléfono (o el de un amigo) se conecta solo sin instalar Node.js ni escribir IPs.</p>
+      <div class="b-tags">
+        <span class="b-tag">Cero configuración</span>
+        <span class="b-tag gold">Auto-búsqueda Wi-Fi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFICIAL STUDIO RENDERS MARQUEE -->
+<section style="padding-top:10px;padding-bottom:48px">
+  <div class="sec-head reveal" style="margin-bottom:26px">
+    <span class="sec-tag">Compendio visual integrado</span>
+    <h2>Mirá exactamente qué tenés que buscar</h2>
+    <p>331 imágenes oficiales de vehículos únicos, armas, animales legendarios y guaridas incluidas offline dentro de la app.</p>
+  </div>
+  <div class="marquee-wrap reveal">
+    <div class="marquee-track" id="marquee-track">
+      <div class="ref-card"><img src="img/ref_1.jpg" alt="Elegy de derrapes"><div class="rc-info"><div class="rc-cat">Vehículo Único · Garaje</div><div class="rc-name">Elegy de derrapes</div></div></div>
+      <div class="ref-card"><img src="img/ref_2.jpg" alt="Emerus Purple Drank"><div class="rc-info"><div class="rc-cat">Vehículo Único · Guarida</div><div class="rc-name">Emerus Purple Drank</div></div></div>
+      <div class="ref-card"><img src="img/ref_3.jpg" alt="Volatus Atlántico"><div class="rc-info"><div class="rc-cat">Aeronave Única · Hangar</div><div class="rc-name">Volatus Atlántico</div></div></div>
+      <div class="ref-card"><img src="img/ref_4.jpg" alt="Pantera Legendaria"><div class="rc-info"><div class="rc-cat">Animal Legendario · Big Pine</div><div class="rc-name">Pantera Legendaria</div></div></div>
+      <div class="ref-card"><img src="img/ref_5.jpg" alt="Caimán Legendario"><div class="rc-info"><div class="rc-cat">Animal Legendario · Pantano</div><div class="rc-name">Caimán Legendario</div></div></div>
+      <div class="ref-card"><img src="img/ref_6.jpg" alt="Rifle Táctico Kingfishers"><div class="rc-info"><div class="rc-cat">Arma Única · Guarida</div><div class="rc-name">Rifle Táctico Pantano</div></div></div>
+      <!-- Duplicate for seamless infinite loop -->
+      <div class="ref-card"><img src="img/ref_1.jpg" alt="Elegy de derrapes"><div class="rc-info"><div class="rc-cat">Vehículo Único · Garaje</div><div class="rc-name">Elegy de derrapes</div></div></div>
+      <div class="ref-card"><img src="img/ref_2.jpg" alt="Emerus Purple Drank"><div class="rc-info"><div class="rc-cat">Vehículo Único · Guarida</div><div class="rc-name">Emerus Purple Drank</div></div></div>
+      <div class="ref-card"><img src="img/ref_3.jpg" alt="Volatus Atlántico"><div class="rc-info"><div class="rc-cat">Aeronave Única · Hangar</div><div class="rc-name">Volatus Atlántico</div></div></div>
+      <div class="ref-card"><img src="img/ref_4.jpg" alt="Pantera Legendaria"><div class="rc-info"><div class="rc-cat">Animal Legendario · Big Pine</div><div class="rc-name">Pantera Legendaria</div></div></div>
+      <div class="ref-card"><img src="img/ref_5.jpg" alt="Caimán Legendario"><div class="rc-info"><div class="rc-cat">Animal Legendario · Pantano</div><div class="rc-name">Caimán Legendario</div></div></div>
+      <div class="ref-card"><img src="img/ref_6.jpg" alt="Rifle Táctico Kingfishers"><div class="rc-info"><div class="rc-cat">Arma Única · Guarida</div><div class="rc-name">Rifle Táctico Pantano</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE SAFE & DOOR CODES PREVIEW -->
+<section id="claves">
+  <div class="codes-wrap reveal">
+    <div>
+      <span class="sec-tag">🔑 Nuevo subfiltro "Con Clave"</span>
+      <h2 style="font-size:32px;margin-bottom:12px">Claves oficiales de cajas fuertes, puertas y garajes</h2>
+      <p style="color:var(--muted);font-size:14.5px;margin-bottom:16px">
+        Todos los códigos de joyerías de Yasmani, bancos Fleeca, almacenes de Brian, garajes de vehículos únicos e instalaciones secretas, ubicados en el mapa y listos para copiar en 1 clic.
+      </p>
+      <p style="font-size:12.5px;color:var(--teal);font-weight:700">👆 Hacé clic en cualquier tarjeta de prueba para copiar el código:</p>
+    </div>
+    <div class="codes-list">
+      <div class="code-chip" data-code="5853">
+        <div><div class="cc-name">Rococo Rich</div><div class="cc-sub">Ocean Beach · Reloj Novak</div></div>
+        <div class="cc-num">5853</div>
+      </div>
+      <div class="code-chip" data-code="9283">
+        <div><div class="cc-name">Fleeca Ocean Beach</div><div class="cc-sub">Sala trasera · Banco</div></div>
+        <div class="cc-num">9283</div>
+      </div>
+      <div class="code-chip" data-code="7700">
+        <div><div class="cc-name">Almacenes de Brian</div><div class="cc-sub">Hamlet & Isla Tropical</div></div>
+        <div class="cc-num">7700</div>
+      </div>
+      <div class="code-chip" data-code="2404#">
+        <div><div class="cc-name">Escondite Savannah</div><div class="cc-sub">Waxman Island · V12</div></div>
+        <div class="cc-num">2404#</div>
+      </div>
+      <div class="code-chip" data-code="92665">
+        <div><div class="cc-name">Almacén de Vanessa</div><div class="cc-sub">La Perle · Growler único</div></div>
+        <div class="cc-num">92665</div>
+      </div>
+      <div class="code-chip" data-code="80085">
+        <div><div class="cc-name">Burg Industries</div><div class="cc-sub">Estación submarina</div></div>
+        <div class="cc-num">80085</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<section id="plataformas">
+  <div class="sec-head reveal">
+    <span class="sec-tag">Ecosistema completo</span>
+    <h2>Un mismo mapa en Windows, Android y la Nube</h2>
+    <p>Rápido, liviano y 100% sincronizado entre todos tus dispositivos.</p>
+  </div>
+
+  <div class="plat-grid reveal">
+    <div class="plat-card featured">
+      <span class="plat-badge" style="background:rgba(255,79,154,0.3);color:#ffc7e0">💻 Windows Nativa · Rust</span>
+      <h3>Leonida Map PC</h3>
+      <ul class="plat-list">
+        <li>App nativa liviana en Rust + Tauri (8,8 MB, sin Electron pesado)</li>
+        <li>Instalador 1 clic del mod de GTA VI (VISE)</li>
+        <li>Ventana flotante transparente + atajo <b>Ctrl+Shift+M</b></li>
+        <li><b>Host Wi-Fi integrado</b> + botón de Firewall en 1 clic</li>
+        <li>Aviso automático de actualizaciones + auto-update de <b>.exe</b></li>
+      </ul>
+      <a class="plat-btn pri js-dl-win" href="#descargar">⬇ Descargar Instalador Windows (.exe · 45 MB)</a>
+    </div>
+
+    <div class="plat-card">
+      <span class="plat-badge" style="background:rgba(73,226,168,0.22);color:#9ff7d6">📱 Android · APK Offline</span>
+      <h3>Leonida Map Móvil</h3>
+      <ul class="plat-list">
+        <li>APK firmado 100% offline (55,9 MB con mapa 3D + 331 fotos)</li>
+        <li>Optimizado para celular (sin blur pesado + Modo Ultra-Fluido)</li>
+        <li><b>📡 Búsqueda automática de tu PC</b> en el Wi-Fi</li>
+        <li>GPS en vivo de GTA VI y fijar destinos desde el teléfono</li>
+        <li>Actualizaciones OTA rápidas sin reinstalar el APK</li>
+      </ul>
+      <a class="plat-btn teal js-dl-apk" href="#descargar">⬇ Descargar Android (.apk · 55,9 MB)</a>
+    </div>
+
+    <div class="plat-card">
+      <span class="plat-badge" style="background:rgba(92,225,255,0.2);color:#bae6fd">☁️ Privado · Cloudflare + GitHub</span>
+      <h3>Updates en la Nube</h3>
+      <ul class="plat-list">
+        <li>Servidor privado protegido con <b>clave secreta</b></li>
+        <li>100% gratis (Cloudflare Workers + GitHub Releases 24/7)</li>
+        <li>Publicación incremental en 1 clic desde tu PC</li>
+        <li>Notificación automática <b>🔔</b> en PC y Android</li>
+        <li>Funciona para vos y tus amigos aunque tu PC esté apagada</li>
+      </ul>
+      <a class="plat-btn js-open-web" href="#descargar">🌐 Abrir versión Web Móvil</a>
+    </div>
+  </div>
+</section>
+
+<!-- DEDICATED DOWNLOAD HUB -->
+<section id="descargar" style="padding-top:24px;padding-bottom:44px">
+  <div class="dl-box reveal">
+    <span class="sec-tag">Descarga directa</span>
+    <h2 style="margin-bottom:10px">Bajá <span class="grad-text">Leonida Map</span> ahora</h2>
+    <p style="color:var(--muted);font-size:15px;max-width:600px;margin:0 auto">
+      Elegí tu plataforma. El instalador de Windows crea el acceso directo en el Escritorio y ya trae el mapa 3D completo + updates configurados; el APK de Android funciona 100% offline.
+    </p>
+    <div class="dl-actions">
+      <a class="dl-btn win js-dl-win" href="#descargar">
+        <span class="dl-ico">💻</span>
+        <span><strong>Descargar para Windows</strong><small>Instalador Oficial (.exe · 45 MB · con acceso directo)</small></span>
+      </a>
+      <a class="dl-btn apk js-dl-apk" href="#descargar">
+        <span class="dl-ico">📱</span>
+        <span><strong>Descargar para Android</strong><small>Leonida Map (.apk Offline · 55,9 MB)</small></span>
+      </a>
+      <a class="dl-btn js-open-web" href="#descargar">
+        <span class="dl-ico">🌐</span>
+        <span><strong>Abrir en el Navegador</strong><small>Mapa Interactivo 3D instantáneo</small></span>
+      </a>
+      <a class="dl-btn" href="https://github.com/ShikoMT/leonida-map-gtavi" target="_blank" rel="noopener">
+        <span class="dl-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></span>
+        <span><strong>Ver en GitHub</strong><small>Código fuente, Releases y guía del mod</small></span>
+      </a>
+    </div>
+    <p class="dl-note" id="dl-status-note">
+      💡 En Windows: abrí <b>Leonida Map - Instalador.exe</b>, dale <b>Siguiente → Instalar</b> y te crea el acceso directo en el Escritorio automáticamente. En Android: instalá el <b>.apk</b> directamente.
+    </p>
+  </div>
+</section>
+
+<!-- 3 STEPS TO START -->
+<section id="empezar">
+  <div class="sec-head reveal">
+    <span class="sec-tag">Listo en 2 minutos</span>
+    <h2>Cómo arrancarlo en tu PC y tu teléfono</h2>
+  </div>
+  <div class="steps-grid reveal">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3>Abrí la App en Windows</h3>
+      <p>Ejecutá <b>Leonida Map - Mapa Interactivo.exe</b> y tocá <b>MOD → Instalar Mod</b> para vincular tu carpeta de GTA VI (VISE) con el GPS en vivo y el reloj del juego.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3>Activá el Host Wi-Fi</h3>
+      <p>Tocá <b>📱 CELU</b> arriba, habilitá el puerto con <b>🛡️ Abrir puerto en Firewall</b> una sola vez y dale a <b>▶ Iniciar Host Wi-Fi</b>.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3>Conectá tu Android</h3>
+      <p>Instalá el <b>.apk</b>, tocá <b>🔄 PC → 📡 Buscar PC automáticamente en mi Wi-Fi</b> ¡y listo! Ya tenés el mapa 3D, las claves y el GPS en vivo en la mano.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>Leonida Map — Mapa Interactivo 3D de GTA VI</strong><br>
+  Hecho con Rust, Three.js, Android WebView, Cloudflare y GitHub · 4.913 ubicaciones · 331 fotos oficiales · 25 claves verificadas.
+</footer>
+
+<div id="toast">🔑 Código copiado</div>
+
+<div id="key-modal-bg" role="dialog" aria-modal="true" aria-labelledby="km-title">
+  <div class="km-card">
+    <div class="km-head">
+      <h3 id="km-title">🔑 Clave de acceso para descargar</h3>
+      <button class="km-close" id="km-close" aria-label="Cerrar">&times;</button>
+    </div>
+    <p class="km-desc">
+      Las descargas directas están protegidas con clave privada. Pegá la clave que te compartieron (empieza con <b>LND-</b>) una sola vez y arranca la descarga al toque:
+    </p>
+    <input class="km-input" id="km-input" type="text" placeholder="LND-XXXXXXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false" />
+    <div class="km-err" id="km-err"></div>
+    <button class="km-go" id="km-go">🔓 Desbloquear y Descargar</button>
+    <div class="km-foot">
+      ¿Preferís bajar desde GitHub? <a href="https://github.com/ShikoMT/leonida-map-gtavi/releases/latest" target="_blank" rel="noopener">Abrir GitHub Releases</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 1. Scroll-reveal animations
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // 2. Animated number counters
+  const counterIo = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const el = e.target;
+      const target = +el.dataset.target;
+      const dur = 1150;
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * ease).toLocaleString('es-AR');
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      counterIo.unobserve(el);
+    }
+  }, { threshold: 0.4 });
+  document.querySelectorAll('.stat-num[data-target]').forEach(el => counterIo.observe(el));
+
+  // 3. Interactive screenshot gallery
+  const SLIDES = [
+    {
+      img: 'img/shot_3d_night_code.png',
+      fallback: 'img/shot_3d_day.png',
+      title: 'Modo Noche 3D y Claves Oficiales',
+      desc: 'Al acercarte, la vista se inclina automáticamente a 3D con los edificios reales de Leonida. Cada joyería, banco, caja fuerte y depósito muestra su clave oficial lista para copiar.',
+      bullets: [
+        'Transición automática 2D ↔ 3D idéntica al mapa de pausa del juego',
+        'Banner destacado con clave oficial + botón Copiar en 1 clic',
+        'Buscador instantáneo por nombre, barrio, calle o número de clave'
+      ]
+    },
+    {
+      img: 'img/shot_3d_day.png',
+      title: 'Modo Día 3D y Destino GPS Bidireccional',
+      desc: 'Paleta de día sincronizada automáticamente con el reloj interno de GTA VI (o la hora de Windows si el juego está cerrado), con columna GPS y rutas en vivo.',
+      bullets: [
+        'Fijá cualquier punto del mapa y aparece al instante en el GPS de GTA VI',
+        'El GPS que pongas dentro del juego también se dibuja acá',
+        'Indicador de calle actual, altura, coordenadas y distancia a tu jugador'
+      ]
+    },
+    {
+      img: 'img/shot_2d_counties.png',
+      title: 'Vista 2D Completa con Condados y Barrios',
+      desc: 'Los 5 condados de Leonida con líneas divisorias punteadas y menú desplegable superior para volar directo a cualquier ciudad, isla, barrio o punto clave.',
+      bullets: [
+        'Vice-Dale, Kelly, Lummox, Leonard y Mariana con navegación rápida',
+        'Íconos oficiales extraídos 1:1 del mapa del juego',
+        'Filtros por categoría y contador global de progreso con ocultado de encontrados'
+      ]
+    },
+    {
+      img: 'img/shot_legendary.png',
+      title: '8 Animales Legendarios, Pesca, Caza y Secretos',
+      desc: 'Subfiltros dedicados para elegir exactamente qué querés buscar: los 8 animales legendarios de Leonida, zonas de pesca, caza, guaridas enemigas y perdibles por capítulo.',
+      bullets: [
+        'Guías claras y naturales explicando cómo conseguir cada ítem y pasos previos',
+        'Botón "Más cercano sin encontrar" para optimizar tu recorrido',
+        'Circuito guiado paso a paso del Portal de Vice City (1 → 12)'
+      ]
+    },
+    {
+      img: 'img/shot_mobile_night.png',
+      title: 'App Android Nativa + Avisos de Actualización',
+      desc: 'Diseñada especialmente para pantalla táctil con botones flotantes, optimización de batería y GPU, GPS en vivo por Wi-Fi y notificación automática cuando hay novedades.',
+      bullets: [
+        'Funciona 100% offline con todo el mapa 3D y 331 fotos integradas',
+        'Banner automático de actualización (Cloudflare R2 o PC local)',
+        'Búsqueda automática de tu PC en el Wi-Fi sin escribir direcciones IP'
+      ]
+    },
+    {
+      img: 'img/shot_mobile_card.png',
+      title: 'Tarjeta Móvil con Referencia Oficial y Capturas',
+      desc: 'Tarjeta inferior compacta que deja libre la mitad superior del mapa para ver el pin exacto, con foto oficial de estudio, tus notas propias y opción de subir captura.',
+      bullets: [
+        'Foto oficial del compendio + pestaña para alternar con tu captura in-game',
+        'Marcá como encontrado en 1 toque y sincronizá tu progreso con la PC',
+        'Modo Ultra-Fluido opcional para máximos FPS en cualquier celular'
+      ]
+    }
+  ];
+
+  const galImg = document.getElementById('gal-img');
+  const galTitle = document.getElementById('gal-title');
+  const galDesc = document.getElementById('gal-desc');
+  const galBullets = document.getElementById('gal-bullets');
+  galImg.onerror = () => { if (galImg.dataset.fb) galImg.src = galImg.dataset.fb; };
+
+  function showSlide(idx) {
+    const s = SLIDES[idx];
+    document.querySelectorAll('.g-tab').forEach((b, i) => b.classList.toggle('active', i === idx));
+    galImg.classList.add('fading');
+    setTimeout(() => {
+      galImg.dataset.fb = s.fallback || '';
+      galImg.src = s.img;
+      galTitle.textContent = s.title;
+      galDesc.textContent = s.desc;
+      galBullets.innerHTML = s.bullets.map(b => `<li><span>✦</span> ${b}</li>`).join('');
+      galImg.classList.remove('fading');
+    }, 150);
+  }
+  document.querySelectorAll('.g-tab').forEach(btn => {
+    btn.onclick = () => showSlide(+btn.dataset.slide);
+  });
+
+  // 4. Interactive copyable safe codes demo
+  const toastEl = document.getElementById('toast');
+  let toastTid = null;
+  document.querySelectorAll('.code-chip').forEach(chip => {
+    chip.onclick = () => {
+      const code = chip.dataset.code;
+      try { navigator.clipboard && navigator.clipboard.writeText(code); } catch {}
+      toastEl.textContent = `🔑 Clave ${code} copiada al portapapeles`;
+      toastEl.classList.add('show');
+      clearTimeout(toastTid);
+      toastTid = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    };
+  });
+
+  // 5. Smart download links + private key unlock modal (never downloads a 403 JSON!)
+  (function wireDownloadLinks() {
+    const isFile = location.protocol === 'file:';
+    const isCloud = !isFile && /workers\.dev$/i.test(location.hostname);
+    const STORAGE_KEY = 'leonida_dl_access_key_v1';
+    const urlKey = (new URLSearchParams(location.search).get('key') || '').trim();
+    if (urlKey) {
+      try { localStorage.setItem(STORAGE_KEY, urlKey); } catch {}
+    }
+    let activeKey = urlKey;
+    if (!activeKey) {
+      try { activeKey = (localStorage.getItem(STORAGE_KEY) || '').trim(); } catch {}
+    }
+
+    const modalBg = document.getElementById('key-modal-bg');
+    const kmInput = document.getElementById('km-input');
+    const kmErr = document.getElementById('km-err');
+    const kmGo = document.getElementById('km-go');
+    const kmClose = document.getElementById('km-close');
+    const noteEl = document.getElementById('dl-status-note');
+    let pendingTarget = null;
+
+    function buildHref(kind) {
+      if (isFile) {
+        if (kind === 'win') return '../Mapa Leonida App/release/Leonida Map - Instalador.exe';
+        if (kind === 'apk') return '../Mapa Leonida Android/release/Leonida Map - Mapa Interactivo.apk';
+        return '../Extraer mapa 3D/visor_gtavi.html';
+      }
+      if (!isCloud) {
+        if (kind === 'win') return '/download/installer';
+        if (kind === 'apk') return '/download/android';
+        return '/mobile';
+      }
+      const qs = activeKey ? ('?key=' + encodeURIComponent(activeKey)) : '';
+      if (kind === 'win') return '/download/installer' + qs;
+      if (kind === 'apk') return '/download/android' + qs;
+      return '/mobile' + qs;
+    }
+
+    function applyLinks() {
+      document.querySelectorAll('.js-dl-win').forEach(a => { a.href = buildHref('win'); });
+      document.querySelectorAll('.js-dl-apk').forEach(a => { a.href = buildHref('apk'); });
+      document.querySelectorAll('.js-open-web').forEach(a => { a.href = buildHref('web'); });
+      if (isCloud && noteEl) {
+        if (activeKey) {
+          noteEl.innerHTML = '✅ <b>Acceso privado activo:</b> tocá cualquier botón para descargar directo (Windows baja <b>Leonida Map - Instalador.exe</b> de 45 MB con acceso directo; Android baja el <b>.apk</b> de 55,9 MB).';
+        } else {
+          noteEl.innerHTML = '🔒 <b>Descarga privada:</b> al tocar descargar te pedirá la clave de acceso <b>(LND-...)</b> una sola vez, o entrá directo con el link <b>?key=...</b> que te compartieron.';
+        }
+      }
+    }
+
+    function openKeyModal(kind) {
+      pendingTarget = kind;
+      kmErr.textContent = '';
+      kmInput.value = activeKey || '';
+      modalBg.classList.add('open');
+      setTimeout(() => kmInput.focus(), 60);
+    }
+    function closeKeyModal() { modalBg.classList.remove('open'); }
+    kmClose.onclick = closeKeyModal;
+    modalBg.onclick = (e) => { if (e.target === modalBg) closeKeyModal(); };
+
+    async function verifyAndDownload() {
+      const k = kmInput.value.trim();
+      if (!k) { kmErr.textContent = 'Pegá la clave que te pasaron (ej: LND-...).'; return; }
+      kmGo.disabled = true;
+      kmGo.textContent = 'Verificando clave...';
+      kmErr.textContent = '';
+      try {
+        const res = await fetch('/api/ping', { headers: { 'X-Leonida-Key': k } });
+        if (!res.ok) {
+          kmErr.textContent = '❌ Clave inválida. Revisá que esté copiada completa sin espacios.';
+          kmGo.disabled = false;
+          kmGo.textContent = '🔓 Desbloquear y Descargar';
+          return;
+        }
+        activeKey = k;
+        try { localStorage.setItem(STORAGE_KEY, k); } catch {}
+        applyLinks();
+        closeKeyModal();
+        kmGo.disabled = false;
+        kmGo.textContent = '🔓 Desbloquear y Descargar';
+        const targetUrl = buildHref(pendingTarget || 'win');
+        toastEl.textContent = '✅ Acceso desbloqueado — iniciando descarga...';
+        toastEl.classList.add('show');
+        setTimeout(() => toastEl.classList.remove('show'), 2600);
+        window.location.href = targetUrl;
+      } catch {
+        kmErr.textContent = '❌ Error de red al validar la clave. Reintentá.';
+        kmGo.disabled = false;
+        kmGo.textContent = '🔓 Desbloquear y Descargar';
+      }
+    }
+    kmGo.onclick = verifyAndDownload;
+    kmInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAndDownload(); });
+
+    function interceptIfLocked(selector, kind) {
+      document.querySelectorAll(selector).forEach(a => {
+        a.addEventListener('click', (e) => {
+          if (isCloud && !activeKey) {
+            e.preventDefault();
+            openKeyModal(kind);
+          }
+        });
+      });
+    }
+
+    applyLinks();
+    interceptIfLocked('.js-dl-win', 'win');
+    interceptIfLocked('.js-dl-apk', 'apk');
+    interceptIfLocked('.js-open-web', 'web');
+  })();
+</script>
+</body>
+</html>
