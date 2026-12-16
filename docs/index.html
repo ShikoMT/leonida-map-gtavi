@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Leonida Map — Mapa Interactivo 3D Oficial de GTA VI (PC & Android)</title>
 <link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #080614;
@@ -491,9 +494,149 @@
     .codes-list { grid-template-columns: 1fr; }
     .stage-pill { display: none; }
   }
+
+  /* Fast Opening Intro Splash Overlay */
+  #intro-splash {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 48%, #180d33 0%, #0d0b1e 56%, #070512 100%);
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+    overflow: hidden; user-select: none;
+  }
+  #intro-splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+  .is-emblem {
+    position: relative;
+    width: min(64vmin, 450px); height: min(64vmin, 450px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(1.48); filter: blur(15px);
+  }
+  #intro-splash.play .is-emblem { animation: isEmblemReveal 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  @keyframes isEmblemReveal {
+    0%   { opacity: 0.08; transform: scale(1.50); filter: blur(16px); }
+    25%  { opacity: 0.88; transform: scale(1.22); filter: blur(6px); }
+    65%  { opacity: 1;    transform: scale(1.0);  filter: blur(0px); }
+    100% { opacity: 1;    transform: scale(1.0);  filter: blur(0px); }
+  }
+  svg.is-glow {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+    opacity: 0; transform: scale(0.86); transform-origin: 50% 50%;
+  }
+  .is-glow path { fill: none; stroke: url(#isGlowGrad); stroke-width: 26; stroke-linejoin: round; filter: url(#isSoftGlow); }
+  #intro-splash.play svg.is-glow { animation: isGlowBloom 3.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes isGlowBloom {
+    0%   { opacity: 0; transform: scale(0.86); }
+    20%  { opacity: 0.45; transform: scale(0.98); }
+    38%  { opacity: 0.95; transform: scale(1.06); }
+    100% { opacity: 0.62; transform: scale(1.0); }
+  }
+  .is-logo {
+    position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; max-width: none;
+    object-fit: contain; mix-blend-mode: screen; opacity: 0;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cfilter id='b' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='16'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' fill='white' stroke='white' stroke-width='72' stroke-linejoin='round' d='M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cfilter id='b' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='16'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' fill='white' stroke='white' stroke-width='72' stroke-linejoin='round' d='M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+  #intro-splash.play .is-logo { animation: isLogoFade 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes isLogoFade {
+    0%   { opacity: 0; filter: brightness(1.4) saturate(1.25); }
+    30%  { opacity: 0.08; }
+    60%  { opacity: 1; filter: brightness(1.32) saturate(1.18); }
+    100% { opacity: 1; filter: brightness(1.06) saturate(1.05); }
+  }
+  svg.is-sweep { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .is-sweep-path {
+    fill: none; stroke: url(#isSweepGrad); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1000; stroke-dashoffset: 1000; opacity: 0; filter: url(#isHeavyGlow);
+  }
+  #intro-splash.play .is-sweep-path { animation: isSweepStroke 1.95s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  @keyframes isSweepStroke {
+    0%   { stroke-dashoffset: 1000; opacity: 0.95; }
+    52%  { stroke-dashoffset: 0; opacity: 1; }
+    78%  { stroke-dashoffset: 0; opacity: 0.7; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  .is-wm {
+    position: absolute; left: 50%; top: 63%; transform: translate(-50%, -50%);
+    text-align: center; pointer-events: none; width: 92vw; z-index: 5;
+  }
+  .is-wm-l {
+    display: block; font-family: 'Montserrat', sans-serif; font-weight: 900;
+    font-size: clamp(34px, 7.6vmin, 66px); letter-spacing: 0.14em; line-height: 1; text-transform: uppercase; color: #fff;
+    text-shadow: 0 2px 0 rgba(31,10,56,0.8), 0 3px 10px rgba(6,3,16,0.4), 0 0 24px rgba(255,79,154,0.42);
+    clip-path: inset(0 0 100% 0); opacity: 0;
+  }
+  .is-wm-m {
+    display: block; font-family: 'Montserrat', sans-serif; font-weight: 900;
+    font-size: clamp(17px, 3.6vmin, 31px); letter-spacing: 0.54em; margin-top: 6px; padding-left: 0.54em; text-transform: uppercase;
+    background: linear-gradient(90deg, #ffe299 0%, #fff 50%, #ffb3d9 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 5px rgba(6,3,16,0.5));
+    clip-path: inset(0 0 100% 0); opacity: 0;
+  }
+  .is-wm-s {
+    margin-top: 10px; font-family: 'Montserrat', sans-serif; font-weight: 800;
+    font-size: clamp(10px, 1.65vmin, 14px); letter-spacing: 0.34em; padding-left: 0.34em;
+    text-transform: uppercase; color: rgba(244,236,255,0.88);
+    text-shadow: 0 1px 6px rgba(6,3,16,0.55); opacity: 0;
+  }
+  #intro-splash.play .is-wm-l { animation: isWipe 0.72s cubic-bezier(0.16, 1, 0.3, 1) 1.5s forwards; }
+  #intro-splash.play .is-wm-m { animation: isWipe 0.68s cubic-bezier(0.16, 1, 0.3, 1) 1.75s forwards; }
+  #intro-splash.play .is-wm-s { animation: isSubUp 0.65s ease-out 2.05s forwards; }
+  @keyframes isWipe { 0% { clip-path: inset(0 0 100% 0); opacity: 0; } 100% { clip-path: inset(0 0 0% 0); opacity: 1; } }
+  @keyframes isSubUp { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+  #is-skip {
+    position: fixed; right: 20px; bottom: 20px; z-index: 10;
+    padding: 8px 15px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(14,9,30,0.82); color: #eef2ff; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: 'Montserrat', sans-serif;
+  }
+  #is-skip:hover { border-color: #ff4f9a; background: rgba(34,18,66,0.94); }
+  .lang-btn {
+    padding: 6px 11px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06); color: #f4f6ff; font-size: 12px; font-weight: 800;
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .lang-btn:hover { border-color: var(--teal); background: rgba(73,226,168,0.16); color: #fff; }
 </style>
 </head>
 <body>
+<!-- Fast Opening Intro Splash -->
+<div id="intro-splash" class="play">
+  <div class="is-emblem">
+    <svg class="is-glow" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="isGlowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#a855f7"/><stop offset="55%" stop-color="#ff4f9a"/><stop offset="100%" stop-color="#ffa64d"/>
+        </linearGradient>
+        <filter id="isSoftGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+      </defs>
+      <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+        <path d="M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z"/>
+      </g>
+    </svg>
+    <img class="is-logo" src="img/logo.png" alt="Leonida Map">
+    <svg class="is-sweep" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="isSweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffcf56"/><stop offset="45%" stop-color="#ff4f9a"/><stop offset="100%" stop-color="#9333ea"/>
+        </linearGradient>
+        <filter id="isHeavyGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+        <path class="is-sweep-path" pathLength="1000"
+          d="M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z"/>
+      </g>
+    </svg>
+    <div class="is-wm">
+      <span class="is-wm-l">LEONIDA</span>
+      <span class="is-wm-m">MAP</span>
+      <div class="is-wm-s" id="is-wm-sub">MAPA INTERACTIVO</div>
+    </div>
+  </div>
+  <button id="is-skip">Saltar →</button>
+</div>
 <div class="bg-aurora">
   <div class="orb o1"></div>
   <div class="orb o2"></div>
@@ -512,6 +655,7 @@
       <a href="#funciones">Qué incluye</a>
       <a href="#claves">Claves</a>
       <a href="#plataformas">PC & Android</a>
+      <button class="lang-btn" id="btn-lang-toggle" title="Switch language ES / EN">🌐 EN</button>
       <a class="nav-cta" href="#descargar">⬇ Descargar</a>
     </div>
   </div>
@@ -528,6 +672,7 @@
     <div class="hero-btns">
       <a class="btn btn-pri" href="#descargar">⬇ Descargar App (PC & Android)</a>
       <a class="btn btn-sec" href="#capturas">✨ Ver capturas reales</a>
+      <a class="btn btn-sec" href="intro.html" target="_blank" rel="noopener">🎬 Ver Intro Animada</a>
     </div>
     <div class="hero-chips">
       <span class="chip">🦀 Nativa en Rust (8.8 MB)</span>
@@ -565,7 +710,7 @@
 <section style="padding-top:16px;padding-bottom:32px">
   <div class="stats-grid reveal">
     <div class="stat-card">
-      <div class="stat-num" data-target="4913">0</div>
+      <div class="stat-num" data-target="4926">0</div>
       <div class="stat-lbl">Puntos y secretos</div>
     </div>
     <div class="stat-card">
@@ -1125,6 +1270,86 @@
     interceptIfLocked('.js-dl-win', 'win');
     interceptIfLocked('.js-dl-apk', 'apk');
     interceptIfLocked('.js-open-web', 'web');
+  })();
+
+  // 6. Fast Intro Splash + Full ES/EN Presentation Translation + GitHub Pages Direct Download
+  (function initIntroAndI18n() {
+    const splash = document.getElementById('intro-splash');
+    const skipBtn = document.getElementById('is-skip');
+    const isSub = document.getElementById('is-wm-sub');
+    const closeSplash = () => splash && splash.classList.add('done');
+    if (new URLSearchParams(location.search).get('skip') === '1') closeSplash();
+    else setTimeout(closeSplash, 3400);
+    if (skipBtn) skipBtn.onclick = closeSplash;
+
+    // If hosted on github.io, point download buttons straight to GitHub Releases
+    if (location.hostname.endsWith('github.io')) {
+      const ghBase = 'https://github.com/ShikoMT/leonida-map-gtavi/releases/latest/download/';
+      document.querySelectorAll('.js-dl-win').forEach(a => { a.href = ghBase + 'LeonidaMap-Setup.exe'; });
+      document.querySelectorAll('.js-dl-apk').forEach(a => { a.href = ghBase + 'LeonidaMap-Android.apk'; });
+    }
+
+    const EN_TEXTS = {
+      '.nav-links a[href="#capturas"]': 'Screenshots',
+      '.nav-links a[href="#funciones"]': 'Features',
+      '.nav-links a[href="#claves"]': 'Codes',
+      '.nav-cta': '⬇ Download',
+      '.eyebrow': '<span class="dot"></span> Official 1:1 Map · GTA VI (PC & Android)',
+      '.hero h1': 'All of <span class="grad-text">Leonida</span> in 2D & 3D, live on your PC and phone.',
+      '.hero-lead': 'The ultimate GTA VI interactive map: official 3D geometry, real-time GPS tracking, two-way waypoints, 331 official reference photos, safe & door codes, 100% offline and Wi-Fi synced.',
+      '.hero-btns a[href="#descargar"]': '⬇ Download App (PC & Android)',
+      '.hero-btns a[href="#capturas"]': '✨ View screenshots',
+      '.hero-btns a[href="intro.html"]': '🎬 Watch Intro',
+      '.stage-bar span': 'Leonida Map — 3D Interactive Map (Rust)',
+      '.stage-pill strong': 'Live GPS + Waypoints',
+      '#capturas .sec-tag': 'Real app screenshots',
+      '#capturas h2': 'Explore every mode in action',
+      '#capturas .sec-head p': 'Click the tabs to see the live map running in 3D day, 3D night with codes, 2D county view and the native Android app.',
+      '#funciones .sec-tag': 'All in one tool',
+      '#funciones h2': 'Built to hit 100% completion without missing anything',
+      '#funciones .sec-head p': 'Every detail is designed for comfortable play on two monitors, a single screen, or your phone beside you.',
+      '#claves .sec-tag': '🔑 New "With Code" subfilter',
+      '#claves h2': 'Official codes for safes, doors & garages',
+      '#plataformas .sec-tag': 'Complete ecosystem',
+      '#plataformas h2': 'One map on Windows, Android & Cloud',
+      '#plataformas .sec-head p': 'Fast, lightweight and 100% synced across all your devices.',
+      '#descargar .sec-tag': 'Direct download',
+      '#descargar h2': 'Get <span class="grad-text">Leonida Map</span> now',
+      '#empezar .sec-tag': 'Ready in 2 minutes',
+      '#empezar h2': 'How to start on PC & phone',
+      '#km-title': '🔑 Access key required to download',
+      '#km-go': '🔓 Unlock & Download',
+    };
+    const ES_CACHE = {};
+    for (const sel of Object.keys(EN_TEXTS)) {
+      const el = document.querySelector(sel);
+      if (el) ES_CACHE[sel] = el.innerHTML;
+    }
+
+    const langBtn = document.getElementById('btn-lang-toggle');
+    let curLang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('leonida_pres_lang') || 'es').toLowerCase() === 'en' ? 'en' : 'es';
+
+    function applyPresLang(l) {
+      curLang = l;
+      try { localStorage.setItem('leonida_pres_lang', l); } catch {}
+      document.documentElement.lang = l;
+      if (isSub) isSub.textContent = l === 'en' ? 'INTERACTIVE MAP' : 'MAPA INTERACTIVO';
+      if (skipBtn) skipBtn.textContent = l === 'en' ? 'Skip →' : 'Saltar →';
+      if (langBtn) langBtn.textContent = l === 'en' ? '🌐 ES' : '🌐 EN';
+      for (const [sel, enHtml] of Object.entries(EN_TEXTS)) {
+        const el = document.querySelector(sel);
+        if (el) el.innerHTML = l === 'en' ? enHtml : (ES_CACHE[sel] || el.innerHTML);
+      }
+      const statLbls = document.querySelectorAll('.stat-lbl');
+      const enStats = ['Locations & secrets', 'Official GTA VI photos', 'Unique weapons + 25 missables', 'Safe & door codes'];
+      const esStats = ['Puntos y secretos', 'Fotos oficiales GTA VI', 'Armas únicas + 25 perdibles', 'Claves de cajas y puertas'];
+      statLbls.forEach((el, i) => { if (enStats[i]) el.textContent = l === 'en' ? enStats[i] : esStats[i]; });
+    }
+
+    applyPresLang(curLang);
+    if (langBtn) {
+      langBtn.onclick = () => applyPresLang(curLang === 'es' ? 'en' : 'es');
+    }
   })();
 </script>
 </body>

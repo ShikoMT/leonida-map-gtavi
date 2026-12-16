@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="docs/img/logo.png" alt="Leonida Map Logo" width="150" />
+<img src="docs/img/logo_animado.gif" alt="Leonida Map Logo" width="160" />
 
 # Leonida Map — Mapa Interactivo 3D de GTA VI
 
-**Mapa interactivo 1:1 de Leonida en 2D y 3D con rastreo GPS en vivo, waypoints bidireccionales, reloj Día/Noche sincronizado con el juego, 4.913 ubicaciones, 331 fotos oficiales de referencia y 25 claves de cajas fuertes y puertas.**
+**Mapa interactivo 1:1 de Leonida en 2D y 3D con rastreo GPS en vivo, waypoints bidireccionales, reloj Día/Noche sincronizado con el juego, 4.926 ubicaciones, 331 fotos oficiales de referencia y 25 claves de cajas fuertes y puertas.**
 
 [![Web de Presentación](https://img.shields.io/badge/🌐_Ver_Página_de_Presentación-En_Vivo-FF4D94?style=for-the-badge)](https://leonida-map-updater.leonida-cloud-updater.workers.dev/presentacion)
 [![Plataforma Windows](https://img.shields.io/badge/Windows-Rust%20%2B%20Tauri%20(~9%20MB)-00E5FF?style=for-the-badge&logo=rust&logoColor=white)](#-instalación-en-windows-app-nativa-rust)
 [![Plataforma Android](https://img.shields.io/badge/Android-APK%20100%25%20Offline-34D399?style=for-the-badge&logo=android&logoColor=white)](#-instalación-en-android-y-conexión-wi-fi-con-tu-pc)
-[![POIs](https://img.shields.io/badge/Ubicaciones-4.913%20POIs-F05A94?style=for-the-badge)](#-recorrido-visual-por-cada-función)
+[![POIs](https://img.shields.io/badge/Ubicaciones-4.926%20POIs-F05A94?style=for-the-badge)](#-recorrido-visual-por-cada-función)
 [![Mod VISE](https://img.shields.io/badge/Mod%20GTA%20VI-VISE%20Luau%20Incluido-A78BFA?style=for-the-badge)](#-mod-de-gta-vi-vise--qué-hace-y-cómo-instalarlo)
 
 [🌐 Página de Presentación (En Vivo)](https://leonida-map-updater.leonida-cloud-updater.workers.dev/presentacion) · [🚀 Descargar última versión (Releases)](../../releases/latest) · [🧩 Mod de GTA VI (`leonida_tracker.luau`)](mod/leonida_tracker.luau) · [📖 Guía del Mod](mod/INSTALACION.md)
@@ -24,7 +24,7 @@
 | :--- | :--- |
 | 🗺️ **Motor 2D ↔ 3D 1:1** | Vista cenital clásica de pausa que se inclina automáticamente en **3D real con edificios, relieve, calles con nombre y los 5 condados** al hacer zoom. |
 | 🌗 **Ciclo Día / Noche Automático** | Cambia la iluminación, el cielo y los edificios según la **hora real dentro de GTA VI** (o tu reloj de Windows si el juego está cerrado). |
-| 📍 **4.913 Ubicaciones Categorizadas** | Vehículos únicos, armas, animales legendarios, pesca, cajas fuertes, guaridas, tiendas, secretos, perdibles por capítulo y todos los locales de Leonida. |
+| 📍 **4.926 Ubicaciones Categorizadas** | Vehículos únicos (incluidos 12 Contenedores SCOOP), armas, animales legendarios, pesca, cajas fuertes, guaridas, tiendas, secretos, perdibles por capítulo y todos los locales de Leonida. |
 | 🔑 **25 Claves Oficiales** | Códigos de cajas fuertes, puertas con teclado y garajes bloqueados con botón de **copiado en 1 clic** y filtro dedicado `🔑 Con Clave`. |
 | 📸 **331 Renders Oficiales + Capturas** | Fotos oficiales de referencia de cada arma, vehículo, animal y pez, más la opción de pegar tus propias capturas con **`Ctrl+V`**. |
 | 📡 **GPS en Vivo + Waypoints 2-Way** | Con el mod [`leonida_tracker.luau`](mod/leonida_tracker.luau) ves tu flecha en tiempo real, sincronizás destinos en el mapa del juego y recibís alertas de **Radar de Proximidad (220 m)**. |

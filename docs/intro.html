@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leonida Map — Intro Animada</title>
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0d0b1e;
+    font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+    color: #fff;
+    user-select: none;
+  }
+
+  .stage {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 48%, #180d33 0%, #0d0b1e 56%, #070512 100%);
+    overflow: hidden;
+  }
+
+  /* Resplandor desenfocado con la forma del contorno del pin (antes era un círculo) */
+  svg.ambient-glow {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.85);
+    transform-origin: 50% 50%;
+  }
+  .ambient-glow path {
+    fill: none;
+    stroke: url(#glowGrad);
+    stroke-width: 26;
+    stroke-linejoin: round;
+    filter: url(#softGlow);
+  }
+  .stage.play .ambient-glow {
+    animation: ambientBloom 6.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes ambientBloom {
+    0%   { opacity: 0; transform: scale(0.85); }
+    18%  { opacity: 0.35; transform: scale(0.97); }
+    34%  { opacity: 0.95; transform: scale(1.06); }
+    55%  { opacity: 0.7; transform: scale(1.0); }
+    100% { opacity: 0.6; transform: scale(1.01); }
+  }
+
+  #particles {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.55;
+  }
+
+  .emblem-wrap {
+    position: relative;
+    width: min(68vmin, 490px);
+    height: min(68vmin, 490px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: scale(1.52);
+    filter: blur(16px);
+  }
+  .stage.play .emblem-wrap {
+    animation: emblemReveal 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes emblemReveal {
+    0%   { opacity: 0.08; transform: scale(1.54); filter: blur(18px); }
+    22%  { opacity: 0.88; transform: scale(1.26); filter: blur(7px); }
+    62%  { opacity: 1;    transform: scale(1.0);  filter: blur(0px); }
+    100% { opacity: 1;    transform: scale(1.0);  filter: blur(0px); }
+  }
+
+  .logo-img {
+    /* Posición absoluta: como ítem flex se encogía al 100% y quedaba
+       más chico que la línea y el resplandor (que están escalados al 112%) */
+    position: absolute;
+    left: -6%; top: -6%;
+    width: 112%; height: 112%;
+    max-width: none;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    /* Máscara con forma de pin (bordes suaves) en lugar de un círculo:
+       así el fondo del logo no deja un disco visible */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cfilter id='b' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='16'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' fill='white' stroke='white' stroke-width='72' stroke-linejoin='round' d='M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cfilter id='b' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='16'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' fill='white' stroke='white' stroke-width='72' stroke-linejoin='round' d='M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    opacity: 0;
+  }
+  .stage.play .logo-img {
+    animation: logoFadeIn 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes logoFadeIn {
+    0%   { opacity: 0; filter: brightness(1.4) saturate(1.25); }
+    34%  { opacity: 0.06; }
+    62%  { opacity: 1; filter: brightness(1.32) saturate(1.18); }
+    100% { opacity: 1; filter: brightness(1.06) saturate(1.05); }
+  }
+
+  svg.sweep-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .pin-sweep {
+    fill: none;
+    stroke: url(#neonSweepGrad);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1000;   /* = pathLength del <path> */
+    stroke-dashoffset: 1000;
+    opacity: 0;
+    filter: url(#heavyGlow);
+  }
+  .stage.play .pin-sweep {
+    animation: sweepStroke 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes sweepStroke {
+    0%   { stroke-dashoffset: 1000; opacity: 0.95; }
+    52%  { stroke-dashoffset: 0;    opacity: 1; }
+    78%  { stroke-dashoffset: 0;    opacity: 0.7; }
+    100% { stroke-dashoffset: 0;    opacity: 0; }
+  }
+
+  .wordmark {
+    position: absolute;
+    left: 50%;
+    top: 63%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+    width: 92vw;
+    z-index: 5;
+  }
+  .wm-line {
+    display: block;
+    overflow: hidden;
+  }
+  .wm-leonida {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 8.2vmin, 72px);
+    letter-spacing: 0.14em;
+    line-height: 1.0;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow:
+      0 2px 0 rgba(31, 10, 56, 0.8),
+      0 3px 10px rgba(6, 3, 16, 0.4),
+      0 0 24px rgba(255, 79, 154, 0.42);
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transform: translateY(-10px) scale(1.04);
+  }
+  .wm-map {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: clamp(18px, 3.9vmin, 34px);
+    letter-spacing: 0.54em;
+    margin-top: 6px;
+    padding-left: 0.54em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ffe299 0%, #ffffff 50%, #ffb3d9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 5px rgba(6, 3, 16, 0.5));
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  .wm-sub {
+    margin-top: 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: clamp(11px, 1.8vmin, 15px);
+    letter-spacing: 0.34em;
+    padding-left: 0.34em;
+    text-transform: uppercase;
+    color: rgba(244, 236, 255, 0.88);
+    text-shadow: 0 1px 6px rgba(6, 3, 16, 0.55);
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .stage.play .wm-leonida {
+    animation: textWipeDown 0.85s cubic-bezier(0.16, 1, 0.3, 1) 2.05s forwards;
+  }
+  .stage.play .wm-map {
+    animation: textWipeDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) 2.38s forwards;
+  }
+  .stage.play .wm-sub {
+    animation: subFadeUp 0.8s ease-out 2.85s forwards;
+  }
+  @keyframes textWipeDown {
+    0%   { clip-path: inset(0 0 100% 0); opacity: 0; transform: translateY(-10px) scale(1.04); }
+    100% { clip-path: inset(0 0 0% 0);   opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes subFadeUp {
+    0%   { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .hud-controls {
+    position: fixed;
+    bottom: 22px; left: 50%; transform: translateX(-50%);
+    z-index: 20; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center;
+    opacity: 0; transition: opacity 0.35s ease;
+  }
+  .hud-controls.visible, body:hover .hud-controls { opacity: 1; }
+  .hud-btn {
+    padding: 9px 15px; border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(14, 9, 30, 0.84); backdrop-filter: blur(8px);
+    color: #f4f6ff; font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .hud-btn:hover {
+    transform: translateY(-1px);
+    border-color: #ff69b4;
+    background: rgba(34, 18, 66, 0.92);
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="particles"></canvas>
+  <div class="emblem-wrap">
+    <!-- Resplandor del contorno del pin. Mismo trazado que el logo (coords del PNG 512x512),
+         escalado x1.12 porque la imagen se muestra al 112%. -->
+    <svg class="ambient-glow" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="glowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="#a855f7"/>
+          <stop offset="55%"  stop-color="#ff4f9a"/>
+          <stop offset="100%" stop-color="#ffa64d"/>
+        </linearGradient>
+        <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="22"/>
+        </filter>
+      </defs>
+      <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+        <path d="M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z"/>
+      </g>
+    </svg>
+
+    <img class="logo-img" src="img/logo.png" alt="Leonida Map">
+
+    <svg class="sweep-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="neonSweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#ffcf56"/>
+          <stop offset="45%"  stop-color="#ff4f9a"/>
+          <stop offset="100%" stop-color="#9333ea"/>
+        </linearGradient>
+        <filter id="heavyGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="8" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- Trazado medido sobre el contorno amarillo del logo, escalado igual que la imagen (112%) -->
+      <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+        <path class="pin-sweep" pathLength="1000"
+          d="M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z"/>
+      </g>
+    </svg>
+
+    <div class="wordmark">
+      <span class="wm-line"><span class="wm-leonida">LEONIDA</span></span>
+      <span class="wm-line"><span class="wm-map">MAP</span></span>
+      <div class="wm-sub" id="wm-sub">MAPA INTERACTIVO</div>
+    </div>
+  </div>
+
+  <div class="hud-controls visible" id="hud">
+    <button class="hud-btn" id="btn-replay">↻ Repetir Intro</button>
+    <button class="hud-btn" id="btn-lang">🌐 ES / EN</button>
+    <button class="hud-btn" id="btn-fs">⛶ Pantalla Completa</button>
+    <a class="hud-btn" href="index.html">🗺️ Ir a la Presentación</a>
+  </div>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const hud = document.getElementById('hud');
+  const btnReplay = document.getElementById('btn-replay');
+  const btnLang = document.getElementById('btn-lang');
+  const btnFs = document.getElementById('btn-fs');
+  const wmSub = document.getElementById('wm-sub');
+
+  const params = new URLSearchParams(location.search);
+  let lang = (params.get('lang') || '').toLowerCase() === 'en' ? 'en' : 'es';
+
+  function applyLang() {
+    wmSub.textContent = lang === 'en' ? 'INTERACTIVE MAP' : 'MAPA INTERACTIVO';
+    btnLang.textContent = lang === 'en' ? '🇺🇸 EN → ES' : '🇪🇸 ES → EN';
+    document.documentElement.lang = lang;
+  }
+
+  function playIntro() {
+    stage.classList.remove('play');
+    void stage.offsetWidth;
+    stage.classList.add('play');
+  }
+
+  applyLang();
+  playIntro();
+
+  btnReplay.onclick = playIntro;
+  btnLang.onclick = () => {
+    lang = lang === 'es' ? 'en' : 'es';
+    applyLang();
+    playIntro();
+  };
+  btnFs.onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+
+  setTimeout(() => hud.classList.remove('visible'), 3600);
+  document.addEventListener('mousemove', () => {
+    hud.classList.add('visible');
+    clearTimeout(window._hudT);
+    window._hudT = setTimeout(() => hud.classList.remove('visible'), 2500);
+  });
+
+  const cvs = document.getElementById('particles');
+  const ctx = cvs.getContext('2d');
+  let W = 0, H = 0;
+  function resize() { W = cvs.width = innerWidth; H = cvs.height = innerHeight; }
+  resize();
+  addEventListener('resize', resize);
+
+  const pts = Array.from({ length: 42 }, () => ({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    r: 0.8 + Math.random() * 1.9,
+    vx: (Math.random() - 0.5) * 0.22,
+    vy: -0.15 - Math.random() * 0.35,
+    a: 0.15 + Math.random() * 0.45,
+    c: Math.random() > 0.5 ? '255,105,180' : '255,205,112',
+  }));
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+      if (p.x < -10) p.x = W + 10;
+      if (p.x > W + 10) p.x = -10;
+      ctx.fillStyle = `rgba(${p.c},${p.a})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>
