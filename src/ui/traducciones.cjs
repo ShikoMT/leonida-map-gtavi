@@ -9,8 +9,8 @@ const PARES = [
   // código: avisos y estados
   ["chkHideFoundLbl.textContent = foundSet.size ? `Ocultar encontrados (${foundSet.size})` : 'Ocultar encontrados';",
    "chkHideFoundLbl.textContent = foundSet.size ? `${T('Ocultar encontrados', 'Hide found')} (${foundSet.size})` : T('Ocultar encontrados', 'Hide found');"],
-  ["loaderTxt.textContent = `Cargando mapa oficial 3D… (${loadedBase}/${totalBase} sectores · ${loadedBld} edificios)`;",
-   "loaderTxt.textContent = T(`Cargando mapa oficial 3D… (${loadedBase}/${totalBase} sectores · ${loadedBld} edificios)`, `Loading official 3D map… (${loadedBase}/${totalBase} sectors · ${loadedBld} buildings)`);"],
+  ["loaderTxt.textContent = `Cargando mapa 3D… (${loadedBase}/${totalBase} sectores · ${loadedBld} edificios)`;",
+   "loaderTxt.textContent = T(`Cargando mapa 3D… (${loadedBase}/${totalBase} sectores · ${loadedBld} edificios)`, `Loading 3D map… (${loadedBase}/${totalBase} sectors · ${loadedBld} buildings)`);"],
   ["? `Destino fijado en X:", "? T('Destino fijado en X:', 'Waypoint set at X:') + `"],
   [": `Marcador personal en X:", ": T('Marcador personal en X:', 'Personal marker at X:') + `"],
   ["font-weight:700\">Eliminar marcador</button>`", "font-weight:700\">${T('Eliminar marcador', 'Delete marker')}</button>`"],
@@ -26,8 +26,8 @@ const PARES = [
    "confirm(T(`¿Seguro que querés reiniciar tus ${foundSet.size} elementos encontrados?`, `Reset your ${foundSet.size} found items?`))"],
   ["photoZone.innerHTML = `<span class=\"ic-photo-hint\">Adjuntá una captura o pegala con <b>Ctrl+V</b> para recordar qué buscar acá.</span>`;",
    "photoZone.innerHTML = `<span class=\"ic-photo-hint\">${T('Adjuntá una captura o pegala con <b>Ctrl+V</b> para recordar qué buscar acá.', 'Attach a screenshot or paste it with <b>Ctrl+V</b> to remember what to look for here.')}</span>`;"],
-  ["officialUrl ? 'Captura eliminada (volvió la foto oficial)' : 'Foto eliminada'",
-   "officialUrl ? T('Captura eliminada (volvió la foto oficial)', 'Screenshot removed (official photo restored)') : T('Foto eliminada', 'Photo removed')"],
+  ["officialUrl ? 'Captura eliminada (volvió la foto de referencia)' : 'Foto eliminada'",
+   "officialUrl ? T('Captura eliminada (volvió la foto de referencia)', 'Screenshot removed (reference photo restored)') : T('Foto eliminada', 'Photo removed')"],
   ["radarEnabled ? 'Radar de cercanía activado (220 m)' : 'Radar de cercanía desactivado'",
    "radarEnabled ? T('Radar de cercanía activado (220 m)', 'Proximity radar on (220 m)') : T('Radar de cercanía desactivado', 'Proximity radar off')"],
   ["st.modInstalled ? (st.modUpToDate ? '✓ Instalado y al día' : 'Versión vieja') : '✗ No instalado'",
@@ -124,6 +124,7 @@ const LUGARES = {
 };
 
 module.exports = function traducir(html) {
+  html = require('./sin_oficial.cjs')(html); // nada de "oficial" ni "1:1" en pantalla
   for (const [a, b] of PARES) html = html.split(a).join(b);
   for (const [a, b] of FIJOS) html = html.split(a).join(b);
   const js = `<script>

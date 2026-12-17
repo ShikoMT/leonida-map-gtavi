@@ -1785,7 +1785,7 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     <span class="lm-dot"></span>
   </button>
 <!--/LM-CAPAS-->
-  <button class="side-btn active" id="btn-all" data-tip="Vista completa 1:1">
+  <button class="side-btn active" id="btn-all" data-tip="Vista completa">
     <svg viewBox="0 0 24 24"><path d="M15 4.5L9 3 3 5.5v15l6-2.5 6 1.5 6-2.5V2l-6 2.5zm0 13l-6-1.5V5.5l6 1.5v10.5z"/></svg>
   </button>
   <button class="side-btn active" id="btn-bld" data-tip="Edificios 3D">
@@ -1794,7 +1794,7 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
   <button class="side-btn active" id="btn-routes" data-tip="Calles y autopistas">
     <svg viewBox="0 0 24 24"><path d="M11 4H9L5 20h4l2-16zm4 0h-2l2 16h4L15 4zm-3.5 3h1v3h-1V7zm0 5h1v3h-1v-3zm0 5h1v3h-1v-3z"/></svg>
   </button>
-  <button class="side-btn active" id="btn-labels" data-tip="Etiquetas oficiales">
+  <button class="side-btn active" id="btn-labels" data-tip="Etiquetas del mapa">
     <svg viewBox="0 0 24 24"><path d="M5 4v3h5.5v12h3V7H19V4H5z"/></svg>
   </button>
   <button class="side-btn active" id="btn-borders" data-tip="Líneas divisorias de condados">
@@ -2246,7 +2246,7 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
       <button class="sm-close" id="sm-close">×</button>
     </div>
     <div class="sm-body">
-      <div class="sm-lbl">Actualizaciones oficiales (GitHub)</div>
+      <div class="sm-lbl">Actualizaciones (GitHub)</div>
       <div class="sm-box" id="sm-status-box">
         <div class="sm-kv"><span>Estado</span><b id="sm-st-srv" data-lm-en="Not checked">Sin comprobar</b></div>
         <div class="sm-kv"><span>Versión local datos</span><b id="sm-st-loc" data-lm-en="Built-in (APK)">Integrada (APK)</b></div>
@@ -2288,7 +2288,7 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
 </div>
 
 <!-- Loader -->
-<div id="loader"><div class="spin"></div><span id="loader-txt">Cargando mapa 3D oficial de Leonida...</span></div>
+<div id="loader"><div class="spin"></div><span id="loader-txt">Cargando mapa 3D de Leonida...</span></div>
 
 <!-- Bottom-Left Street Sign & Coords -->
 <div id="bottom-left">
@@ -2503,7 +2503,7 @@ const I18N_EN_SELECTORS = [
   ['.fd-featured-sub', 'text', 'View LPL neon substation circuit'],
   ['#btn-nearest-unfound', 'title', 'Finds the nearest unfound collectible/secret and centers the map'],
   ['#btn-nearest-unfound span:first-child', 'text', 'Nearest unfound'],
-  ['#loader-txt', 'text', 'Loading official 3D map of Leonida...'],
+  ['#loader-txt', 'text', 'Loading 3D map of Leonida...'],
   ['#act-center span:first-child', 'text', 'CENTER'],
   ['#act-view .key-cap', 'text', 'SPACE'],
   ['#act-marker span:first-child', 'text', 'ADD MARKER'],
@@ -2512,10 +2512,10 @@ const I18N_EN_SELECTORS = [
 ];
 const I18N_TIPS_EN = {
   'btn-filters': 'Filters, Secrets & Shops [L]',
-  'btn-all': 'Full 1:1 view',
+  'btn-all': 'Full view',
   'btn-bld': '3D Buildings',
   'btn-routes': 'Streets & Highways',
-  'btn-labels': 'Official Labels',
+  'btn-labels': 'Map labels',
   'btn-borders': 'County Borders',
   'btn-markers': 'My Markers',
   'btn-follow': 'Follow player live [G]',
@@ -2526,7 +2526,7 @@ const I18N_TIPS_EN = {
   'btn-help': 'Quick Guide: features & shortcuts [?]',
 };
 const I18N_HELP_CARDS_EN = [
-  ['1:1 2D ↔ 3D Map & Counties', 'Zooming in automatically tilts from 2D to 3D with real buildings. Hover the <b>5 counties at the top</b> to open districts, cities, and fly straight there.'],
+  ['2D ↔ 3D Map & Counties', 'Zooming in automatically tilts from 2D to 3D with real buildings. Hover the <b>5 counties at the top</b> to open districts, cities, and fly straight there.'],
   ['Live Sync with GTA VI', 'With the VISE mod installed (<b>MOD</b> button), see your live position, district, and speed, auto <b>Day/Night</b> matching in-game time, and set GTA VI GPS waypoints.'],
   ['Subfilters & Nearest Unfound', 'When enabling mixed categories (<i>Vehicles, Fishing/Hunting/8 Legendary, Missables, Unique Weapons, Clues, Mod Shops…</i>), subfilters appear above with a <b></b> button to jump to the nearest unfound one.'],
   ['Reference Photos & Notes', 'Open any map point to save personal notes and attach a screenshot (or paste directly with <b>Ctrl+V</b>) to remember what to look for or which door to open.'],
@@ -3004,7 +3004,7 @@ function updateLoaderUI() {
   if (!manifest) return;
   const totalBase = manifest.base.length;
   if (loadedBase < totalBase) {
-    loaderTxt.textContent = T(`Cargando mapa oficial 3D… (${loadedBase}/${totalBase} sectores · ${loadedBld} edificios)`, `Loading official 3D map… (${loadedBase}/${totalBase} sectors · ${loadedBld} buildings)`);
+    loaderTxt.textContent = T(`Cargando mapa 3D… (${loadedBase}/${totalBase} sectores · ${loadedBld} edificios)`, `Loading 3D map… (${loadedBase}/${totalBase} sectors · ${loadedBld} buildings)`);
   } else {
     loaderEl.classList.add('done');
     if (window.__lmSplashDone) window.__lmSplashDone(); // LM-SPLASH-FIN
@@ -3868,7 +3868,7 @@ if (inpPoiPhoto) {
     if (!file || !photoTargetPoi) return;
     try {
       await savePoiPhoto(photoTargetPoi.id, file);
-      showWpToast('Foto de referencia guardada', 'ok');
+      showWpToast(T('Foto de referencia guardada', 'Reference photo saved'), 'ok');
       if (selectedPoi && selectedPoi.id === photoTargetPoi.id) openPoiCard(selectedPoi);
     } catch {
       showWpToast(T('No se pudo guardar la foto', 'Could not save the photo'), 'err');
@@ -3996,7 +3996,7 @@ function openPoiCard(poi) {
   const codeBanner = poi.code ? `
     <div class="ic-code-banner">
       <div class="ic-code-left">
-        <span class="ic-code-lbl">${T('Clave / Código Oficial', 'Official Key / Code')}</span>
+        <span class="ic-code-lbl">${T('Clave / Código', 'Key / Code')}</span>
         <span class="ic-code-val">${poi.code}</span>
       </div>
       <button class="ic-code-copy" id="ic-copy-code">${T('Copiar', 'Copy')}</button>
@@ -4040,7 +4040,7 @@ function openPoiCard(poi) {
       </div>
       <div class="ic-photo-zone${poi.img ? ' has-img' : ''}" id="ic-photo-zone">
         ${poi.img
-          ? `<img class="ic-photo-img" id="ic-photo-preview" src="${REF_BASE}${poi.img}" alt="${escHtml(poi.n)}"><span class="ic-photo-tag is-official">${T('Referencia oficial GTA VI', 'Official GTA VI reference')}</span>`
+          ? `<img class="ic-photo-img" id="ic-photo-preview" src="${REF_BASE}${poi.img}" alt="${escHtml(poi.n)}"><span class="ic-photo-tag is-official">${T('Foto de referencia', 'Reference photo')}</span>`
           : `<span class="ic-photo-hint">${T('Tocá <b>Adjuntar captura</b> para recordar qué buscar acá.', 'Attach a screenshot or paste with <b>Ctrl+V</b> to remember what to look for here.')}</span>`}
       </div>
       <textarea class="ic-note-input" id="ic-note-input" placeholder="${T('Anotá un recordatorio propio (ej. código 5270, entrar por el techo, de noche)...', 'Write a personal note (e.g. code 5270, roof entrance, at night)...')}">${escHtml(noteVal)}</textarea>
@@ -4078,7 +4078,7 @@ function openPoiCard(poi) {
     const tabsHtml = (userUrl && officialUrl)
       ? `<div class="ic-photo-tabs">
            <button class="ic-photo-tab${showUser ? ' active' : ''}" id="ic-tab-user">Mi captura</button>
-           <button class="ic-photo-tab${!showUser ? ' active' : ''}" id="ic-tab-off">Oficial</button>
+           <button class="ic-photo-tab${!showUser ? ' active' : ''}" id="ic-tab-off">${T('Referencia', 'Reference')}</button>
          </div>`
       : '';
     const barHtml = showUser
@@ -4086,7 +4086,7 @@ function openPoiCard(poi) {
       : '';
     const tagHtml = showUser
       ? `<span class="ic-photo-tag">Mi captura in-game</span>`
-      : `<span class="ic-photo-tag is-official">Referencia oficial GTA VI</span>`;
+      : `<span class="ic-photo-tag is-official">${T('Foto de referencia', 'Reference photo')}</span>`;
     photoZone.innerHTML = `
       ${tabsHtml}
       <img class="ic-photo-img" id="ic-photo-preview" src="${activeUrl}" alt="${escHtml(poi.n)}">
@@ -4098,7 +4098,7 @@ function openPoiCard(poi) {
       prevEl.onclick = () => {
         if (plbImg && photoLightbox) {
           plbImg.src = activeUrl;
-          plbCap.textContent = `${poi.n} · ${poi.r || 'Leonida'} ${showUser ? '(Mi captura)' : '(Referencia oficial GTA VI)'}`;
+          plbCap.textContent = `${poi.n} · ${poi.r || 'Leonida'} ${showUser ? T('(Mi captura)', '(My screenshot)') : T('(Foto de referencia)', '(Reference photo)')}`;
           photoLightbox.classList.add('open');
         }
       };
@@ -4112,7 +4112,7 @@ function openPoiCard(poi) {
       delBtn.onclick = async e => {
         e.stopPropagation();
         await deletePoiPhoto(poi.id);
-        showWpToast(officialUrl ? T('Captura eliminada (volvió la foto oficial)', 'Screenshot removed (official photo restored)') : T('Foto eliminada', 'Photo removed'));
+        showWpToast(officialUrl ? T('Captura eliminada (volvió la foto de referencia)', 'Screenshot removed (reference photo restored)') : T('Foto eliminada', 'Photo removed'));
         if (selectedPoi && selectedPoi.id === poi.id) openPoiCard(poi);
       };
     }
@@ -6304,7 +6304,7 @@ boot();
     ['#mob-fab-nearest', 'title', 'Nearest unfound collectible'],
     ['#mob-fab-help', 'title', 'Quick guide'],
     ['#sync-modal .sm-title', 'text', 'Update & Sync'],
-    ['#set-tab-upd .sm-lbl', 'text', 'Official updates (GitHub)'],
+    ['#set-tab-upd .sm-lbl', 'text', 'Updates (GitHub)'],
     ['#sm-status-box .sm-kv:nth-child(1) span', 'text', 'Status'],
     ['#sm-status-box .sm-kv:nth-child(2) span', 'text', 'Local data version'],
     ['#sm-status-box .sm-kv:nth-child(3) span', 'text', 'GitHub version'],
