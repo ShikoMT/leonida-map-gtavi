@@ -1071,7 +1071,7 @@ fn toggle_floating_mode(
             }
         }
         let _ = window.set_always_on_top(false);
-        let _ = window.set_decorations(true);
+        let _ = window.set_decorations(false); // la barra de título está integrada en la interfaz
         let _ = set_window_opacity(window.clone(), 1.0);
         if let Some(ng) = fs_guard.saved_normal.clone() {
             let _ = window.set_size(tauri::Size::Physical(tauri::PhysicalSize::new(ng.w, ng.h)));

@@ -63,10 +63,8 @@ mustReplace(
 
 // 3. Inject Mobile-First Responsive CSS + LAN Update/Sync Modal CSS right before </style>
 mustReplace(
-`  @keyframes sp { to { transform: rotate(360deg); } }
-</style>`,
-`  @keyframes sp { to { transform: rotate(360deg); } }
-
+`</style>`,
+`
   /* ===== MOBILE & ANDROID ADAPTATION ===== */
   #sync-pill {
     display: inline-flex; align-items: center; gap: 5px;
@@ -193,18 +191,13 @@ mustReplace(
     #mob-menu-btn { display: inline-flex !important; order: 1; }
     .top-left { order: 2; gap: 5px !important; flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
     #clock { padding: 4px 7px !important; font-size: 11px !important; flex-shrink: 0; }
-    #live-pill { padding: 4px 7px !important; font-size: 9.5px !important; max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .search-wrap { order: 3; flex: 1 1 55% !important; min-width: 130px !important; width: auto !important; }
+    #live-pill { padding: 4px 7px !important; font-size: 9.5px !important; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #lang-pill { padding: 4px 7px !important; font-size: 10px !important; }
+    .search-wrap { order: 3; flex: 1 1 65% !important; min-width: 140px !important; width: auto !important; }
     .search-wrap input, #search { height: 34px !important; font-size: 13px !important; padding: 0 10px 0 30px !important; width: 100% !important; }
-    #kofi-pill {
-      order: 4; display: inline-flex !important; align-items: center; justify-content: center;
-      width: 34px; height: 34px; padding: 0; border-radius: 99px; flex: 0 0 auto;
-      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
-      color: rgba(255,255,255,0.78); font-size: 14px; cursor: pointer;
-    }
-    #sync-pill { order: 5; padding: 6px 10px !important; font-size: 11px !important; }
+    #sync-pill { order: 4; padding: 6px 10px !important; font-size: 11px !important; }
     .nav-tabs {
-      order: 6; width: 100% !important; overflow-x: auto !important; overflow-y: visible !important;
+      order: 5; width: 100% !important; overflow-x: auto !important; overflow-y: visible !important;
       justify-content: flex-start !important; gap: 4px !important; padding: 2px 0 2px !important;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
@@ -278,6 +271,49 @@ mustReplace(
     }
     #loader { top: 108px !important; font-size: 11px !important; padding: 5px 12px !important; }
   }
+
+  /* ===== Rediseño: configuración y guía como hojas que suben desde abajo ===== */
+  #settings-modal-bg, #help-modal-bg { align-items: flex-end !important; justify-content: center !important; padding: 0 !important; }
+  #settings-modal.lm-win, #help-modal.lm-win {
+    width: 100% !important; max-width: 560px !important; max-height: 90vh !important;
+    border-radius: 24px 24px 0 0 !important; border-bottom: 0 !important;
+    animation: lmUp .42s cubic-bezier(.16, 1, .3, 1) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+  @keyframes lmUp { from { transform: translateY(100%); } }
+  .lm-head { position: relative; padding-top: 24px !important; }
+  .lm-head::before { content: ''; position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 40px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.3); }
+  .lm-x { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.07) !important; }
+  .lm-seg { margin: 0 16px !important; }
+  .lm-seg > button { padding: 10px 4px !important; font-size: 12.5px !important; gap: 6px !important; }
+  #settings-modal .set-body, .lm-body { padding: 16px !important; }
+  .lm-feats, #settings-modal .set-lang-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+  .lm-foot { padding: 12px 16px !important; }
+  .lm-gest { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lm-g { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--lm-line); }
+  .lm-pic { height: 58px; border-radius: 10px; background: rgba(0,0,0,.28); display: grid; place-items: center; margin-bottom: 10px; }
+  .lm-pic svg { width: 48px; height: 48px; }
+  .lm-g b { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.3; color: #fff; }
+  .lm-g small { display: block; margin-top: 3px; font: 500 11.3px/1.35 var(--lm-sys); color: var(--lm-muted); }
+  .lm-g.wide { grid-column: span 2; display: flex; gap: 12px; align-items: center; }
+  .lm-g.wide .lm-pic { width: 58px; flex: none; margin: 0; }
+  #settings-modal .sm-body { display: flex; flex-direction: column; gap: 12px; padding: 0 !important; max-height: none !important; overflow: visible !important; }
+  #settings-modal .sm-lbl { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lm-muted); }
+  #settings-modal .sm-box { display: block; padding: 0; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--lm-line); overflow: hidden; }
+  #settings-modal .sm-kv { padding: 11px 14px; font: 600 12.5px var(--lm-sys); color: rgba(255,255,255,.9); }
+  #settings-modal .sm-kv + .sm-kv { border-top: 1px solid var(--lm-line); }
+  #settings-modal .sm-kv b { font: 700 12px var(--lm-sys); color: #fff; }
+  #settings-modal .sm-btn { min-height: 46px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #fff; font: 700 13.5px var(--lm-ui); }
+  #settings-modal .sm-btn.pri, #settings-modal .sm-btn.teal { border: 0; color: #fff; background: linear-gradient(100deg, var(--lm-pink), #d946ef 60%, var(--lm-violet)); box-shadow: 0 8px 22px rgba(255,79,154,.32); }
+  #settings-modal #sm-discover { border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
+  #settings-modal .sm-input { height: 46px; border-radius: 12px; border: 1px solid var(--lm-line); background: rgba(0,0,0,.3); color: #fff; font: 600 14px Consolas, monospace; }
+  #settings-modal .sm-prog-wrap { height: 8px; background: rgba(0,0,0,.35); }
+  #settings-modal .sm-prog-bar { background: linear-gradient(90deg, var(--lm-gold), var(--lm-pink) 55%, var(--lm-violet)); }
+  #settings-modal .sm-log { font: 500 12px/1.45 var(--lm-sys); color: var(--lm-muted); }
+  #settings-modal .sm-check { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--lm-line); font: 600 13px var(--lm-sys); }
+  #settings-modal .sm-check input { accent-color: var(--lm-pink); width: 20px; height: 20px; }
+  .lm-kofi { white-space: nowrap; flex: none; }
+  .lm-foot small { font-size: 11px !important; }
 </style>`,
   'mobile CSS'
 );
@@ -303,7 +339,6 @@ mustReplace(
       <span id="live-txt">OFFLINE</span>
     </button>
   </div>
-  <button id="kofi-pill" title="Apoyar en Ko-fi ☕" style="display:none">☕</button>
   <button id="sync-pill" title="Actualizar datos/app y sincronizar con tu PC">🔄 <span>PC</span></button>`,
   'topbar sync button'
 );
@@ -316,6 +351,7 @@ mustReplace(
   <button class="mob-fab" id="mob-fab-view" title="Cambiar vista 2D / 3D">3D</button>
   <button class="mob-fab" id="mob-fab-center" title="Centrar mapa / Mi ubicación">⌖</button>
   <button class="mob-fab" id="mob-fab-nearest" title="Coleccionable más cercano sin encontrar">🎯</button>
+  <button class="mob-fab" id="mob-fab-settings" title="Configuración (Idioma, Updates y Ko-fi)">⚙️</button>
   <button class="mob-fab" id="mob-fab-help" title="Guía rápida">?</button>
 </div>
 
@@ -552,11 +588,11 @@ mustReplace(
   const actViewTxt = document.getElementById('act-view-txt');
   const in3DZone = dist < TILT_START_DIST;
   if (!in3DZone) {
-    actViewTxt.textContent = 'VISTA 3D';
+    actViewTxt.textContent = T('VISTA 3D', '3D VIEW');
     actViewBtn.classList.add('dimmed');
   } else {
     actViewBtn.classList.remove('dimmed');
-    actViewTxt.textContent = force2D ? 'VISTA 3D' : 'VISTA 2D';
+    actViewTxt.textContent = force2D ? T('VISTA 3D', '3D VIEW') : T('VISTA 2D', '2D VIEW');
   }`,
 `  // Auto-hide 3D buildings on mobile when zoomed way out in 2D overview (huge GPU boost!)
   if (IS_MOBILE_UI) {
@@ -638,12 +674,14 @@ mustReplace(
     fetch('salida/mapa_3d_oficial/labels_es.json').then(r => r.json()),
     fetch('salida/mapa_3d_oficial/streets.json').then(r => r.json()),
     fetch('salida/mapa_3d_oficial/pois.json').then(r => r.json()).catch(() => null),
-    fetch('salida/mapa_3d_oficial/county_borders.json').then(r => r.json()).catch(() => null),`,
+    fetch('salida/mapa_3d_oficial/county_borders.json').then(r => r.json()).catch(() => null),
+    fetch('salida/mapa_3d_oficial/i18n_en.json').then(r => r.json()).catch(() => ({})),`,
 `    fetch(DATA_BASE + 'manifest.json').then(r => r.json()),
     fetch(DATA_BASE + 'labels_es.json').then(r => r.json()),
     fetch(DATA_BASE + 'streets.json').then(r => r.json()),
     fetch(DATA_BASE + 'pois.json').then(r => r.json()).catch(() => null),
-    fetch(DATA_BASE + 'county_borders.json').then(r => r.json()).catch(() => null),`,
+    fetch(DATA_BASE + 'county_borders.json').then(r => r.json()).catch(() => null),
+    fetch(DATA_BASE + 'i18n_en.json').then(r => r.json()).catch(() => ({})),`,
   'boot fetches DATA_BASE'
 );
 
@@ -789,84 +827,13 @@ document.addEventListener('visibilitychange', () => {
   'LAN live GPS feed'
 );
 
-// 10. Replace PC help modal & Ctrl+V hints with Mobile Touch Guide, then wire Mobile drawer, touch gestures, FABs, and Sync Modal
-mustReplace(
-`<div class="hm-title">ℹ️ Leonida Map — Qué podés hacer y atajos</div>
-      <button class="hm-close" id="hm-close">×</button>
-    </div>
-    <div class="hm-body">
-      <div class="hm-grid">
-        <div class="hm-card">
-          <div class="hm-ctitle">🗺️ Mapa 1:1 2D ↔ 3D y Condados</div>
-          <div class="hm-ctext">Al acercar el zoom pasa automáticamente de 2D a 3D con edificios reales. Pasá el mouse por los <b>5 condados arriba</b> para desplegar barrios, ciudades y volar directo.</div>
-        </div>
-        <div class="hm-card">
-          <div class="hm-ctitle">🎮 Sincronización en vivo con GTA VI</div>
-          <div class="hm-ctext">Con el mod de VISE instalado (botón <b>MOD</b>), ves tu posición, barrio y velocidad en vivo, el mapa cambia a <b>Día/Noche</b> según la hora del juego y fijás destinos GPS directo a GTA VI.</div>
-        </div>
-        <div class="hm-card">
-          <div class="hm-ctitle">🎯 Subfiltros y Más Cercano</div>
-          <div class="hm-ctext">Al activar categorías mixtas (<i>Vehículos, Pesca/Caza/8 Legendarios, Perdibles, Armas Únicas, Pistas, Talleres…</i>), sus subfiltros aparecen arriba con botón <b>🎯</b> para ir al más cercano sin encontrar.</div>
-        </div>
-        <div class="hm-card">
-          <div class="hm-ctitle">📸 Fotos de Referencia y Notas</div>
-          <div class="hm-ctext">Abrí cualquier punto del mapa para guardar notas propias y adjuntar una captura (o pegar directo con <b>Ctrl+V</b>) para recordar qué buscar o qué puerta abrir.</div>
-        </div>
-        <div class="hm-card">
-          <div class="hm-ctitle">🔔 Radar de Cercanía en Vivo</div>
-          <div class="hm-ctext">Mientras jugás, si pasás a menos de 220 m de un coleccionable, perdible, arma o auto único sin encontrar, te avisa abajo con botones rápidos para marcarlo o fijar GPS.</div>
-        </div>
-        <div class="hm-card">
-          <div class="hm-ctitle">📌 Ventana Flotante, Wi-Fi y Progreso</div>
-          <div class="hm-ctext">En la app nativa tocá <b>📌</b> para pasar en 1 clic a <b>mini-ventana flotante siempre arriba</b> redimensionable (con transparencia <b>35–100%</b>, centrar <b>⌖</b>, filtros <b>☰</b> y expandir <b>⛶</b> / <b>Esc</b>). El <b>Servidor Local / Host Wi-Fi</b> muestra estado GPS en vivo y sync (sin descargas). Usá <b>Exportar / Importar</b> para respaldar tu progreso.</div>
-        </div>
-      </div>
-      <div class="hm-keys">
-        <div class="hm-krow"><span>Cambiar Vista 2D / 3D</span><kbd>Espacio</kbd></div>
-        <div class="hm-krow"><span>Mostrar / ocultar app (global)</span><kbd>Ctrl + Shift + M</kbd></div>
-        <div class="hm-krow"><span>Fijar / quitar destino en GTA VI</span><kbd>F / Shift+F</kbd></div>
-        <div class="hm-krow"><span>Ocultar / ver ya encontrados</span><kbd>H</kbd></div>
-        <div class="hm-krow"><span>Seguir jugador en vivo</span><kbd>G</kbd></div>
-        <div class="hm-krow"><span>Centrar en vos / Leonida</span><kbd>C</kbd></div>
-        <div class="hm-krow"><span>Abrir / cerrar panel filtros</span><kbd>L</kbd></div>
-        <div class="hm-krow"><span>Añadir marcador propio</span><kbd>M</kbd></div>
-        <div class="hm-krow"><span>Estela (Shift+clic borra)</span><kbd>T</kbd></div>
-        <div class="hm-krow"><span>Alinear al Norte / Guía</span><kbd>N / ?</kbd></div>
-      </div>`,
-`<div class="hm-title">ℹ️ Leonida Map — Guía Táctil y Gestos</div>
-      <button class="hm-close" id="hm-close">×</button>
-    </div>
-    <div class="hm-body">
-      <div class="hm-grid">
-        <div class="hm-card">
-          <div class="hm-ctitle">🗺️ Mapa 1:1 2D ↔ 3D y Condados</div>
-          <div class="hm-ctext">Al acercar el zoom con <b>2 dedos</b> pasa automáticamente de 2D a 3D. Tocá los <b>5 condados arriba</b> para desplegar barrios, ciudades y volar directo.</div>
-        </div>
-        <div class="hm-card">
-          <div class="hm-ctitle">📡 GPS en vivo y Sync con tu PC</div>
-          <div class="hm-ctext">Tocá <b>🔄 PC</b> arriba para buscar tu PC en el Wi-Fi, ver tu posición de GTA VI en vivo, cambiar a <b>Día/Noche</b> según el juego y fijar destinos GPS al mapa del juego.</div>
-        </div>
-        <div class="hm-card">
-          <div class="hm-ctitle">🎯 Filtros, Fotos y Notas</div>
-          <div class="hm-ctext">Abrí los filtros con <b>☰</b> (o deslizando desde el borde izquierdo). En cada punto podés marcarlo encontrado, guardar notas, adjuntar fotos y usar el botón <b>🎯</b> para ir al más cercano.</div>
-        </div>
-        <div class="hm-card">
-          <div class="hm-ctitle">👆 Gestos para Cerrar Pestañas</div>
-          <div class="hm-ctext">Deslizá hacia la <b>izquierda ←</b> en el panel de filtros para cerrarlo, o deslizá hacia <b>abajo ↓</b> en las tarjetas, modales y fotos para cerrarlos rápido sin buscar la <b>×</b>.</div>
-        </div>
-      </div>
-      <div class="hm-keys">
-        <div class="hm-krow"><span>Mover el mapa</span><kbd>1 dedo (arrastrar)</kbd></div>
-        <div class="hm-krow"><span>Zoom 2D ↔ 3D automático</span><kbd>2 dedos (pellizcar)</kbd></div>
-        <div class="hm-krow"><span>Rotar / inclinar cámara 3D</span><kbd>2 dedos (girar)</kbd></div>
-        <div class="hm-krow"><span>Abrir panel de filtros (☰)</span><kbd>Deslizar → borde izq.</kbd></div>
-        <div class="hm-krow"><span>Cerrar panel de filtros</span><kbd>Deslizar ← en panel</kbd></div>
-        <div class="hm-krow"><span>Cerrar tarjeta, guía o foto</span><kbd>Deslizar ↓ o tocar fuera</kbd></div>
-        <div class="hm-krow"><span>Cambiar 2D/3D · Centrar · Cercano</span><kbd>Botones 3D · ⌖ · 🎯</kbd></div>
-        <div class="hm-krow"><span>Volver / cerrar ventana activa</span><kbd>Botón Atrás Android</kbd></div>
-      </div>`,
-  'mobile touch help modal'
-);
+// 10. Guía táctil con gestos (reemplaza el contenido entre las marcas LM-HELP-BODY del visor)
+{
+  const re = /<!--LM-HELP-BODY-->[\s\S]*?<!--\/LM-HELP-BODY-->/;
+  if (!re.test(html)) throw new Error('Target not found for: guía (LM-HELP-BODY)');
+  const icono = (html.match(/<!--LM-HELP-BODY-->[\s\S]*?<span class="lm-ico">([\s\S]*?)<\/span>/) || [])[1] || '';
+  html = html.replace(re, () => '<!--LM-HELP-BODY-->' + "\n    <div class=\"lm-head\">\n      <span class=\"lm-ico\">__ICONO__</span>\n      <div>\n        <div class=\"lm-h1\" data-lm-en=\"What you can do\">Qué podés hacer</div>\n        <small class=\"lm-sub\" data-lm-en=\"Quick guide to Leonida Map\">Guía rápida de Leonida Map</small>\n      </div>\n      <button class=\"lm-x\" id=\"hm-close\" aria-label=\"Cerrar\">✕</button>\n    </div>\n    <div class=\"lm-seg\" id=\"lm-help-seg\">\n      <span class=\"lm-pill\"></span>\n      <button data-hp=\"feat\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3Z\"/></svg><span data-lm-en=\"Features\">Funciones</span></button>\n      <button class=\"on\" data-hp=\"keys\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V4a1.5 1.5 0 0 1 3 0v7M15 10.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L3 14.5a1.6 1.6 0 0 1 2.6-1.9L9 15.5V8a1.5 1.5 0 0 0-3 0\"/></svg><span data-lm-en=\"Gestures\">Gestos</span></button>\n    </div>\n    <div class=\"lm-body\">\n      <div class=\"lm-pane\" data-hp=\"feat\">\n        <div class=\"lm-feats\">\n          <div class=\"lm-card\"><span class=\"lm-cic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ffcf56\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z\"/><path d=\"M9 3v15M15 6v15\"/></svg></span><div><h3 data-lm-en=\"2D and 3D map\">Mapa 2D y 3D</h3><p data-lm-en=\"Pinch to zoom in and the map switches to 3D on its own. Tap the &lt;b&gt;counties&lt;/b&gt; at the top to jump to neighborhoods and cities.\">Pellizcá para acercar y el mapa pasa solo a 3D. Tocá los <b>condados</b> de arriba para saltar a barrios y ciudades.</p></div></div>\n          <div class=\"lm-card\"><span class=\"lm-cic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#c4b5fd\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"7\" width=\"19\" height=\"11\" rx=\"5\"/><path d=\"M7 11v3M5.5 12.5h3M15.5 11.5h.01M18 13.5h.01\"/></svg></span><div><h3 data-lm-en=\"Live GPS with your PC\">GPS en vivo con tu PC</h3><p data-lm-en=\"Connect to your PC over Wi-Fi from &lt;b&gt;Settings → Your PC&lt;/b&gt; to see your GTA VI position, the game's day or night and send waypoints.\">Conectate a tu PC por Wi-Fi desde <b>Configuración → Tu PC</b> para ver tu posición de GTA VI, el día o la noche del juego y mandar destinos.</p></div></div>\n          <div class=\"lm-card\"><span class=\"lm-cic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ff8cc6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\".6\" fill=\"currentColor\"/></svg></span><div><h3 data-lm-en=\"Filters, photos and notes\">Filtros, fotos y notas</h3><p data-lm-en=\"Open the filters with the &lt;b&gt;menu&lt;/b&gt; button. On each point mark it as found and save notes and photos. The &lt;b&gt;nearest&lt;/b&gt; button takes you to the next one.\">Abrí los filtros con el botón de <b>menú</b>. En cada punto marcalo como encontrado, guardá notas y fotos. El botón <b>más cercano</b> te lleva al próximo.</p></div></div>\n        </div>\n        <div class=\"lm-tip\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ff8cc6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18 12h3M16.3 7.7l2.1-2.1\"/><path d=\"M9 16a3 3 0 1 1 6 0v2H9v-2Z\"/></svg><span data-lm-en=\"To close anything, &lt;b&gt;swipe it down&lt;/b&gt;.\">Para cerrar cualquier cosa, <b>deslizala hacia abajo</b>.</span></div>\n      </div>\n      <div class=\"lm-pane on\" data-hp=\"keys\">\n        <div class=\"lm-gest\">\n          <div class=\"lm-g\"><div class=\"lm-pic\"><svg viewBox=\"0 0 48 48\"><circle cx=\"24\" cy=\"26\" r=\"6\" fill=\"#ff8cc6\" opacity=\".9\"/><path d=\"M10 26h28M10 26l4-4M10 26l4 4M38 26l-4-4M38 26l-4 4\" stroke=\"#fff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".8\"/></svg></div><div><b data-lm-en=\"Move the map\">Mover el mapa</b><small data-lm-en=\"Drag with one finger\">Arrastrá con un dedo</small></div></div>\n          <div class=\"lm-g\"><div class=\"lm-pic\"><svg viewBox=\"0 0 48 48\"><circle cx=\"15\" cy=\"33\" r=\"5\" fill=\"#ff8cc6\"/><circle cx=\"33\" cy=\"15\" r=\"5\" fill=\"#ff8cc6\"/><path d=\"M20 28l8-8M8 40l3-3M40 8l-3 3\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" opacity=\".8\"/><path d=\"M8 40v-5M8 40h5M40 8v5M40 8h-5\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" fill=\"none\" opacity=\".8\"/></svg></div><div><b data-lm-en=\"Zoom, switches to 3D on its own\">Zoom, y pasa solo de 2D a 3D</b><small data-lm-en=\"Pinch with two fingers\">Pellizcá con dos dedos</small></div></div>\n          <div class=\"lm-g\"><div class=\"lm-pic\"><svg viewBox=\"0 0 48 48\"><circle cx=\"16\" cy=\"24\" r=\"5\" fill=\"#ff8cc6\"/><circle cx=\"32\" cy=\"24\" r=\"5\" fill=\"#ff8cc6\"/><path d=\"M12 14a14 14 0 0 1 24 0M36 34a14 14 0 0 1-24 0\" stroke=\"#fff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" opacity=\".8\"/><path d=\"M36 14l-1-5M36 14l-5 1M12 34l1 5M12 34l5-1\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" opacity=\".8\"/></svg></div><div><b data-lm-en=\"Rotate and tilt in 3D\">Girar e inclinar en 3D</b><small data-lm-en=\"Twist with two fingers\">Girá con dos dedos</small></div></div>\n          <div class=\"lm-g\"><div class=\"lm-pic\"><svg viewBox=\"0 0 48 48\"><rect x=\"6\" y=\"6\" width=\"3\" height=\"36\" rx=\"1.5\" fill=\"#fff\" opacity=\".35\"/><circle cx=\"14\" cy=\"24\" r=\"5\" fill=\"#ff8cc6\"/><path d=\"M22 24h18M40 24l-5-5M40 24l-5 5\" stroke=\"#fff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".8\"/></svg></div><div><b data-lm-en=\"Open the filters\">Abrir los filtros</b><small data-lm-en=\"Swipe from the left edge\">Deslizá desde el borde izquierdo</small></div></div>\n          <div class=\"lm-g\"><div class=\"lm-pic\"><svg viewBox=\"0 0 48 48\"><rect x=\"6\" y=\"8\" width=\"20\" height=\"32\" rx=\"4\" fill=\"#fff\" opacity=\".14\"/><circle cx=\"34\" cy=\"24\" r=\"5\" fill=\"#ff8cc6\"/><path d=\"M28 24H12M12 24l5-5M12 24l5 5\" stroke=\"#fff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".8\"/></svg></div><div><b data-lm-en=\"Close the filters\">Cerrar los filtros</b><small data-lm-en=\"Swipe left on the panel\">Deslizá a la izquierda sobre el panel</small></div></div>\n          <div class=\"lm-g\"><div class=\"lm-pic\"><svg viewBox=\"0 0 48 48\"><rect x=\"8\" y=\"22\" width=\"32\" height=\"20\" rx=\"4\" fill=\"#fff\" opacity=\".14\"/><circle cx=\"24\" cy=\"12\" r=\"5\" fill=\"#ff8cc6\"/><path d=\"M24 18v16M24 34l-5-5M24 34l5-5\" stroke=\"#fff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".8\"/></svg></div><div><b data-lm-en=\"Close cards, photos and windows\">Cerrar tarjetas, fotos y ventanas</b><small data-lm-en=\"Swipe down or tap outside\">Deslizá hacia abajo o tocá afuera</small></div></div>\n          <div class=\"lm-g wide\"><div class=\"lm-pic\"><svg viewBox=\"0 0 48 48\"><path d=\"M30 12 18 24l12 12\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".85\"/></svg></div><div><b data-lm-en=\"Go back or close what is open\">Volver o cerrar lo que está abierto</b><small data-lm-en=\"Android Back button\">Botón Atrás de Android</small></div></div>\n        </div>\n      </div>\n    </div>\n".replace('__ICONO__', icono) + '<!--/LM-HELP-BODY-->');
+}
 html = html.replace(/Adjuntá una captura o pegala con <b>Ctrl\+V<\/b>/g, 'Tocá <b>Adjuntar captura</b>');
 
 // 11. Wire Mobile drawer toggle, touch swipe gestures, county touch dropdowns, FABs, and Local Update + Sync Modal at end of script
@@ -979,7 +946,7 @@ mustReplace(
     livePillBtn.onclick = (e) => {
       if (!player.hasPos && !player.live) {
         refreshLocalInfo();
-        modalBg && modalBg.classList.add('open');
+        if (window.openSettingsModal) window.openSettingsModal('upd');
         smPing && smPing.click();
         return;
       }
@@ -1013,7 +980,7 @@ mustReplace(
 
   syncPill && (syncPill.onclick = () => {
     refreshLocalInfo();
-    modalBg.classList.add('open');
+    if (window.openSettingsModal) window.openSettingsModal('upd');
   });
   smClose && (smClose.onclick = () => modalBg.classList.remove('open'));
   modalBg && (modalBg.onclick = e => { if (e.target === modalBg) modalBg.classList.remove('open'); });
@@ -1057,7 +1024,7 @@ mustReplace(
   if (mutOpen) mutOpen.onclick = () => {
     mobUpdToast && mobUpdToast.classList.remove('show');
     refreshLocalInfo();
-    modalBg && modalBg.classList.add('open');
+    if (window.openSettingsModal) window.openSettingsModal('upd');
     setTimeout(() => smCheck && smCheck.click(), 120);
   };
   if (mutClose) mutClose.onclick = () => mobUpdToast && mobUpdToast.classList.remove('show');
@@ -1259,8 +1226,9 @@ mustReplace(
         if (e.touches.length !== 1) { canSwipe = false; return; }
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
-        const onHead = !!e.target.closest('.ic-head, .hm-head, .sm-head');
-        canSwipe = onHead || panelEl.scrollTop <= 2;
+        const onHead = !!e.target.closest('.ic-head, .hm-head, .sm-head, .lm-head, .lm-seg');
+        const scroller = e.target.closest('.lm-body, .set-body');
+        canSwipe = onHead || (scroller ? scroller.scrollTop <= 2 : panelEl.scrollTop <= 2);
       }, { passive: true });
       panelEl.addEventListener('touchend', (e) => {
         if (!canSwipe || !e.changedTouches.length) return;
@@ -1288,22 +1256,98 @@ mustReplace(
       else if (hmBg) hmBg.classList.remove('open');
     }, 62);
 
+    const setM = document.getElementById('settings-modal');
+    attachSwipeDownClose(setM, () => {
+      const b = document.getElementById('settings-modal-bg');
+      if (b) b.classList.remove('open');
+    }, 62);
+
     const sm = document.getElementById('sync-modal');
     attachSwipeDownClose(sm, () => modalBg && modalBg.classList.remove('open'), 62);
 
     const lb = document.getElementById('photo-lightbox');
     attachSwipeDownClose(lb, () => lb && lb.classList.remove('open'), 50);
   }
-  const kofiPill = document.getElementById('kofi-pill');
-  if (kofiPill) {
-    kofiPill.onclick = () => {
-      const url = 'https://ko-fi.com/O4E22CKP3T';
-      if (IS_ANDROID && window.LeonidaAndroid && window.LeonidaAndroid.openExternalUrl) {
-        window.LeonidaAndroid.openExternalUrl(url);
-      } else {
-        window.open(url, '_blank', 'noopener');
-      }
+  const mobFabSettings = document.getElementById('mob-fab-settings');
+  if (mobFabSettings) {
+    mobFabSettings.onclick = () => {
+      if (window.openSettingsModal) window.openSettingsModal('lang');
     };
+  }
+  // Configuración: "Actualizaciones" (GitHub) y "Tu PC" (Wi-Fi, GPS y progreso) en pestañas separadas
+  const setHostBtn = document.getElementById('set-tab-btn-host');
+  const setTabUpd = document.getElementById('set-tab-upd');
+  const setTabHost = document.getElementById('set-tab-host');
+  const syncBody = document.querySelector('#sync-modal .sm-body');
+  if (setTabUpd && syncBody) {
+    setTabUpd.innerHTML = '';
+    setTabUpd.appendChild(syncBody);
+    const hr = syncBody.querySelector('hr');
+    if (hr && setTabHost) {
+      const pcBody = document.createElement('div');
+      pcBody.className = 'sm-body';
+      let n = hr.nextSibling;
+      while (n) { const nx = n.nextSibling; pcBody.appendChild(n); n = nx; }
+      hr.remove();
+      setTabHost.innerHTML = '';
+      setTabHost.appendChild(pcBody);
+    }
+  }
+  if (setHostBtn) {
+    const sp = setHostBtn.querySelector('span');
+    if (sp) {
+      sp.dataset.lmEs = 'Tu PC'; sp.dataset.lmEn = 'Your PC';
+      sp.textContent = (window.LEONIDA_I18N && window.LEONIDA_I18N.isEn()) ? 'Your PC' : 'Tu PC';
+    }
+    const ic = setHostBtn.querySelector('svg');
+    if (ic) ic.innerHTML = '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>';
+  }
+
+  // Android-specific ES / EN i18n
+  const _andEsCache = new Map();
+  const AND_I18N_EN = [
+    ['#mob-menu-btn', 'aria-label', 'Menu & filters'],
+    ['#sync-pill', 'title', 'Check updates & sync with PC'],
+    ['#kofi-pill', 'title', 'Support on Ko-fi ☕'],
+    ['#mob-fab-view', 'title', 'Toggle 2D / 3D view'],
+    ['#mob-fab-center', 'title', 'Center map / My location'],
+    ['#mob-fab-nearest', 'title', 'Nearest unfound collectible'],
+    ['#mob-fab-help', 'title', 'Quick guide'],
+    ['#sync-modal .sm-title', 'text', '🔄 Update & Sync'],
+    ['#set-tab-upd .sm-lbl', 'text', '📦 Official updates (GitHub)'],
+    ['#sm-status-box .sm-kv:nth-child(1) span', 'text', 'Status'],
+    ['#sm-status-box .sm-kv:nth-child(2) span', 'text', 'Local data version'],
+    ['#sm-status-box .sm-kv:nth-child(3) span', 'text', 'GitHub version'],
+    ['#sm-status-box .sm-kv:nth-child(4) span', 'text', 'Files to update'],
+    ['#sm-check', 'text', '🔍 Check for updates'],
+    ['#sm-apply-ota', 'text', '⬇ Update Map, Photos & UI'],
+    ['#sm-apply-apk', 'text', '📦 Download & Install new APK'],
+    ['#set-tab-host .sm-lbl', 'text', '📡 Live GPS & PC Sync (Wi-Fi)'],
+    ['#sm-ping', 'text', 'Test'],
+    ['#sm-discover', 'text', '📡 Find PC automatically on Wi-Fi'],
+    ['#sm-sync-prog', 'text', '☁️ Sync progress PC ↔ Phone'],
+    ['#set-tab-host .sm-check:nth-of-type(1) span', 'text', '📡 Live GTA VI GPS over Wi-Fi'],
+    ['#set-tab-host .sm-check:nth-of-type(2) span', 'text', '⚡ Ultra-Smooth Mode (saves battery / less 3D)'],
+    ['#mut-title', 'text', '🔔 Update available!'],
+    ['#mut-open', 'text', 'Update'],
+  ];
+  const applyAndroidI18n = () => {
+    const isEn = window.LEONIDA_I18N && window.LEONIDA_I18N.isEn();
+    for (const [sel, kind, enVal] of AND_I18N_EN) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const k = sel + '::' + kind;
+      if (!_andEsCache.has(k)) {
+        _andEsCache.set(k, kind === 'text' ? el.textContent : el.getAttribute(kind));
+      }
+      const val = isEn ? enVal : _andEsCache.get(k);
+      if (kind === 'text') el.textContent = val;
+      else el.setAttribute(kind, val);
+    }
+  };
+  if (window.LEONIDA_I18N) {
+    applyAndroidI18n();
+    window.LEONIDA_I18N.onChange(applyAndroidI18n);
   }
 })();
 </script>
@@ -1311,5 +1355,6 @@ mustReplace(
   'mobile & sync script'
 );
 
+html = require(path.resolve(__dirname, '..', 'Extraer mapa 3D', 'rediseno', 'sin_emojis.cjs'))(html); // estilo minimalista sin emojis
 fs.writeFileSync(DST, html, 'utf8');
 console.log('Generated Android Mobile UI:', DST, 'size:', Buffer.byteLength(html, 'utf8'), 'bytes');

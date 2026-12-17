@@ -314,22 +314,8 @@ mustReplace(
     <div class="ov-wrap">
       <button id="ov-pill" title="Activar Ventana Flotante (mini-mapa siempre arriba redimensionable) · Atajo Ctrl+Shift+M">📌</button>
     </div>
-    <button id="host-pill" title="Iniciar Host Wi-Fi integrado para conectar tu teléfono (GPS en vivo, mapa móvil y APK)">📱 <span id="host-pill-txt">CELU</span></button>
-    <button id="upd-pill" title="Actualizar app/datos desde tu Servidor Local y sincronizar con Android">🔄</button>
   </div>`,
   'topbar mod button'
-);
-
-// 3b. Add discrete Ko-fi support button next to search bar
-mustReplace(
-`    <div id="search-results"></div>
-  </div>
-</div>`,
-`    <div id="search-results"></div>
-  </div>
-  <button id="kofi-pill" title="Apoyar el proyecto en Ko-fi ☕" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.16);background:rgba(16,14,34,0.82);color:rgba(255,238,245,0.88);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;transition:border-color 0.15s,background 0.15s,color 0.15s">☕ <span>Ko-fi</span></button>
-</div>`,
-  'topbar kofi button'
 );
 
 // 4. Add #mod-modal HTML right after #info-card
@@ -510,12 +496,14 @@ mustReplace(
     fetch('salida/mapa_3d_oficial/labels_es.json').then(r => r.json()),
     fetch('salida/mapa_3d_oficial/streets.json').then(r => r.json()),
     fetch('salida/mapa_3d_oficial/pois.json').then(r => r.json()).catch(() => null),
-    fetch('salida/mapa_3d_oficial/county_borders.json').then(r => r.json()).catch(() => null),`,
+    fetch('salida/mapa_3d_oficial/county_borders.json').then(r => r.json()).catch(() => null),
+    fetch('salida/mapa_3d_oficial/i18n_en.json').then(r => r.json()).catch(() => ({})),`,
 `    fetch(DATA_BASE + 'manifest.json').then(r => r.json()),
     fetch(DATA_BASE + 'labels_es.json').then(r => r.json()),
     fetch(DATA_BASE + 'streets.json').then(r => r.json()),
     fetch(DATA_BASE + 'pois.json').then(r => r.json()).catch(() => null),
-    fetch(DATA_BASE + 'county_borders.json').then(r => r.json()).catch(() => null),`,
+    fetch(DATA_BASE + 'county_borders.json').then(r => r.json()).catch(() => null),
+    fetch(DATA_BASE + 'i18n_en.json').then(r => r.json()).catch(() => ({})),`,
   'boot fetches DATA_BASE'
 );
 
@@ -801,12 +789,88 @@ if (ovPill) {
       else window.open(url, '_blank', 'noopener');
     };
   }
+  // Mount Updater & Wi-Fi Host panels inside the unified Settings modal tabs
+  const setTabUpd = document.getElementById('set-tab-upd');
+  const updBody = document.querySelector('#upd-modal .mm-body');
+  if (setTabUpd && updBody) { setTabUpd.innerHTML = ''; setTabUpd.appendChild(updBody); }
+  const setTabHost = document.getElementById('set-tab-host');
+  const hostBody = document.querySelector('#host-modal .mm-body');
+  if (setTabHost && hostBody) { setTabHost.innerHTML = ''; setTabHost.appendChild(hostBody); }
+  const setHostBtn = document.getElementById('set-tab-btn-host');
+  if (setHostBtn) setHostBtn.addEventListener('click', () => setTimeout(() => { if (typeof refreshHostStatus === 'function') refreshHostStatus(); }, 40));
+
+  // Windows-specific ES / EN i18n
+  const _winEsCache = new Map();
+  const WIN_I18N_EN = [
+    ['#mod-pill', 'title', 'Install or configure GTA VI live tracking & GPS mod (VISE)'],
+    ['#ov-pill', 'title', 'Toggle Floating Window (always-on-top resizable mini-map) · Shortcut Ctrl+Shift+M'],
+    ['#host-pill', 'title', 'Start built-in Wi-Fi Host to connect your phone (live GPS, mobile map & APK)'],
+    ['#host-pill-txt', 'text', 'PHONE'],
+    ['#upd-pill', 'title', 'Check GitHub updates & sync progress with Android'],
+    ['#kofi-pill', 'title', 'Support the project on Ko-fi ☕'],
+    ['#float-hud', 'title', 'Drag from here to move mini-window'],
+    ['#fh-center', 'title', 'Center on your GTA VI position'],
+    ['#fh-filters', 'title', 'Show or hide filters panel'],
+    ['#fh-opacity', 'title', 'Floating window opacity'],
+    ['#fh-exit', 'title', 'Return to normal window (Esc)'],
+    ['#fh-exit', 'text', '⛶ Expand'],
+    ['#mod-modal .mm-title', 'text', '🧩 Live Tracking & GPS Mod · GTA VI (VISE)'],
+    ['#mod-modal .mm-desc', 'html', 'Install <b>leonida_tracker.luau</b> into your VISE folder to see your live location, sync in-game Day/Night time, and set GTA VI GPS waypoints straight from this map.'],
+    ['#mm-pick', 'text', '📁 Choose folder'],
+    ['#mm-install', 'text', '✓ Install Mod'],
+    ['#mm-uninstall', 'text', 'Uninstall'],
+    ['#upd-modal .mm-title', 'text', '🔄 Updater (GitHub Releases)'],
+    ['#set-tab-upd .mm-desc', 'html', 'Check official updates on <b>GitHub Releases</b> to keep the map, photos, and <b>.exe</b> up to date in 1 click, or sync your progress with Android over Wi-Fi.'],
+    ['#um-check', 'text', '🔍 Check for updates on GitHub'],
+    ['#set-tab-upd .mm-row:nth-child(1) .mm-row-lbl', 'text', 'GitHub status'],
+    ['#set-tab-upd .mm-row:nth-child(2) .mm-row-lbl', 'text', 'Local / GitHub data'],
+    ['#set-tab-upd .mm-row:nth-child(3) .mm-row-lbl', 'text', 'Executable (.exe)'],
+    ['#um-upd-data', 'text', '⬇ Update Map & Photos'],
+    ['#um-upd-exe', 'text', '💻 Update .exe'],
+    ['#um-sync-prog', 'text', '☁️ Sync progress PC ↔ Android'],
+    ['#host-modal .mm-title', 'text', '📱 Built-in Wi-Fi Host · Connect Phone'],
+    ['#set-tab-host .mm-desc', 'html', 'Enable the <b>built-in local server</b> in this app (no Node.js or extra scripts needed) to use the map, <b>live GTA VI GPS</b>, set waypoints, and sync progress from your phone on the same Wi-Fi.'],
+    ['#set-tab-host .mm-path-box span', 'text', 'TCP Port:'],
+    ['#hm-copy', 'text', 'Copy'],
+    ['#set-tab-host .mm-row:nth-child(1) .mm-row-lbl', 'text', 'Wi-Fi Host status'],
+    ['#set-tab-host .mm-row:nth-child(2) .mm-row-lbl', 'text', 'Windows Firewall (TCP)'],
+    ['#set-tab-host .mm-row:nth-child(3) .mm-row-lbl', 'text', 'Android App (.apk)'],
+    ['#set-tab-host .ov-row span', 'text', 'Start Wi-Fi Host automatically on app launch'],
+    ['#hm-firewall', 'text', '🛡️ Open Firewall port'],
+    ['#set-tab-host .hm-tip', 'html', '<b>How to connect your phone:</b> make sure you are on the same Wi-Fi, click <b>🛡️ Open Firewall port</b> once, enable <b>▶ Start Wi-Fi Host</b>, and in the Android app tap <b>🔄 PC → Find PC on Wi-Fi</b>.'],
+    ['#ut-title', 'text', '🔔 Update available!'],
+    ['#ut-open', 'text', 'Update'],
+  ];
+  const applyTauriI18n = () => {
+    const isEn = window.LEONIDA_I18N && window.LEONIDA_I18N.isEn();
+    for (const [sel, kind, enVal] of WIN_I18N_EN) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const k = sel + '::' + kind;
+      if (!_winEsCache.has(k)) {
+        _winEsCache.set(k, kind === 'text' ? el.textContent : (kind === 'html' ? el.innerHTML : el.getAttribute(kind)));
+      }
+      const val = isEn ? enVal : _winEsCache.get(k);
+      if (kind === 'text') el.textContent = val;
+      else if (kind === 'html') el.innerHTML = val;
+      else el.setAttribute(kind, val);
+    }
+    const hmToggle = document.getElementById('hm-toggle');
+    if (hmToggle && hmToggle.textContent) {
+      if (isEn) hmToggle.textContent = hmToggle.textContent.replace('Iniciar Host Wi-Fi', 'Start Wi-Fi Host').replace('Detener Host Wi-Fi', 'Stop Wi-Fi Host');
+      else hmToggle.textContent = hmToggle.textContent.replace('Start Wi-Fi Host', 'Iniciar Host Wi-Fi').replace('Stop Wi-Fi Host', 'Detener Host Wi-Fi');
+    }
+  };
+  if (window.LEONIDA_I18N) {
+    applyTauriI18n();
+    window.LEONIDA_I18N.onChange(applyTauriI18n);
+  }
 }
 
 // =========================================================================
 // 5G. LOCAL LAN UPDATER & PC <-> ANDROID PROGRESS SYNC
 // =========================================================================
-const updPill = document.getElementById('upd-pill');
+const updPill = document.getElementById('btn-settings');
 const updModalBg = document.getElementById('upd-modal-bg');
 const umClose = document.getElementById('um-close');
 const umCheck = document.getElementById('um-check');
@@ -815,7 +879,7 @@ const umUpdExe = document.getElementById('um-upd-exe');
 const umSyncProg = document.getElementById('um-sync-prog');
 const umMsg = document.getElementById('um-msg');
 
-if (updPill && updModalBg) {
+if (updPill) {
   const GH_UPD_BASE = 'https://github.com/ShikoMT/leonida-map-gtavi/releases/latest/download';
   let localInfo = null;
   const setUmMsg = (txt, isErr = false) => {
@@ -824,14 +888,13 @@ if (updPill && updModalBg) {
     umMsg.classList.toggle('err', isErr);
   };
   const openUpdModal = async () => {
-    updModalBg.classList.add('open');
+    if (window.openSettingsModal) window.openSettingsModal('upd');
     if (IS_TAURI) {
       localInfo = await tauriInvoke('get_local_update_info').catch(() => null);
     }
   };
-  updPill.onclick = openUpdModal;
-  umClose.onclick = () => updModalBg.classList.remove('open');
-  updModalBg.onclick = e => { if (e.target === updModalBg) updModalBg.classList.remove('open'); };
+  if (umClose && updModalBg) umClose.onclick = () => updModalBg.classList.remove('open');
+  if (updModalBg) updModalBg.onclick = e => { if (e.target === updModalBg) updModalBg.classList.remove('open'); };
 
   const getUpdCreds = () => ({ base: GH_UPD_BASE, apiKey: '' });
 
@@ -1049,16 +1112,18 @@ if (hostPill && hostModalBg) {
     else if (st && st.message) setHmMsg(st.message, false);
   };
   const refreshHostStatus = async () => {
-    if (!IS_TAURI) { hostPill.style.display = 'none'; return; }
+    if (!IS_TAURI) return;
     try { renderHostStatus(await tauriInvoke('get_host_status')); } catch {}
   };
-  hostPill.onclick = () => {
-    setHmMsg('');
-    hostModalBg.classList.add('open');
-    refreshHostStatus();
-  };
-  hmHostClose.onclick = () => hostModalBg.classList.remove('open');
-  hostModalBg.onclick = e => { if (e.target === hostModalBg) hostModalBg.classList.remove('open'); };
+  if (hostPill) {
+    hostPill.onclick = () => {
+      setHmMsg('');
+      if (window.openSettingsModal) window.openSettingsModal('host');
+      refreshHostStatus();
+    };
+  }
+  if (hmHostClose && hostModalBg) hmHostClose.onclick = () => hostModalBg.classList.remove('open');
+  if (hostModalBg) hostModalBg.onclick = e => { if (e.target === hostModalBg) hostModalBg.classList.remove('open'); };
   hmCopy.onclick = () => {
     const u = hmUrl ? hmUrl.textContent : '';
     try { navigator.clipboard && navigator.clipboard.writeText(u); } catch {}
@@ -1188,5 +1253,7 @@ mustReplace(
   'boot load_progress'
 );
 
+html = require(path.resolve(__dirname, '..', 'Extraer mapa 3D', 'rediseno', 'sin_emojis.cjs'))(html); // estilo minimalista sin emojis
+html = require('./barra_ventana.cjs')(html); // barra de título integrada (minimizar, maximizar, cerrar)
 fs.writeFileSync(DST, html, 'utf8');
 console.log('Generated 1:1 Tauri UI at:', DST, 'size:', html.length, 'bytes');
