@@ -320,6 +320,18 @@ mustReplace(
   'topbar mod button'
 );
 
+// 3b. Add discrete Ko-fi support button next to search bar
+mustReplace(
+`    <div id="search-results"></div>
+  </div>
+</div>`,
+`    <div id="search-results"></div>
+  </div>
+  <button id="kofi-pill" title="Apoyar el proyecto en Ko-fi ☕" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.16);background:rgba(16,14,34,0.82);color:rgba(255,238,245,0.88);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;transition:border-color 0.15s,background 0.15s,color 0.15s">☕ <span>Ko-fi</span></button>
+</div>`,
+  'topbar kofi button'
+);
+
 // 4. Add #mod-modal HTML right after #info-card
 mustReplace(
 `<!-- Loader -->`,
@@ -780,6 +792,14 @@ if (ovPill) {
         }
       }
     });
+  }
+  const kofiPill = document.getElementById('kofi-pill');
+  if (kofiPill) {
+    kofiPill.onclick = () => {
+      const url = 'https://ko-fi.com/O4E22CKP3T';
+      if (IS_TAURI) tauriInvoke('open_external_url', { url }).catch(() => window.open(url, '_blank', 'noopener'));
+      else window.open(url, '_blank', 'noopener');
+    };
   }
 }
 

@@ -194,11 +194,17 @@ mustReplace(
     .top-left { order: 2; gap: 5px !important; flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
     #clock { padding: 4px 7px !important; font-size: 11px !important; flex-shrink: 0; }
     #live-pill { padding: 4px 7px !important; font-size: 9.5px !important; max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .search-wrap { order: 3; flex: 1 1 65% !important; min-width: 140px !important; width: auto !important; }
+    .search-wrap { order: 3; flex: 1 1 55% !important; min-width: 130px !important; width: auto !important; }
     .search-wrap input, #search { height: 34px !important; font-size: 13px !important; padding: 0 10px 0 30px !important; width: 100% !important; }
-    #sync-pill { order: 4; padding: 6px 10px !important; font-size: 11px !important; }
+    #kofi-pill {
+      order: 4; display: inline-flex !important; align-items: center; justify-content: center;
+      width: 34px; height: 34px; padding: 0; border-radius: 99px; flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.78); font-size: 14px; cursor: pointer;
+    }
+    #sync-pill { order: 5; padding: 6px 10px !important; font-size: 11px !important; }
     .nav-tabs {
-      order: 5; width: 100% !important; overflow-x: auto !important; overflow-y: visible !important;
+      order: 6; width: 100% !important; overflow-x: auto !important; overflow-y: visible !important;
       justify-content: flex-start !important; gap: 4px !important; padding: 2px 0 2px !important;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
@@ -297,6 +303,7 @@ mustReplace(
       <span id="live-txt">OFFLINE</span>
     </button>
   </div>
+  <button id="kofi-pill" title="Apoyar en Ko-fi ☕" style="display:none">☕</button>
   <button id="sync-pill" title="Actualizar datos/app y sincronizar con tu PC">🔄 <span>PC</span></button>`,
   'topbar sync button'
 );
@@ -1286,6 +1293,17 @@ mustReplace(
 
     const lb = document.getElementById('photo-lightbox');
     attachSwipeDownClose(lb, () => lb && lb.classList.remove('open'), 50);
+  }
+  const kofiPill = document.getElementById('kofi-pill');
+  if (kofiPill) {
+    kofiPill.onclick = () => {
+      const url = 'https://ko-fi.com/O4E22CKP3T';
+      if (IS_ANDROID && window.LeonidaAndroid && window.LeonidaAndroid.openExternalUrl) {
+        window.LeonidaAndroid.openExternalUrl(url);
+      } else {
+        window.open(url, '_blank', 'noopener');
+      }
+    };
   }
 })();
 </script>

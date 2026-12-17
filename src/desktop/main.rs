@@ -1210,6 +1210,24 @@ struct LocalUpdateInfo {
 }
 
 #[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") && !url.starts_with("http://") {
+        return Err("URL inválida".to_string());
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", &url])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .map_err(|e| format!("No se pudo abrir el navegador: {e}"))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
 fn get_local_update_info(state: tauri::State<'_, Arc<SharedApp>>) -> LocalUpdateInfo {
     let (pre_url, pre_key) = load_cloud_preload(&state.data_dir);
     let srv = fs::read_to_string(state.app_data_dir.join("server_url.txt"))
@@ -2522,6 +2540,7 @@ fn main() {
             open_firewall_port,
             win_get_bounds,
             win_set_bounds,
+            open_external_url,
         ])
         .run(tauri::generate_context!())
         .expect("Error ejecutando Mapa de Leonida - GTA VI");
