@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="docs/img/logo_animado.gif" alt="Leonida Map Logo" width="460" />
+<img src="docs/img/logo_animado.gif" alt="Leonida Map Logo" width="100%" />
 
 # Leonida Map — Mapa Interactivo 3D de GTA VI
 
 **Mapa interactivo 1:1 de Leonida en 2D y 3D con rastreo GPS en vivo, waypoints bidireccionales, reloj Día/Noche sincronizado con el juego, 4.926 ubicaciones, 331 fotos oficiales de referencia y 25 claves de cajas fuertes y puertas.**
 
-[![Web de Presentación](https://img.shields.io/badge/🌐_Ver_Página_de_Presentación-En_Vivo-FF4D94?style=for-the-badge)](https://shikomt.github.io/leonida-map-gtavi/)
+[![Web Leonida Map](https://img.shields.io/badge/🌐_Web_Leonida_Map-FF4D94?style=for-the-badge)](https://shikomt.github.io/leonida-map-gtavi/?lang=en)
 [![Plataforma Windows](https://img.shields.io/badge/Windows-Rust%20%2B%20Tauri%20(~9%20MB)-00E5FF?style=for-the-badge&logo=rust&logoColor=white)](#-instalación-en-windows-app-nativa-rust)
 [![Plataforma Android](https://img.shields.io/badge/Android-APK%20100%25%20Offline-34D399?style=for-the-badge&logo=android&logoColor=white)](#-instalación-en-android-y-conexión-wi-fi-con-tu-pc)
 [![POIs](https://img.shields.io/badge/Ubicaciones-4.926%20POIs-F05A94?style=for-the-badge)](#-recorrido-visual-por-cada-función)
 [![Mod VISE](https://img.shields.io/badge/Mod%20GTA%20VI-VISE%20Luau%20Incluido-A78BFA?style=for-the-badge)](#-mod-de-gta-vi-vise--qué-hace-y-cómo-instalarlo)
 
-[🌐 Página de Presentación (En Vivo)](https://shikomt.github.io/leonida-map-gtavi/) · [🚀 Descargar última versión (Releases)](../../releases/latest) · [🧩 Mod de GTA VI (`leonida_tracker.luau`)](mod/leonida_tracker.luau) · [📖 Guía del Mod](mod/INSTALACION.md)
+[🌐 Web Leonida Map](https://shikomt.github.io/leonida-map-gtavi/?lang=en) · [🚀 Descargar última versión (Releases)](../../releases/latest) · [🧩 Mod de GTA VI (`leonida_tracker.luau`)](mod/leonida_tracker.luau) · [📖 Guía del Mod](mod/INSTALACION.md)
 
 </div>
 
@@ -168,17 +168,17 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 
 ## 📊 Comparativa de Plataformas
 
-| Función | 💻 Windows (Rust + Tauri) | 📱 Android (APK Nativo) | 🌐 Web (`visor_gtavi.html`) |
-| :--- | :---: | :---: | :---: |
-| Mapa 1:1 2D ↔ 3D + 5 Condados | ✅ | ✅ | ✅ |
-| 4.913 POIs + 25 Claves + 331 Renders | ✅ | ✅ (100% Offline) | ✅ |
-| Ciclo Día / Noche + Reloj del Juego | ✅ | ✅ (vía Wi-Fi) | ✅ |
-| GPS en Vivo + Radar 220 m + Waypoints | ✅ (Directo) | ✅ (vía Host Wi-Fi) | ✅ (con server local) |
-| Instalador 1-Clic del Mod VISE | ✅ | — | — |
-| Ventana Flotante Transparente (`Ctrl+Shift+M`) | ✅ | — | — |
-| Host Wi-Fi Integrado + Botón Firewall | ✅ | — | — |
-| Modo Ultra-Fluido + Bottom-Sheet Táctil | — | ✅ | — |
-| Notificaciones Automáticas de Update | ✅ | ✅ | — |
+| Función | 💻 Windows (Rust + Tauri) | 📱 Android (APK Nativo) |
+| :--- | :---: | :---: |
+| Mapa 1:1 2D ↔ 3D + 5 Condados | ✅ | ✅ |
+| 4.913 POIs + 25 Claves + 331 Renders | ✅ | ✅ (100% Offline) |
+| Ciclo Día / Noche + Reloj del Juego | ✅ | ✅ (vía Wi-Fi) |
+| GPS en Vivo + Radar 220 m + Waypoints | ✅ (Directo) | ✅ (vía Host Wi-Fi) |
+| Instalador 1-Clic del Mod VISE | ✅ | — |
+| Ventana Flotante Transparente (`Ctrl+Shift+M`) | ✅ | — |
+| Host Wi-Fi Integrado + Botón Firewall | ✅ | — |
+| Modo Ultra-Fluido + Bottom-Sheet Táctil | — | ✅ |
+| Notificaciones Automáticas de Update | ✅ | ✅ |
 
 ---
 
@@ -202,9 +202,6 @@ leonida-map-gtavi/
 │   ├── icons/                             # Íconos oficiales del juego + leonida_logo.png
 │   └── refs/                              # 331 renders oficiales de referencia
 └── src/                                   # Código fuente organizado por plataforma
-    ├── web/
-    │   ├── visor_gtavi.html               # Motor principal 2D↔3D en Three.js
-    │   └── actualizar_claves_y_guias.js   # Script de enriquecimiento de claves y guías
     ├── desktop/
     │   ├── main.rs                        # Backend nativo en Rust (Tauri, Host Wi-Fi, VISE, Firewall)
     │   ├── tauri.conf.json                # Configuración de ventana e íconos
