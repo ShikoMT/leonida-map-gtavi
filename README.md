@@ -11,6 +11,7 @@
 [![Plataforma Android](https://img.shields.io/badge/Android-APK%20100%25%20Offline-34D399?style=for-the-badge&logo=android&logoColor=white)](#-instalación-en-android-y-conexión-wi-fi-con-tu-pc)
 [![POIs](https://img.shields.io/badge/Ubicaciones-4.926%20POIs-F05A94?style=for-the-badge)](#-recorrido-visual-por-cada-función)
 [![Mod VISE](https://img.shields.io/badge/Mod%20GTA%20VI-VISE%20Luau%20Incluido-A78BFA?style=for-the-badge)](#-mod-de-gta-vi-vise--qué-hace-y-cómo-instalarlo)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyá%20el%20proyecto-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/O4E22CKP3T)
 
 [🌐 Web Leonida Map](https://shikomt.github.io/leonida-map-gtavi/?lang=en) · [🚀 Descargar última versión (Releases)](../../releases/latest) · [🧩 Mod de GTA VI (`leonida_tracker.luau`)](mod/leonida_tracker.luau) · [📖 Guía del Mod](mod/INSTALACION.md)
 
@@ -214,6 +215,14 @@ leonida-map-gtavi/
         ├── local_server.js                # Servidor LAN standalone en Node.js (puerto 8787)
         └── cloudflare_worker.js           # Proxy privado gratuito para updates OTA
 ```
+
+---
+
+## ☕ Apoyá el Proyecto
+
+Leonida Map es y va a seguir siendo **gratis**, sin funciones pagas. Si te sirve y querés apoyar el desarrollo, podés invitarme un café en Ko-fi. ¡Gracias! 💜
+
+<a href="https://ko-fi.com/O4E22CKP3T" target="_blank"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Apoyame en Ko-fi" /></a>
 
 ---
 

@@ -472,6 +472,21 @@
   .dl-btn strong { display: block; font-size: 15px; font-weight: 900; }
   .dl-btn small { display: block; font-size: 11.5px; color: rgba(245, 248, 255, 0.84); font-weight: 600; }
   .dl-note { font-size: 12.5px; color: var(--muted); max-width: 640px; margin: 0 auto; }
+  .support {
+    margin: 26px auto 0; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 22px; max-width: 760px;
+  }
+  .support p { margin: 0; font-size: 14px; color: var(--muted); max-width: 420px; text-align: left; }
+  .support p b { color: #fff; }
+  .dl-btn.kofi {
+    min-width: 0; padding: 12px 22px;
+    background: linear-gradient(100deg, #ff5e5b, #ff7a59);
+    border-color: rgba(255, 180, 170, 0.6);
+    box-shadow: 0 10px 28px rgba(255, 94, 91, 0.35);
+  }
+  .dl-btn.kofi:hover { box-shadow: 0 16px 38px rgba(255, 94, 91, 0.55); }
+  footer .kofi-link { color: #ff8a85; font-weight: 700; text-decoration: none; }
+  footer .kofi-link:hover { text-decoration: underline; }
 
   /* 3-Step Quickstart */
   .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -970,6 +985,15 @@
     <p class="dl-note" id="dl-status-note">
       💡 En Windows: abrí el <b>instalador (.exe)</b>, dale <b>Siguiente → Instalar</b> y te crea el acceso directo en el Escritorio automáticamente. En Android: instalá el <b>.apk</b> directamente.
     </p>
+    <div class="support" id="apoyar">
+      <p data-en="<b>Leonida Map is and will always be free.</b> If it helps you and you want to support its development, you can buy me a coffee 💜">
+        <b>Leonida Map es y va a seguir siendo gratis.</b> Si te sirve y querés apoyar el desarrollo, podés invitarme un café 💜
+      </p>
+      <a class="dl-btn kofi" href="https://ko-fi.com/O4E22CKP3T" target="_blank" rel="noopener">
+        <span class="dl-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 6.5h13v6.2a5.3 5.3 0 0 1-5.3 5.3H8.8a5.3 5.3 0 0 1-5.3-5.3V6.5Z" fill="#fff"/><path d="M16.5 8.3h1.6a2.9 2.9 0 0 1 0 5.8h-1.9" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M10 15.2s-3-1.8-3-3.8a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2-3 3.8-3 3.8Z" fill="#FF5E5B"/><path d="M4 20.5h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span data-en="<strong>Support me on Ko-fi</strong><small>Optional donation · no paid features</small>"><strong>Apoyame en Ko-fi</strong><small>Donación opcional · sin funciones pagas</small></span>
+      </a>
+    </div>
   </div>
 </section>
 
@@ -998,9 +1022,10 @@
   </div>
 </section>
 
-<footer data-en="<strong>Leonida Map — GTA VI 3D Interactive Map</strong><br>Built with Rust, Three.js, Android WebView and GitHub · 4,926 locations · 331 official photos · 25 verified codes.">
+<footer data-en="<strong>Leonida Map — GTA VI 3D Interactive Map</strong><br>Built with Rust, Three.js, Android WebView and GitHub · 4,926 locations · 331 official photos · 25 verified codes.<br><a class=&quot;kofi-link&quot; href=&quot;https://ko-fi.com/O4E22CKP3T&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>☕ Support Leonida Map on Ko-fi</a>">
   <strong>Leonida Map — Mapa Interactivo 3D de GTA VI</strong><br>
-  Hecho con Rust, Three.js, Android WebView y GitHub · 4.926 ubicaciones · 331 fotos oficiales · 25 claves verificadas.
+  Hecho con Rust, Three.js, Android WebView y GitHub · 4.926 ubicaciones · 331 fotos oficiales · 25 claves verificadas.<br>
+  <a class="kofi-link" href="https://ko-fi.com/O4E22CKP3T" target="_blank" rel="noopener">☕ Apoyá Leonida Map en Ko-fi</a>
 </footer>
 
 <div id="toast">🔑 Código copiado</div>
