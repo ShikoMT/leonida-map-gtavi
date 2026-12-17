@@ -82,8 +82,8 @@
     --nw: 68px;
     --ntuck: calc(var(--nw) * 0.38);
     --nstub: calc(var(--nw) * 0.08);
-    --nopen: calc(var(--nw) * 2.05);
-    --ntext-w: calc(var(--nw) * 1.72);
+    --nopen: calc(var(--nw) * 2.55);
+    --ntext-w: calc(var(--nw) * 2.20);
     position: relative;
     display: flex; align-items: center;
     margin: -12px 0 -12px -10px;
@@ -108,8 +108,8 @@
   .nav-reveal {
     position: relative; z-index: 1; flex: none;
     margin-left: calc(var(--ntuck) * -1);
-    top: calc(var(--nw) * -0.04);
-    width: var(--nstub); height: calc(var(--nw) * 0.68);
+    top: calc(var(--nw) * -0.02);
+    width: var(--nstub); height: calc(var(--nw) * 0.78);
     overflow: hidden;
     animation: navRevealOpen 0.95s cubic-bezier(0.65, 0, 0.25, 1) 0.15s forwards;
   }
@@ -667,7 +667,7 @@
       <span class="chip">📱 APK Android Offline</span>
       <span class="chip">🌙 Día / Noche en vivo</span>
       <span class="chip">🔑 Claves oficiales</span>
-      <span class="chip">☁️ Updates Cloudflare + GitHub</span>
+      <span class="chip">☁️ Updates automáticos GitHub</span>
     </div>
   </div>
 
@@ -1071,7 +1071,7 @@
       desc: 'Diseñada especialmente para pantalla táctil con botones flotantes, optimización de batería y GPU, GPS en vivo por Wi-Fi y notificación automática cuando hay novedades.',
       bullets: [
         'Funciona 100% offline con todo el mapa 3D y 331 fotos integradas',
-        'Banner automático de actualización (Cloudflare R2 o PC local)',
+        'Banner automático de actualización (GitHub o PC local)',
         'Búsqueda automática de tu PC en el Wi-Fi sin escribir direcciones IP'
       ]
     },

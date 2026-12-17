@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="docs/img/logo_animado.gif" alt="Leonida Map Logo" width="100%" />
+<img src="docs/img/logo_animado.gif" alt="Leonida Map Logo" width="460" />
 
 # Leonida Map — Mapa Interactivo 3D de GTA VI
 
 **Mapa interactivo 1:1 de Leonida en 2D y 3D con rastreo GPS en vivo, waypoints bidireccionales, reloj Día/Noche sincronizado con el juego, 4.926 ubicaciones, 331 fotos oficiales de referencia y 25 claves de cajas fuertes y puertas.**
 
-[![Web de Presentación](https://img.shields.io/badge/🌐_Ver_Página_de_Presentación-En_Vivo-FF4D94?style=for-the-badge)](https://leonida-map-updater.leonida-cloud-updater.workers.dev/presentacion)
+[![Web de Presentación](https://img.shields.io/badge/🌐_Ver_Página_de_Presentación-En_Vivo-FF4D94?style=for-the-badge)](https://shikomt.github.io/leonida-map-gtavi/)
 [![Plataforma Windows](https://img.shields.io/badge/Windows-Rust%20%2B%20Tauri%20(~9%20MB)-00E5FF?style=for-the-badge&logo=rust&logoColor=white)](#-instalación-en-windows-app-nativa-rust)
 [![Plataforma Android](https://img.shields.io/badge/Android-APK%20100%25%20Offline-34D399?style=for-the-badge&logo=android&logoColor=white)](#-instalación-en-android-y-conexión-wi-fi-con-tu-pc)
 [![POIs](https://img.shields.io/badge/Ubicaciones-4.926%20POIs-F05A94?style=for-the-badge)](#-recorrido-visual-por-cada-función)
 [![Mod VISE](https://img.shields.io/badge/Mod%20GTA%20VI-VISE%20Luau%20Incluido-A78BFA?style=for-the-badge)](#-mod-de-gta-vi-vise--qué-hace-y-cómo-instalarlo)
 
-[🌐 Página de Presentación (En Vivo)](https://leonida-map-updater.leonida-cloud-updater.workers.dev/presentacion) · [🚀 Descargar última versión (Releases)](../../releases/latest) · [🧩 Mod de GTA VI (`leonida_tracker.luau`)](mod/leonida_tracker.luau) · [📖 Guía del Mod](mod/INSTALACION.md)
+[🌐 Página de Presentación (En Vivo)](https://shikomt.github.io/leonida-map-gtavi/) · [🚀 Descargar última versión (Releases)](../../releases/latest) · [🧩 Mod de GTA VI (`leonida_tracker.luau`)](mod/leonida_tracker.luau) · [📖 Guía del Mod](mod/INSTALACION.md)
 
 </div>
 
@@ -145,7 +145,7 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 
 ## 💻 Instalación en Windows (App Nativa Rust)
 
-1. Descargá el instalador **`LeonidaMap-Setup.exe`** (`45 MB`) desde la **[Página de Presentación](https://leonida-map-updater.leonida-cloud-updater.workers.dev/presentacion)** o desde **[Releases](../../releases/latest)**.
+1. Descargá el instalador **`LeonidaMap-Setup.exe`** (`45 MB`) desde la **[Página de Presentación](https://shikomt.github.io/leonida-map-gtavi/)** o desde **[Releases](../../releases/latest)**.
 2. Ejecutalo (`Siguiente → Instalar`): instala el programa en tu usuario sin pedir permisos de administrador, crea automáticamente el **acceso directo en el Escritorio y Menú Inicio**, y ya incluye el mapa 3D completo, las 331 fotos oficiales y las actualizaciones configuradas.
 3. **Atajos útiles:**
    - **`Ctrl + Shift + M`**: activa/desactiva el modo **Ventana Flotante** sobre el juego (con slider de transparencia para jugar en 1 solo monitor).
@@ -158,7 +158,7 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 ## 📱 Instalación en Android y Conexión Wi-Fi con tu PC
 
 1. Descargá **`LeonidaMap-Android.apk`** en tu teléfono desde **[Releases](../../releases/latest)** e instalalo (habilitá *"Instalar apps desconocidas"* si Android lo solicita).
-2. La app funciona **100% offline** con el mapa 3D completo, los 4.913 POIs, las 331 fotos oficiales y las 25 claves integradas.
+2. La app funciona **100% offline** con el mapa 3D completo, los 4.926 POIs, las 331 fotos oficiales y las 25 claves integradas.
 3. **Para ver tu GPS de GTA VI en vivo en el celular (misma red Wi-Fi):**
    - En la app de **Windows**, hacé clic en el botón **`📱 CELU`** en la barra superior.
    - Presioná **`Iniciar Host Wi-Fi`** (puerto `8787`) y, la primera vez, hacé clic en **`🛡️ Abrir Firewall (1 clic)`** para permitir la conexión local de Windows.

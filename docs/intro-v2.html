@@ -23,8 +23,8 @@
     --w: min(46vmin, 40vw, 400px);      /* tamaño del ícono */
     --tuck: calc(var(--w) * 0.38);      /* cuánto se mete el texto detrás del pin */
     --stub: calc(var(--w) * 0.08);      /* ancho visible antes de abrir (oculto tras el pin) */
-    --open: calc(var(--w) * 1.53);      /* ancho del texto ya abierto */
-    --text-w: calc(var(--w) * 1.25);    /* ancho de las letras */
+    --open: calc(var(--w) * 0.28 + var(--text-w));  /* ancho del texto ya abierto */
+    --text-w: calc(var(--w) * 1.6);     /* ancho de las letras (relación letras / pin) */
   }
 
   .stage {
