@@ -9,7 +9,7 @@ Este mod liviano para **VISE (Luau)** conecta tu partida de GTA VI en tiempo rea
 - **GPS en tiempo real (`100 ms`):** lee tus coordenadas y dirección (`PLAYER::PLAYER_PED_ID`, `ENTITY::GET_ENTITY_COORDS`, `ENTITY::GET_ENTITY_HEADING`) y escribe `LEONIDA_POS x y z heading` en `vise.log`.
 - **Sincronización bidireccional de Waypoints (`500 ms`):**
   - **Juego → Mapa:** lee el destino activo (`MAP::IS_WAYPOINT_ACTIVE`, `MAP::_GET_WAYPOINT_COORDS`) y registra `LEONIDA_WP x y z` (o `LEONIDA_WP OFF`).
-  - **Mapa → Juego:** cuando apretás **🎯 Fijar Destino en el Juego** desde PC o Android, la app genera un comando temporal `leonida_waypoint_cmd.luau` que VISE recarga automáticamente para colocar el GPS oficial dentro del juego.
+  - **Mapa → Juego:** cuando apretás **🎯 Fijar Destino en el Juego** desde PC o Android, la app genera un comando temporal `leonida_waypoint_cmd.luau` que VISE recarga automáticamente para colocar el destino en el GPS del juego.
 - **Reloj del juego (`500 ms`):** lee `CLOCK::GET_CLOCK_HOURS` y `CLOCK::GET_CLOCK_MINUTES` (`LEONIDA_TIME HH MM`) para sincronizar automáticamente la iluminación Día / Atardecer / Noche del mapa 3D.
 
 > **Seguridad y rendimiento:** No modifica archivos originales del juego ni toca tu partida guardada. Solo lee posición, waypoint y hora, y corre con un consumo prácticamente nulo.

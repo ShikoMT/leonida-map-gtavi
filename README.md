@@ -4,7 +4,7 @@
 
 # Leonida Map — Mapa Interactivo 3D de GTA VI
 
-**Mapa interactivo 1:1 de Leonida en 2D y 3D con rastreo GPS en vivo, waypoints bidireccionales, reloj Día/Noche sincronizado con el juego, 4.926 ubicaciones, 331 fotos oficiales de referencia y 25 claves de cajas fuertes y puertas.**
+**Mapa interactivo de Leonida en 2D y 3D con rastreo GPS en vivo, waypoints bidireccionales, reloj Día/Noche sincronizado con el juego, 4.926 ubicaciones, 331 fotos de referencia y 25 claves de cajas fuertes y puertas.**
 
 [![Web Leonida Map](https://img.shields.io/badge/🌐_Web_Leonida_Map-FF4D94?style=for-the-badge)](https://shikomt.github.io/leonida-map-gtavi/?lang=en)
 [![Plataforma Windows](https://img.shields.io/badge/Windows-Rust%20%2B%20Tauri%20(~9%20MB)-00E5FF?style=for-the-badge&logo=rust&logoColor=white)](#-instalación-en-windows-app-nativa-rust)
@@ -23,11 +23,11 @@
 
 | Característica | Detalle |
 | :--- | :--- |
-| 🗺️ **Motor 2D ↔ 3D 1:1** | Vista cenital clásica de pausa que se inclina automáticamente en **3D real con edificios, relieve, calles con nombre y los 5 condados** al hacer zoom. |
+| 🗺️ **Motor 2D ↔ 3D** | Vista cenital clásica de pausa que se inclina automáticamente en **3D real con edificios, relieve, calles con nombre y los 5 condados** al hacer zoom. |
 | 🌗 **Ciclo Día / Noche Automático** | Cambia la iluminación, el cielo y los edificios según la **hora real dentro de GTA VI** (o tu reloj de Windows si el juego está cerrado). |
 | 📍 **4.926 Ubicaciones Categorizadas** | Vehículos únicos (incluidos 12 Contenedores SCOOP), armas, animales legendarios, pesca, cajas fuertes, guaridas, tiendas, secretos, perdibles por capítulo y todos los locales de Leonida. |
-| 🔑 **25 Claves Oficiales** | Códigos de cajas fuertes, puertas con teclado y garajes bloqueados con botón de **copiado en 1 clic** y subfiltro `Con clave`. |
-| 📸 **331 Renders Oficiales + Capturas** | Fotos oficiales de referencia de cada arma, vehículo, animal y pez, más la opción de pegar tus propias capturas con **`Ctrl+V`**. |
+| 🔑 **25 Claves** | Códigos de cajas fuertes, puertas con teclado y garajes bloqueados con botón de **copiado en 1 clic** y subfiltro `Con clave`. |
+| 📸 **331 Fotos de Referencia + Capturas** | Fotos de referencia de cada arma, vehículo, animal y pez, más la opción de pegar tus propias capturas con **`Ctrl+V`**. |
 | 📡 **GPS en Vivo + Waypoints 2-Way** | Con el mod [`leonida_tracker.luau`](mod/leonida_tracker.luau) ves tu flecha en tiempo real, sincronizás destinos en el mapa del juego y recibís alertas de **Radar de Proximidad (220 m)**. |
 | 🪟 **Ventana Flotante (1 monitor)** | Botón en la barra lateral o **`Ctrl+Shift+M`** para dejar el mapa siempre arriba con control de transparencia mientras jugás. |
 | 🌎 **Español e Inglés** | Toda la interfaz en los dos idiomas, con la misma estética minimalista y sin emojis en PC y Android. |
@@ -71,11 +71,11 @@ Cada categoría muestra sus subfiltros solo cuando la activás, con contador de 
 
 ---
 
-### 4. Fichas con Foto Oficial y Claves
-Cada lugar tiene su ficha con la foto oficial, qué podés hacer ahí y, si tiene, la **clave de la caja fuerte o la puerta lista para copiar**. Podés sumar tu propia captura con **`Ctrl+V`** y anotar recordatorios.
+### 4. Fichas con Foto y Claves
+Cada lugar tiene su ficha con su foto de referencia, qué podés hacer ahí y, si tiene, la **clave de la caja fuerte o la puerta lista para copiar**. Podés sumar tu propia captura con **`Ctrl+V`** y anotar recordatorios.
 
 <p align="center">
-  <img src="docs/img/v2_ficha.jpg" alt="Ficha de la pantera legendaria con su foto oficial, de noche" width="100%" />
+  <img src="docs/img/v2_ficha.jpg" alt="Ficha de la pantera legendaria con su foto, de noche" width="100%" />
 </p>
 
 | Arma Especial | Vehículo Único | Vehículo de Colección | Fauna de Leonida | Fauna Legendaria | Pesca |
@@ -120,7 +120,7 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 2. **Waypoints bidireccionales (`LEONIDA_WP` + `leonida_waypoint_cmd.luau`)**:
    - Si fijás un destino en Leonida Map (PC o Android), el mod dispara un hot-reload limpio que marca ese punto en el GPS del juego.
    - Si marcás un punto en el mapa de pausa del juego, aparece instantáneamente en Leonida Map.
-3. **Reloj oficial del juego (`LEONIDA_TIME`)**: sincroniza la hora interna de Leonida para cambiar automáticamente la paleta de Día, Atardecer y Noche del mapa 3D.
+3. **Reloj del juego (`LEONIDA_TIME`)**: sincroniza la hora interna de Leonida para cambiar automáticamente la paleta de Día, Atardecer y Noche del mapa 3D.
 
 ### Opción 1: Instalación Automática en 1 Clic (Recomendada)
 1. Abrí **`Leonida Map - Mapa Interactivo.exe`** en Windows.
@@ -148,7 +148,7 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 ## 💻 Instalación en Windows (App Nativa Rust)
 
 1. Descargá **`LeonidaMap-Setup.exe`** desde la **[página de Leonida Map](https://shikomt.github.io/leonida-map-gtavi/)** o desde **[Releases](../../releases/latest)**.
-2. Abrilo y tocá **Instalar**: se instala en tu usuario sin pedir permisos de administrador, crea los accesos directos en el **Escritorio** y el **menú Inicio**, y ya trae el mapa 3D completo y las 331 fotos oficiales.
+2. Abrilo y tocá **Instalar**: se instala en tu usuario sin pedir permisos de administrador, crea los accesos directos en el **Escritorio** y el **menú Inicio**, y ya trae el mapa 3D completo y las 331 fotos de referencia.
 3. **Atajos útiles:**
    - **`Ctrl + Shift + M`** (o el botón de la barra lateral): modo **Ventana Flotante** sobre el juego, con transparencia para jugar en un solo monitor.
    - **`Ctrl + V`** con una ficha abierta: pega una captura como foto de referencia de ese punto.
@@ -160,7 +160,7 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 ## 📱 Instalación en Android y Conexión Wi-Fi con tu PC
 
 1. Descargá **`LeonidaMap-Android.apk`** en tu teléfono desde **[Releases](../../releases/latest)** e instalalo (habilitá *"Instalar apps desconocidas"* si Android lo pide).
-2. La app funciona **100% offline** con el mapa 3D completo, los 4.926 puntos, las 331 fotos oficiales y las 25 claves.
+2. La app funciona **100% offline** con el mapa 3D completo, los 4.926 puntos, las 331 fotos de referencia y las 25 claves.
 3. **Para ver tu GPS de GTA VI en vivo en el celular (misma red Wi-Fi):**
    - En la app de **Windows**: **Configuración → Celular** → **Abrir puerto en Firewall** (la primera vez) → **Iniciar Host Wi-Fi**.
    - En el **celular**: botón **PC** → **Buscar PC automáticamente**. Listo: vas a ver tu posición en tiempo real y vas a poder fijar destinos en el juego desde el teléfono.
@@ -171,7 +171,7 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 
 | Función | 💻 Windows (Rust + Tauri) | 📱 Android (APK Nativo) |
 | :--- | :---: | :---: |
-| Mapa 1:1 2D ↔ 3D + 5 Condados | ✅ | ✅ |
+| Mapa 2D ↔ 3D + 5 Condados | ✅ | ✅ |
 | 4.926 POIs + 25 Claves + 331 Renders | ✅ | ✅ (100% Offline) |
 | Ciclo Día / Noche + Reloj del Juego | ✅ | ✅ (vía Wi-Fi) |
 | GPS en Vivo + Radar 220 m + Waypoints | ✅ (Directo) | ✅ (vía Host Wi-Fi) |
@@ -189,21 +189,21 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 ```text
 leonida-map-gtavi/
 ├── README.md                              # Esta documentación visual completa
-├── mod/                                   # Mod oficial de VISE para GTA VI
+├── mod/                                   # Mod de VISE para GTA VI
 │   ├── leonida_tracker.luau               # Script Luau (GPS + Waypoints + Reloj in-game)
 │   └── INSTALACION.md                     # Guía paso a paso (1 clic y manual)
 ├── docs/                                  # Página de Leonida Map (GitHub Pages)
 │   ├── index.html                         # Página bilingüe ES/EN
 │   ├── intro-v2.html                      # Logo animado de la primera visita
-│   └── img/                               # Logo + capturas reales (PC/Android, ES/EN) + renders oficiales
+│   └── img/                               # Logo + capturas reales (PC/Android, ES/EN) + fotos de referencia
 ├── data/                                  # Base de datos del mapa (sin binarios pesados)
-│   ├── pois.json                          # 4.926 POIs categorizados + 25 claves oficiales
+│   ├── pois.json                          # 4.926 POIs categorizados + 25 claves
 │   ├── manifest.json                      # Configuración de grilla, altura y capas 3D
 │   ├── labels_es.json                     # Etiquetas en español de barrios y zonas
 │   ├── streets.json                       # Calles con nombre
 │   ├── county_borders.json                # Polígonos de los 5 condados
-│   ├── icons/                             # Íconos oficiales del juego + leonida_logo.png
-│   └── refs/                              # 331 renders oficiales de referencia
+│   ├── icons/                             # Íconos del mapa + leonida_logo.png
+│   └── refs/                              # 331 fotos de referencia
 └── src/                                   # Código fuente organizado por plataforma
     ├── desktop/
     │   ├── main.rs                        # Backend nativo en Rust (Tauri, Host Wi-Fi, VISE, Firewall)
