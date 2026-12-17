@@ -171,7 +171,7 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 | Función | 💻 Windows (Rust + Tauri) | 📱 Android (APK Nativo) |
 | :--- | :---: | :---: |
 | Mapa 1:1 2D ↔ 3D + 5 Condados | ✅ | ✅ |
-| 4.913 POIs + 25 Claves + 331 Renders | ✅ | ✅ (100% Offline) |
+| 4.926 POIs + 25 Claves + 331 Renders | ✅ | ✅ (100% Offline) |
 | Ciclo Día / Noche + Reloj del Juego | ✅ | ✅ (vía Wi-Fi) |
 | GPS en Vivo + Radar 220 m + Waypoints | ✅ (Directo) | ✅ (vía Host Wi-Fi) |
 | Instalador 1-Clic del Mod VISE | ✅ | — |
@@ -194,7 +194,7 @@ leonida-map-gtavi/
 │   ├── index.html
 │   └── img/                               # Logo + capturas reales (PC/Android) + renders oficiales
 ├── data/                                  # Base de datos del mapa (sin binarios pesados)
-│   ├── pois.json                          # 4.913 POIs categorizados + 25 claves oficiales
+│   ├── pois.json                          # 4.926 POIs categorizados + 25 claves oficiales
 │   ├── manifest.json                      # Configuración de grilla, altura y capas 3D
 │   ├── labels_es.json                     # Etiquetas en español de barrios y zonas
 │   ├── streets.json                       # Calles con nombre
