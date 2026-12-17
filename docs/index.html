@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  // Primera visita: mostrar la intro del logo y volver acá al terminar (solo una vez por navegador).
+  (function () {
+    try {
+      if (localStorage.getItem('leonida_intro_vista')) return;
+      localStorage.setItem('leonida_intro_vista', '1');
+      if (!localStorage.getItem('leonida_intro_vista')) return;   // sin almacenamiento: no redirigir (evita un bucle)
+      var en = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('leonida_pres_lang') || '').toLowerCase() === 'en';
+      location.replace('intro-v2.html?next=index.html' + (en ? '&lang=en' : ''));
+    } catch (e) {}
+  })();
+</script>
 <title>Leonida Map — Mapa Interactivo 3D Oficial de GTA VI (PC & Android)</title>
 <link rel="icon" type="image/png" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
