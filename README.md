@@ -75,7 +75,7 @@ Cada categoría despliega subfiltros dinámicos solo cuando la activás para man
 
 ---
 
-### 5. 331 Fotos Oficiales de Referencia + Tus Propias Capturas (`Ctrl+V`)
+### 5. 331 Fotos Oficiales de Referencia + Tus Propias Capturas
 Cada arma única, vehículo especial, animal legendario o pez muestra su render oficial de estudio para que reconozcas exactamente qué estás buscando. Además podés sumar o reemplazar la foto de cualquier punto pegando una captura del juego con **`Ctrl+V`**.
 
 | Arma Especial | Vehículo Único | Vehículo de Colección | Fauna de Leonida | Fauna Legendaria | Pesca |
