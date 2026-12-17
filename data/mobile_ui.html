@@ -766,6 +766,7 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     transition: background 0.15s, box-shadow 0.15s;
   }
   .fd-featured:hover { background: linear-gradient(90deg, rgba(255, 59, 154, 0.36), rgba(168, 85, 247, 0.28)); box-shadow: 0 0 14px rgba(255, 59, 154, 0.32); }
+  .fd-featured.on { border-color: rgba(255, 92, 168, 0.85); box-shadow: inset 0 0 0 1px rgba(255, 92, 168, 0.55), 0 0 14px rgba(255, 59, 154, 0.28); }
   .fd-featured-sub { font-size: 10px; color: #ffb3d9; font-weight: 600; display: block; margin-top: 1px; }
 
   .fd-list { flex: 1; overflow-y: auto; padding: 6px 10px 12px; }
@@ -3217,6 +3218,22 @@ function showInfoCard(title, html, wx, wy) {
   }
 }
 function hideInfoCard() { infoCard.style.display = 'none'; selectedPoi = null; }
+function dropHiddenSelection() {
+  const p = selectedPoi;
+  if (!p) return;
+  const sf = activeSubFilters.get(p.c);
+  const visible = enabledCats.has(p.c) && (!sf || sf === 'all' || p.sf === sf) && !(hideFound && foundSet.has(p.id));
+  if (!visible) hideInfoCard();
+}
+// Escape: suelta lo seleccionado (si no hay ninguna ventana abierta)
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !selectedPoi) return;
+  if (document.querySelector('.open[id$="-bg"]')) return;
+  const lb = document.getElementById('photo-lightbox');
+  if (lb && getComputedStyle(lb).display !== 'none' && !lb.hidden) return;
+  if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  hideInfoCard();
+});
 
 // =========================================================================
 // 5B. INTERACTIVE COLLECTIBLES, SECRETS, PORTAL ROUTE & SHOPS (60 FPS CANVAS)
@@ -3526,6 +3543,7 @@ function renderActiveSubfilterTray() {
       enabledCats.delete(c.id);
       saveCats();
       updateProgressUI();
+      dropHiddenSelection();
     };
     card.appendChild(head);
 
@@ -3553,6 +3571,7 @@ function renderActiveSubfilterTray() {
         const sfId = btn.dataset.sf;
         activeSubFilters.set(c.id, sfId);
         updateProgressUI();
+        dropHiddenSelection();
         const matching = poiItems.filter(i => i.c === c.id && (sfId === 'all' || i.sf === sfId));
         const sfObj = c.subfilters.find(s => s.id === sfId);
         const lbl = sfId === 'all' ? `${T('todos en', 'all in')} ${window.LEONIDA_I18N.catName(c)}` : `${sfObj ? window.LEONIDA_I18N.sfLabel(sfObj) : sfId}`;
@@ -3617,6 +3636,7 @@ function buildFilterDrawer() {
         else enabledCats.add(c.id);
         saveCats();
         updateProgressUI();
+        dropHiddenSelection();
       };
       gDiv.appendChild(row);
     }
@@ -3634,6 +3654,7 @@ function buildFilterDrawer() {
       }
       saveCats();
       updateProgressUI();
+      dropHiddenSelection();
     };
   });
   updateProgressUI();
@@ -3946,18 +3967,40 @@ document.getElementById('btn-reset-prog').onclick = () => {
   if (selectedPoi) openPoiCard(selectedPoi);
 };
 
+function nextUnfoundPortal(fromIdx = -1) {
+  const n = portalItems.length;
+  for (let k = 1; k <= n; k++) {
+    const p = portalItems[(fromIdx + k + n) % n];
+    if (!foundSet.has(p.id)) return p;
+  }
+  return null;
+}
+function syncPortalBtn() {
+  const b = document.getElementById('btn-portal-tour');
+  if (b) b.classList.toggle('on', enabledCats.has('portal'));
+}
 document.getElementById('btn-portal-tour').onclick = () => {
+  if (enabledCats.has('portal')) {
+    enabledCats.delete('portal');
+    saveCats();
+    updateProgressUI();
+    dropHiddenSelection();
+    syncPortalBtn();
+    return;
+  }
   enabledCats.add('portal');
   saveCats();
   updateProgressUI();
+  syncPortalBtn();
   if (portalItems.length) {
-    const first = portalItems[0];
+    const first = nextUnfoundPortal(-1) || portalItems[0];
     selectedPoi = first;
     force2D = false;
     flyTo(first.x, first.y, 1650, null, 0, 800);
     openPoiCard(first);
   }
 };
+setInterval(syncPortalBtn, 800);
 
 function openPoiCard(poi) {
   selectedPoi = poi;
@@ -4143,6 +4186,16 @@ function openPoiCard(poi) {
     else foundSet.delete(poi.id);
     saveFound();
     updateProgressUI();
+    if (markingFound && poi.c === 'portal' && portalItems.length > 1) {
+      const nx = nextUnfoundPortal(portalItems.findIndex(p => p.id === poi.id));
+      if (nx) {
+        force2D = false;
+        flyTo(nx.x, nx.y, 1350, null, 0, 750);
+        openPoiCard(nx);
+        return;
+      }
+      showWpToast(T('¡Completaste los 12 portales!', 'You completed all 12 portals!'), 'ok');
+    }
     if (markingFound && hideFound) {
       hideInfoCard();
       hoveredPoi = null;
@@ -5198,7 +5251,7 @@ renderer.domElement.addEventListener('pointerleave', () => {
 });
 renderer.domElement.addEventListener('wheel', () => {
   anim = null;
-  manualPitch = false; // zooming resumes smooth GTA VI auto 2D <-> 3D tilt!
+  // LM-FIX-171: si giraste/inclinaste a mano, el zoom respeta esa vista (no vuelve al norte)
   hoveredPoi = null;
   poiTooltip.style.display = 'none';
 }, { passive: true });
@@ -5243,10 +5296,52 @@ const PRESETS = {
 function setActiveNavTab(tabEl) {
   document.querySelectorAll('#nav-tabs .nav-tab').forEach(t => t.classList.remove('active'));
   if (tabEl) tabEl.classList.add('active');
+  const w = tabEl && tabEl.closest('.nav-county');
+  countyShade.sel = w ? w.dataset.county : null;
+}
+
+// Sombra que marca el condado elegido (áreas precalculadas en county_borders.json)
+var countyShade = { meshes: new Map(), sel: null, hover: null };
+function buildCountyShade() {
+  if (!countyData || !countyData.areas || countyShade.meshes.size) return;
+  const A = countyData.areas, C = A.cell;
+  for (const [id, runs] of Object.entries(A.runs)) {
+    const pos = new Float32Array((runs.length / 3) * 18);
+    let o = 0;
+    for (let k = 0; k < runs.length; k += 3) {
+      const r = runs[k], x0 = A.x0 + runs[k + 1] * C, x1 = A.x0 + (runs[k + 2] + 1) * C;
+      const zTop = -(A.y1 - r * C), zBot = -(A.y1 - (r + 1) * C);
+      pos.set([x0, 0, zTop, x0, 0, zBot, x1, 0, zBot, x0, 0, zTop, x1, 0, zBot, x1, 0, zTop], o);
+      o += 18;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
+      color: 0xff5ca8, transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+    }));
+    m.position.y = 3;
+    m.renderOrder = 50;
+    m.visible = false;
+    m.frustumCulled = false;
+    scene.add(m);
+    countyShade.meshes.set(id, m);
+  }
+}
+function updateCountyShade() {
+  if (!countyShade.meshes.size) return;
+  const dist = camera.position.distanceTo(controls.target);
+  const zoomFade = Math.max(0, Math.min(1, (dist - 700) / 1800));
+  for (const [id, m] of countyShade.meshes) {
+    const target = (id === countyShade.sel ? 0.2 : id === countyShade.hover ? 0.12 : 0) * zoomFade;
+    const op = m.material.opacity + (target - m.material.opacity) * 0.16;
+    m.material.opacity = Math.abs(op - target) < 0.002 ? target : op;
+    m.visible = m.material.opacity > 0.003;
+  }
 }
 
 function initCountiesNav(cData) {
   countyData = cData;
+  buildCountyShade();
   const navTabs = document.getElementById('nav-tabs');
   if (!navTabs) return;
   navTabs.innerHTML = '';
@@ -5267,6 +5362,8 @@ function initCountiesNav(cData) {
     const wrapEl = document.createElement('div');
     wrapEl.className = 'nav-county';
     wrapEl.dataset.county = co.id;
+    wrapEl.addEventListener('mouseenter', () => { countyShade.hover = co.id; });
+    wrapEl.addEventListener('mouseleave', () => { if (countyShade.hover === co.id) countyShade.hover = null; });
 
     const tab = document.createElement('div');
     tab.className = 'nav-tab';
@@ -5658,6 +5755,7 @@ renderer.setAnimationLoop(now => {
   }
 
   streamChunks();
+  updateCountyShade();
 
   const dist = camera.position.distanceTo(controls.target);
   uniforms.uCamDist.value = dist;

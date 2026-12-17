@@ -33,6 +33,16 @@ mustReplace(
   #mod-pill.is-ok { border-color: rgba(73, 209, 160, 0.55); color: #b8fae0; }
   #mod-pill .mod-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-pink); flex-shrink: 0; }
   #mod-pill.is-ok .mod-dot { background: #34d399; box-shadow: 0 0 6px #34d399; }
+  #play-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 27px; height: 27px; padding: 0; border-radius: 50%; cursor: pointer; margin-left: -2px;
+    background: rgba(16, 14, 34, 0.85); border: 1px solid rgba(73, 209, 160, 0.55); color: #b8fae0;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+  }
+  #play-pill svg { width: 12px; height: 12px; margin-left: 2px; }
+  #play-pill:hover { background: rgba(73, 209, 160, 0.2); color: #fff; border-color: #34d399; }
+  #play-pill.no-exe { border-color: rgba(255,255,255,0.22); color: rgba(255,255,255,0.6); }
+  #play-pill.is-running { display: none; }
 
   #mod-modal-bg {
     position: fixed; inset: 0; z-index: 90; display: none;
@@ -74,6 +84,16 @@ mustReplace(
   }
   .mm-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
   .mm-row-lbl { color: rgba(215, 222, 245, 0.8); font-weight: 600; }
+  .mm-row-r { display: flex; align-items: center; gap: 8px; }
+  .mm-row-r .mm-btn-sm { padding: 3px 9px; font-size: 10.5px; }
+  .mm-badge.info { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+  .mm-note { font-size: 11.5px; line-height: 1.45; color: rgba(215, 222, 245, 0.7); }
+  .mm-game { display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    background: rgba(73, 209, 160, 0.07); border: 1px solid rgba(73, 209, 160, 0.3); border-radius: 5px; }
+  .mm-game .mm-path { color: #c7f9e5; }
+  #mm-play { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; }
+  #mm-play svg { width: 12px; height: 12px; }
+  #live-pill.can-play { cursor: pointer; }
   .mm-badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
   .mm-badge.ok { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
   .mm-badge.warn { background: rgba(250, 204, 21, 0.18); color: #fde68a; border: 1px solid rgba(250, 204, 21, 0.45); }
@@ -311,6 +331,7 @@ mustReplace(
       <span class="mod-dot"></span>
       <span id="mod-txt">MOD</span>
     </button>
+    <button id="play-pill" title="Jugar GTA VI"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button>
     <div class="ov-wrap">
       <button id="ov-pill" title="Activar Ventana Flotante (mini-mapa siempre arriba redimensionable) · Atajo Ctrl+Shift+M">📌</button>
     </div>
@@ -355,9 +376,17 @@ mustReplace(
         <button class="mm-btn-sm" id="mm-pick">📁 Elegir carpeta</button>
       </div>
       <div class="mm-checks">
-        <div class="mm-row"><span class="mm-row-lbl">Carpeta VISE (vodka-win64)</span><span class="mm-badge warn" id="mm-st-vise">…</span></div>
+        <div class="mm-row"><span class="mm-row-lbl" id="mm-lbl-dir">Carpeta del juego (vodka-win64)</span><span class="mm-badge warn" id="mm-st-vise">…</span></div>
+        <div class="mm-row"><span class="mm-row-lbl" id="mm-lbl-loader">VISE (cargador de mods)</span><span class="mm-row-r"><button class="mm-btn-sm" id="mm-get-vise">Descargar VISE</button><span class="mm-badge warn" id="mm-st-loader">…</span></span></div>
+        <div class="mm-row"><span class="mm-row-lbl">ScriptHook VI</span><span class="mm-badge info" id="mm-st-shvi">…</span></div>
         <div class="mm-row"><span class="mm-row-lbl">Script leonida_tracker.luau</span><span class="mm-badge warn" id="mm-st-mod">…</span></div>
         <div class="mm-row"><span class="mm-row-lbl">Hot-reload en vise.ini (enable_luau_watch)</span><span class="mm-badge warn" id="mm-st-watch">…</span></div>
+      </div>
+      <div class="mm-note" id="mm-note"></div>
+      <div class="mm-game">
+        <div class="mm-path" id="mm-game-path">…</div>
+        <button class="mm-btn-sm" id="mm-game-pick">Elegir .exe</button>
+        <button class="mm-btn install" id="mm-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg><span id="mm-play-txt">Jugar</span></button>
       </div>
       <div class="mm-msg" id="mm-msg"></div>
       <div class="mm-actions">
@@ -639,14 +668,30 @@ function renderModStatus(st, errMsg) {
   modTxt.textContent = allOk ? 'MOD OK' : (st.modInstalled ? 'ACTUALIZAR MOD' : 'INSTALAR MOD');
   mmPath.textContent = st.viseDir || '(sin carpeta)';
   mmPath.title = st.viseDir || '';
-  setMmBadge(mmStVise, st.viseFound ? 'ok' : 'bad', st.viseFound ? '✓ Detectada' : '✗ No encontrada');
+  setMmBadge(mmStVise, st.viseFound ? 'ok' : 'bad', st.viseFound ? T('✓ Detectada', '✓ Found') : T('✗ No encontrada', '✗ Not found'));
+  setMmBadge(document.getElementById('mm-st-loader'), st.viseLoader ? 'ok' : 'bad', st.viseLoader ? T('✓ Instalado', '✓ Installed') : T('✗ No instalado', '✗ Not installed'));
+  document.getElementById('mm-get-vise').style.display = st.viseLoader ? 'none' : '';
+  setMmBadge(document.getElementById('mm-st-shvi'), st.scripthook ? 'ok' : 'info', st.scripthook ? T('✓ Detectado · compatible', '✓ Found · compatible') : T('No hace falta', 'Not needed'));
+  document.getElementById('mm-lbl-dir').textContent = T('Carpeta del juego (vodka-win64)', 'Game folder (vodka-win64)');
+  document.getElementById('mm-lbl-loader').textContent = T('VISE (cargador de mods)', 'VISE (mod loader)');
+  document.getElementById('mm-get-vise').textContent = T('Descargar VISE', 'Download VISE');
+  document.getElementById('mm-note').innerHTML = T(
+    'El mapa usa un script de <b>VISE</b>. Puede convivir con <b>ScriptHook VI</b> (por ejemplo OwnWave): VISE se carga con <b>xinput1_4.dll</b> y ScriptHook VI con <b>hid.dll</b>.',
+    'The map uses a <b>VISE</b> script. It works alongside <b>ScriptHook VI</b> (for example OwnWave): VISE loads through <b>xinput1_4.dll</b> and ScriptHook VI through <b>hid.dll</b>.');
+  const gp = document.getElementById('mm-game-path');
+  gp.textContent = st.gameExe || T('Elegí el .exe del juego o del launcher del port', 'Choose the game .exe or the port launcher');
+  gp.title = st.gameExe || '';
+  document.getElementById('mm-game-pick').textContent = T('Elegir .exe', 'Choose .exe');
+  document.getElementById('mm-play-txt').textContent = T('Jugar', 'Play');
+  document.getElementById('mm-play').disabled = !st.gameExe;
+  window.__lmGameExe = st.gameExe || '';
   setMmBadge(
     mmStMod,
     st.modInstalled ? (st.modUpToDate ? 'ok' : 'warn') : 'bad',
     st.modInstalled ? (st.modUpToDate ? '✓ Instalado y al día' : '⚠ Versión vieja') : '✗ No instalado'
   );
   setMmBadge(mmStWatch, st.watchEnabled ? 'ok' : 'warn', st.watchEnabled ? '✓ Activo' : '⚠ Se activa al instalar');
-  mmInstall.textContent = st.modInstalled ? (st.modUpToDate ? '↻ Reinstalar Mod' : '⬆ Actualizar Mod') : '⬇ Instalar Mod en GTA VI';
+  mmInstall.textContent = st.modInstalled ? (st.modUpToDate ? T('↻ Reinstalar Mod', '↻ Reinstall Mod') : T('⬆ Actualizar Mod', '⬆ Update Mod')) : T('⬇ Instalar Mod en GTA VI', '⬇ Install Mod');
   mmUninstall.style.display = st.modInstalled ? 'inline-block' : 'none';
   if (errMsg) {
     mmMsg.className = 'mm-msg err';
@@ -686,6 +731,54 @@ document.getElementById('mm-pick').onclick = async () => {
     renderModStatus(await tauriInvoke('get_mod_status').catch(() => null), String(e));
   }
 };
+document.getElementById('mm-get-vise').onclick = () => {
+  const url = 'https://github.com/letilav0/VISE';
+  if (IS_TAURI) tauriInvoke('open_external_url', { url }).catch(() => window.open(url, '_blank', 'noopener'));
+  else window.open(url, '_blank', 'noopener');
+};
+document.getElementById('mm-game-pick').onclick = async () => {
+  if (!IS_TAURI) return;
+  try { renderModStatus(await tauriInvoke('pick_game_exe')); }
+  catch (e) { renderModStatus(await tauriInvoke('get_mod_status').catch(() => null), String(e)); }
+};
+async function lmLaunchGame() {
+  if (!IS_TAURI) return false;
+  try {
+    const name = await tauriInvoke('launch_game');
+    showWpToast(T('Abriendo ', 'Launching ') + name + '…', 'ok');
+    return true;
+  } catch (e) {
+    showWpToast(String(e), 'err');
+    return false;
+  }
+}
+document.getElementById('mm-play').onclick = async () => {
+  if (await lmLaunchGame()) modModalBg.classList.remove('open');
+};
+// «Esperando juego»: si el juego no está conectado, tocarlo lo abre (o abre la ventana del MOD para elegir el .exe)
+(function () {
+  const lp = document.getElementById('live-pill');
+  if (!IS_TAURI) { const p = document.getElementById('play-pill'); if (p) p.style.display = 'none'; }
+  if (!lp || !IS_TAURI) return;
+  lp.addEventListener('click', e => {
+    if (player.live || player.hasPos) return;
+    e.stopImmediatePropagation();
+    if (window.__lmGameExe) lmLaunchGame();
+    else modPill.onclick();
+  }, true);
+  const pp = document.getElementById('play-pill');
+  if (pp) pp.onclick = () => { if (window.__lmGameExe) lmLaunchGame(); else modPill.onclick(); };
+  setInterval(() => {
+    const can = !player.live && !player.hasPos;
+    if (pp) {
+      pp.classList.toggle('is-running', !!player.live);
+      pp.classList.toggle('no-exe', !window.__lmGameExe);
+      pp.title = window.__lmGameExe ? T('Jugar GTA VI', 'Play GTA VI') : T('Elegí el .exe del juego para jugar desde acá', 'Choose the game .exe to play from here');
+    }
+    lp.classList.toggle('can-play', can);
+    lp.title = can ? T('Tocá para abrir el juego', 'Click to launch the game') : '';
+  }, 1000);
+})();
 mmInstall.onclick = async () => {
   if (!IS_TAURI) return;
   mmMsg.style.display = 'none';

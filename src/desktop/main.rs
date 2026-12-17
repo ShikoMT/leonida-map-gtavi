@@ -148,6 +148,70 @@ impl Default for LiveState {
 #[serde(rename_all = "camelCase")]
 struct AppConfig {
     vise_dir: String,
+    #[serde(default)]
+    game_exe: String,
+}
+
+fn load_config(app_data_dir: &Path) -> AppConfig {
+    fs::read_to_string(app_data_dir.join("config.json"))
+        .ok()
+        .and_then(|raw| serde_json::from_str::<AppConfig>(&raw).ok())
+        .unwrap_or(AppConfig { vise_dir: String::new(), game_exe: String::new() })
+}
+
+fn save_config(app_data_dir: &Path, cfg: &AppConfig) {
+    if let Ok(s) = serde_json::to_string_pretty(cfg) {
+        let _ = fs::write(app_data_dir.join("config.json"), s);
+    }
+}
+
+// Busca un texto (sin distinguir mayúsculas) dentro de un archivo chico, p. ej. un .dll cargador.
+fn file_contains_ci(p: &Path, needle: &str) -> bool {
+    match fs::metadata(p) {
+        Ok(m) if m.is_file() && m.len() < 64 * 1024 * 1024 => {}
+        _ => return false,
+    }
+    let Ok(bytes) = fs::read(p) else { return false };
+    let n = needle.to_ascii_lowercase().into_bytes();
+    if n.is_empty() || bytes.len() < n.len() {
+        return false;
+    }
+    bytes.windows(n.len()).any(|w| w.iter().zip(&n).all(|(a, b)| a.to_ascii_lowercase() == *b))
+}
+
+// VISE: vise_core.dll, o su cargador xinput1_4.dll.
+fn detect_vise_loader(dir: &Path) -> bool {
+    dir.join("vise_core.dll").is_file() || file_contains_ci(&dir.join("xinput1_4.dll"), "vise")
+}
+
+// ScriptHook VI: su cargador va en hid.dll (o xinput1_4.dll si hid.dll está ocupado). Convive con VISE.
+fn detect_scripthook(dir: &Path) -> bool {
+    dir.join("ScriptHookVI.dll").is_file()
+        || dir.join("shvi").is_dir()
+        || ["hid.dll", "xinput1_4.dll", "version.dll"]
+            .iter()
+            .any(|f| file_contains_ci(&dir.join(f), "scripthook"))
+}
+
+// El .exe para jugar: el que eligió el usuario, o vodka.exe / larp.exe de la carpeta del juego.
+fn resolve_game_exe(app_data_dir: &Path, dir: &Path) -> Option<PathBuf> {
+    let cfg = load_config(app_data_dir);
+    if !cfg.game_exe.trim().is_empty() {
+        let p = PathBuf::from(cfg.game_exe.trim());
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    for base in [Some(dir), dir.parent()] {
+        let Some(b) = base else { continue };
+        for name in ["vodka.exe", "larp.exe"] {
+            let p = b.join(name);
+            if p.is_file() {
+                return Some(p);
+            }
+        }
+    }
+    None
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -162,6 +226,9 @@ struct ModStatus {
     live: bool,
     data_dir: String,
     message: Option<String>,
+    vise_loader: bool,
+    scripthook: bool,
+    game_exe: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -287,12 +354,9 @@ fn detect_default_vise_dir(app_data_dir: &Path) -> PathBuf {
 }
 
 fn save_vise_dir(app_data_dir: &Path, dir: &Path) {
-    let cfg = AppConfig {
-        vise_dir: dir.to_string_lossy().to_string(),
-    };
-    if let Ok(s) = serde_json::to_string_pretty(&cfg) {
-        let _ = fs::write(app_data_dir.join("config.json"), s);
-    }
+    let mut cfg = load_config(app_data_dir);
+    cfg.vise_dir = dir.to_string_lossy().to_string();
+    save_config(app_data_dir, &cfg);
 }
 
 fn is_vise_folder(dir: &Path) -> bool {
@@ -386,6 +450,11 @@ fn compute_mod_status(shared: &SharedApp, message: Option<String>) -> ModStatus 
         live,
         data_dir: shared.data_dir.to_string_lossy().to_string(),
         message,
+        vise_loader: detect_vise_loader(&dir),
+        scripthook: detect_scripthook(&dir),
+        game_exe: resolve_game_exe(&shared.app_data_dir, &dir)
+            .map(|p| p.to_string_lossy().to_string())
+            .unwrap_or_default(),
     }
 }
 
@@ -828,6 +897,37 @@ fn pick_vise_folder(state: State<'_, Arc<SharedApp>>) -> ModStatus {
         return compute_mod_status(&state, Some("Carpeta actualizada.".to_string()));
     }
     compute_mod_status(&state, None)
+}
+
+#[tauri::command]
+fn pick_game_exe(state: State<'_, Arc<SharedApp>>) -> ModStatus {
+    let dir = state.vise_dir.lock().unwrap().clone();
+    let mut dlg = rfd::FileDialog::new()
+        .set_title("Elegí el .exe de GTA VI o el launcher del port")
+        .add_filter("Programa (.exe)", &["exe"]);
+    if dir.is_dir() {
+        dlg = dlg.set_directory(&dir);
+    }
+    if let Some(chosen) = dlg.pick_file() {
+        let mut cfg = load_config(&state.app_data_dir);
+        cfg.game_exe = chosen.to_string_lossy().to_string();
+        save_config(&state.app_data_dir, &cfg);
+        return compute_mod_status(&state, Some("Listo: ese .exe se abre con el botón Jugar.".to_string()));
+    }
+    compute_mod_status(&state, None)
+}
+
+#[tauri::command]
+fn launch_game(state: State<'_, Arc<SharedApp>>) -> Result<String, String> {
+    let dir = state.vise_dir.lock().unwrap().clone();
+    let exe = resolve_game_exe(&state.app_data_dir, &dir)
+        .ok_or_else(|| "No encontré el .exe del juego. Elegilo con «Elegir .exe».".to_string())?;
+    let cwd = exe.parent().map(|p| p.to_path_buf()).unwrap_or(dir);
+    std::process::Command::new(&exe)
+        .current_dir(&cwd)
+        .spawn()
+        .map_err(|e| format!("No se pudo abrir {}: {e}", exe.display()))?;
+    Ok(exe.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default())
 }
 
 #[tauri::command]
@@ -2518,6 +2618,8 @@ fn main() {
             set_waypoint,
             get_mod_status,
             pick_vise_folder,
+            pick_game_exe,
+            launch_game,
             install_mod,
             uninstall_mod,
             load_progress,
