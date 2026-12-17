@@ -1217,7 +1217,7 @@ fn get_local_update_info(state: tauri::State<'_, Arc<SharedApp>>) -> LocalUpdate
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
         .or(pre_url)
-        .unwrap_or_else(|| "http://127.0.0.1:8787".to_string());
+        .unwrap_or_else(|| "https://github.com/ShikoMT/leonida-map-gtavi/releases/latest/download".to_string());
     let key = fs::read_to_string(state.app_data_dir.join("server_key.txt"))
         .ok()
         .map(|s| s.trim().to_string())
@@ -1278,7 +1278,12 @@ async fn fetch_update_manifest(
         if let Some(ref k) = api_key {
             let _ = fs::write(shared.app_data_dir.join("server_key.txt"), k.trim());
         }
-        let bytes = http_get_bytes_auth(&format!("{base}/api/manifest?refresh=1"), api_key.as_deref())?;
+        let man_url = if base.contains("github.com") {
+            format!("{base}/manifest.json")
+        } else {
+            format!("{base}/api/manifest?refresh=1")
+        };
+        let bytes = http_get_bytes_auth(&man_url, api_key.as_deref())?;
         serde_json::from_slice(&bytes).map_err(|e| format!("Manifiesto inválido: {e}"))
     })
     .await
@@ -1310,8 +1315,13 @@ async fn apply_local_data_update(
             let _ = fs::write(shared.app_data_dir.join("server_key.txt"), k.trim());
         }
 
-        let _ = app.emit("update-progress", "Consultando lista de archivos del servidor...");
-        let man_bytes = http_get_bytes_auth(&format!("{base}/api/manifest?refresh=1"), api_key.as_deref())?;
+        let _ = app.emit("update-progress", "Consultando lista de archivos...");
+        let man_url = if base.contains("github.com") {
+            format!("{base}/manifest.json")
+        } else {
+            format!("{base}/api/manifest?refresh=1")
+        };
+        let man_bytes = http_get_bytes_auth(&man_url, api_key.as_deref())?;
         let manifest: serde_json::Value =
             serde_json::from_slice(&man_bytes).map_err(|e| format!("Manifiesto inválido: {e}"))?;
 
@@ -1385,7 +1395,12 @@ async fn apply_local_data_update(
                             Some(x) => x,
                             None => break,
                         };
-                        match http_get_bytes_auth(&format!("{base_c}/data/{rel}"), key_c.as_deref()) {
+                        let file_url = if base_c.contains("github.com") {
+                            format!("https://raw.githubusercontent.com/ShikoMT/leonida-map-gtavi/main/data/{rel}")
+                        } else {
+                            format!("{base_c}/data/{rel}")
+                        };
+                        match http_get_bytes_auth(&file_url, key_c.as_deref()) {
                             Ok(file_bytes) => {
                                 if let Some(parent) = dest.parent() {
                                     let _ = fs::create_dir_all(parent);
@@ -1507,7 +1522,12 @@ async fn apply_local_exe_update(
 
         let _ = app_clone.emit("update-progress", "Descargando nuevo ejecutable Leonida Map (.exe)...");
         let cur_exe = std::env::current_exe().map_err(|e| format!("No se ubicó el .exe actual: {e}"))?;
-        let bytes = http_get_bytes_auth(&format!("{base}/download/desktop"), api_key.as_deref())?;
+        let exe_url = if base.contains("github.com") {
+            format!("{base}/LeonidaMap-Desktop.exe")
+        } else {
+            format!("{base}/download/desktop")
+        };
+        let bytes = http_get_bytes_auth(&exe_url, api_key.as_deref())?;
         if bytes.len() < 1_000_000 || &bytes[..2] != b"MZ" {
             return Err("El archivo descargado no parece un ejecutable Windows válido".to_string());
         }

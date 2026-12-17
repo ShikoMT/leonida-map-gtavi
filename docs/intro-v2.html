@@ -24,7 +24,7 @@
     --tuck: calc(var(--w) * 0.38);      /* cuánto se mete el texto detrás del pin */
     --stub: calc(var(--w) * 0.08);      /* ancho visible antes de abrir (oculto tras el pin) */
     --open: calc(var(--w) * 0.28 + var(--text-w));  /* ancho del texto ya abierto */
-    --text-w: calc(var(--w) * 1.6);     /* ancho de las letras (relación letras / pin) */
+    --text-w: calc(var(--w) * 1.85);    /* ancho de las letras (relación letras / pin) */
   }
 
   .stage {
@@ -127,7 +127,7 @@
     z-index: 1;                                   /* debajo del pin */
     flex: none;
     margin-left: calc(var(--tuck) * -1);          /* arranca escondido detrás del pin */
-    top: calc(var(--w) * -0.06);                  /* alineado con la cabeza del pin */
+    top: 0;                                       /* centrado en altura con el pin */
     width: var(--stub);                           /* cerrado */
     height: calc(var(--w) * 0.62);
     overflow: hidden;
@@ -196,6 +196,7 @@
     transition: transform 0.15s, border-color 0.15s, background 0.15s;
   }
   .hud-btn:hover { transform: translateY(-1px); border-color: #ff69b4; background: rgba(34, 18, 66, 0.92); }
+  .skip-btn { position: fixed; right: 22px; bottom: 22px; z-index: 20; transition: opacity 0.4s, transform 0.15s, border-color 0.15s, background 0.15s; }
 </style>
 </head>
 <body>
@@ -349,6 +350,29 @@
 
   applyLang();
   playIntro();
+
+  // Abierta desde la presentación (?next=index.html): al terminar vuelve sola a esa página.
+  // Solo se aceptan páginas de esta misma carpeta.
+  const next = params.get('next');
+  if (next && /^[\w-]+\.html$/.test(next)) {
+    hud.style.display = 'none';
+    const skip = document.createElement('button');
+    skip.className = 'hud-btn skip-btn';
+    skip.textContent = lang === 'en' ? 'Skip ›' : 'Saltar ›';
+    document.body.appendChild(skip);
+    let leaving = false;
+    const goNext = () => {
+      if (leaving) return;
+      leaving = true;
+      stage.style.transition = 'opacity 0.6s ease';
+      stage.style.opacity = '0';
+      skip.style.opacity = '0';
+      setTimeout(() => { location.href = next + (lang === 'en' ? '?lang=en' : ''); }, 600);
+    };
+    setTimeout(goNext, 5400);          // la animación termina a los ~4,5 s
+    skip.onclick = goNext;
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') goNext(); });
+  }
 
   btnReplay.onclick = playIntro;
   btnLang.onclick = () => { lang = lang === 'es' ? 'en' : 'es'; applyLang(); playIntro(); };

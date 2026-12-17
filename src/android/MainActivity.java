@@ -422,13 +422,16 @@ public class MainActivity extends Activity {
             final String key = apiKey != null ? apiKey.trim() : "";
             executor.execute(() -> {
                 try {
+                    final boolean isGh = base.contains("github.com");
+                    String manUrl = isGh ? (base + "/manifest.json") : (base + "/api/manifest?refresh=1");
                     emitProgress(5, "Leyendo manifiesto de actualizaciones...", false, false);
-                    HttpURLConnection conn = (HttpURLConnection) new URL(base + "/api/manifest?refresh=1").openConnection();
+                    HttpURLConnection conn = (HttpURLConnection) new URL(manUrl).openConnection();
+                    conn.setInstanceFollowRedirects(true);
                     conn.setConnectTimeout(8000);
                     conn.setReadTimeout(15000);
                     if (!key.isEmpty()) conn.setRequestProperty("X-Leonida-Key", key);
                     if (conn.getResponseCode() != 200) {
-                        throw new Exception("HTTP " + conn.getResponseCode() + " (revisá la clave privada)");
+                        throw new Exception("HTTP " + conn.getResponseCode());
                     }
                     JSONObject manifest = new JSONObject(new String(readAllBytes(conn.getInputStream()), StandardCharsets.UTF_8));
 
@@ -446,7 +449,10 @@ public class MainActivity extends Activity {
                             String keyPath = "data/" + rel;
                             File dst = new File(otaRoot, keyPath);
                             if (!sha.equals(localHashes.optString(keyPath, "")) || !dst.exists()) {
-                                downloadToFile(base + "/data/" + rel, dst, key);
+                                String fileUrl = isGh
+                                    ? ("https://raw.githubusercontent.com/ShikoMT/leonida-map-gtavi/main/data/" + rel)
+                                    : (base + "/data/" + rel);
+                                downloadToFile(fileUrl, dst, key);
                                 localHashes.put(keyPath, sha);
                                 updated++;
                             }
@@ -458,7 +464,7 @@ public class MainActivity extends Activity {
                     }
 
                     JSONObject uiMod = manifest.optJSONObject("ui_mobile");
-                    if (uiMod != null) {
+                    if (uiMod != null && !isGh) {
                         String uiSha = uiMod.optString("sha256", "");
                         File uiDst = new File(otaRoot, "ui/index.html");
                         if (!uiSha.equals(localHashes.optString("ui/index.html", "")) || !uiDst.exists()) {
@@ -492,6 +498,7 @@ public class MainActivity extends Activity {
                     emitProgress(5, "Descargando nuevo APK...", false, false);
                     File apkFile = new File(getExternalCacheDir(), "LeonidaMap-update.apk");
                     HttpURLConnection conn = (HttpURLConnection) new URL(apkUrl).openConnection();
+                    conn.setInstanceFollowRedirects(true);
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(60000);
                     if (!key.isEmpty()) conn.setRequestProperty("X-Leonida-Key", key);

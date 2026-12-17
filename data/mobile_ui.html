@@ -1219,26 +1219,19 @@
 <div id="sync-modal-bg">
   <div id="sync-modal">
     <div class="sm-head">
-      <div class="sm-title">🔄 Actualizar y Sincronizar (Servidor Local)</div>
+      <div class="sm-title">🔄 Actualizar y Sincronizar</div>
       <button class="sm-close" id="sm-close">×</button>
     </div>
     <div class="sm-body">
-      <div class="sm-lbl">☁️ Actualizaciones (Cloudflare o Servidor Local)</div>
-      <div class="sm-row">
-        <input class="sm-input" id="sm-upd-url" type="url" placeholder="https://leonida-map-updater.xxx.workers.dev">
-      </div>
-      <div class="sm-row">
-        <input class="sm-input" id="sm-upd-key" type="password" placeholder="🔑 Clave privada Cloudflare (opcional en LAN)">
-        <button class="sm-btn" id="sm-key-eye">👁</button>
-      </div>
+      <div class="sm-lbl">📦 Actualizaciones oficiales (GitHub)</div>
       <div class="sm-box" id="sm-status-box">
-        <div class="sm-kv"><span>Estado servidor</span><b id="sm-st-srv">Sin comprobar</b></div>
+        <div class="sm-kv"><span>Estado</span><b id="sm-st-srv">Sin comprobar</b></div>
         <div class="sm-kv"><span>Versión local datos</span><b id="sm-st-loc">Integrada (APK)</b></div>
-        <div class="sm-kv"><span>Versión servidor</span><b id="sm-st-rem">—</b></div>
+        <div class="sm-kv"><span>Versión GitHub</span><b id="sm-st-rem">—</b></div>
         <div class="sm-kv"><span>Archivos para actualizar</span><b id="sm-st-diff">—</b></div>
       </div>
       <div class="sm-prog-wrap" id="sm-prog-wrap"><div class="sm-prog-bar" id="sm-prog-bar"></div></div>
-      <div class="sm-log" id="sm-log">Tocá "Buscar actualizaciones" para revisar Cloudflare o tu PC.</div>
+      <div class="sm-log" id="sm-log">Tocá "Buscar actualizaciones" para ver si hay nuevos datos o una nueva versión en GitHub.</div>
       <button class="sm-btn pri" id="sm-check">🔍 Buscar actualizaciones</button>
       <button class="sm-btn teal" id="sm-apply-ota" style="display:none">⬇ Actualizar Mapa, Fotos e Interfaz</button>
       <button class="sm-btn full" id="sm-apply-apk" style="display:none">📦 Descargar e Instalar nuevo APK</button>
@@ -1299,14 +1292,9 @@ const DEFAULT_LAN_SERVER = (IS_ANDROID && window.LeonidaAndroid.getServerUrl)
   ? (window.LeonidaAndroid.getServerUrl() || 'http://192.168.1.100:8787')
   : (localStorage.getItem('leonida_lan_server') || (location.origin.startsWith('http') ? location.origin : 'http://192.168.1.100:8787'));
 let lanServerUrl = localStorage.getItem('leonida_lan_server') || DEFAULT_LAN_SERVER;
-const DEFAULT_UPD_URL = (IS_ANDROID && window.LeonidaAndroid.getUpdateUrl)
-  ? (window.LeonidaAndroid.getUpdateUrl() || lanServerUrl)
-  : (localStorage.getItem('leonida_upd_url') || lanServerUrl);
-const DEFAULT_UPD_KEY = (IS_ANDROID && window.LeonidaAndroid.getUpdateKey)
-  ? (window.LeonidaAndroid.getUpdateKey() || '')
-  : (localStorage.getItem('leonida_upd_key') || '');
-let updServerUrl = localStorage.getItem('leonida_upd_url') || DEFAULT_UPD_URL;
-let updApiKey = localStorage.getItem('leonida_upd_key') || DEFAULT_UPD_KEY;
+const GH_UPD_BASE = 'https://github.com/ShikoMT/leonida-map-gtavi/releases/latest/download';
+let updServerUrl = GH_UPD_BASE;
+let updApiKey = '';
 let wifiLiveEnabled = localStorage.getItem('leonida_wifi_live') !== '0';
 let mobileFastMode = localStorage.getItem('leonida_mobile_fast') === '1';
 let _renderDirtyUntil = performance.now() + 2500;
@@ -1342,21 +1330,17 @@ async function lanGetJson(path) {
   }
 }
 async function updGetJson(path) {
-  const base = (updServerUrl || lanServerUrl || '').replace(/[/]+$/, '');
-  if (!base) throw new Error('Sin URL de actualizaciones');
-  const url = base + path;
-  const key = (updApiKey || '').trim();
+  const url = GH_UPD_BASE + (path === '/api/manifest?refresh=1' ? '/manifest.json' : path);
   try {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const tid = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-    const headers = key ? { 'X-Leonida-Key': key } : {};
-    const res = await fetch(url, { cache: 'no-store', headers, signal: ctrl ? ctrl.signal : undefined });
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+    const res = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
     if (tid) clearTimeout(tid);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return await res.json();
   } catch (e) {
     if (IS_ANDROID && window.LeonidaAndroid && window.LeonidaAndroid.fetchHttpWithKey) {
-      const txt = window.LeonidaAndroid.fetchHttpWithKey(url, key);
+      const txt = window.LeonidaAndroid.fetchHttpWithKey(url, '');
       if (txt) return JSON.parse(txt);
     }
     throw e;
@@ -4611,9 +4595,6 @@ boot();
   const modalBg = document.getElementById('sync-modal-bg');
   const smClose = document.getElementById('sm-close');
   const smUrl = document.getElementById('sm-url');
-  const smUpdUrl = document.getElementById('sm-upd-url');
-  const smUpdKey = document.getElementById('sm-upd-key');
-  const smKeyEye = document.getElementById('sm-key-eye');
   const smPing = document.getElementById('sm-ping');
   const smDiscover = document.getElementById('sm-discover');
   const smCheck = document.getElementById('sm-check');
@@ -4627,9 +4608,6 @@ boot();
   const smProgBar = document.getElementById('sm-prog-bar');
 
   if (smUrl) smUrl.value = lanServerUrl;
-  if (smUpdUrl) smUpdUrl.value = updServerUrl;
-  if (smUpdKey) smUpdKey.value = updApiKey;
-  if (smKeyEye && smUpdKey) smKeyEye.onclick = () => { smUpdKey.type = smUpdKey.type === 'password' ? 'text' : 'password'; };
   if (smLiveWifi) smLiveWifi.checked = wifiLiveEnabled;
   if (smPerfMode) {
     smPerfMode.checked = mobileFastMode;
@@ -4674,17 +4652,7 @@ boot();
     }
     return v;
   };
-  const saveUpdateConfig = () => {
-    const u = ((smUpdUrl?.value || '').trim() || saveServerUrl()).replace(/[/]+$/, '');
-    const k = (smUpdKey?.value || '').trim();
-    updServerUrl = u;
-    updApiKey = k;
-    try { localStorage.setItem('leonida_upd_url', u); localStorage.setItem('leonida_upd_key', k); } catch {}
-    if (IS_ANDROID && window.LeonidaAndroid.setUpdateConfig) {
-      try { window.LeonidaAndroid.setUpdateConfig(u, k); } catch {}
-    }
-    return { base: u, key: k };
-  };
+  const saveUpdateConfig = () => ({ base: GH_UPD_BASE, key: '' });
   const refreshLocalInfo = () => {
     const locVer = (IS_ANDROID && window.LeonidaAndroid.getLocalDataVersion)
       ? (window.LeonidaAndroid.getLocalDataVersion() || 'Integrada (APK)')
@@ -4760,7 +4728,7 @@ boot();
       if (dataNew || apkNew) {
         syncPill && syncPill.classList.add('has-upd');
         if (mobUpdToast && mutTitle && mutDesc) {
-          mutTitle.textContent = apkNew ? '🔔 ¡Nueva versión del APK lista!' : (m.cloud ? '🔔 ¡Actualización disponible (Cloud)!' : '🔔 ¡Actualización lista en tu PC!');
+          mutTitle.textContent = apkNew ? '🔔 ¡Nueva versión del APK lista!' : '🔔 ¡Actualización disponible en GitHub!';
           mutDesc.textContent = apkNew
             ? 'Hay un nuevo APK y datos actualizados (' + (m.pois_count || 0) + ' POIs) disponibles.'
             : 'Hay nuevos datos, claves o mejoras de interfaz (' + (m.pois_count || 0) + ' POIs).';
@@ -4786,12 +4754,11 @@ boot();
 
   let lastManifest = null;
   smCheck && (smCheck.onclick = async () => {
-    const { base } = saveUpdateConfig();
-    setLog('Consultando manifiesto en ' + base + '...');
+    setLog('Consultando GitHub Releases...');
     try {
       const m = await updGetJson('/api/manifest?refresh=1');
       lastManifest = m;
-      document.getElementById('sm-st-srv').textContent = m.cloud ? '☁️ Cloudflare OK' : '✅ Conectado';
+      document.getElementById('sm-st-srv').textContent = '✅ GitHub OK';
       document.getElementById('sm-st-rem').textContent = (m.data_version || '—') + ' (' + (m.pois_count || 0) + ' POIs)';
       const locVer = (IS_ANDROID && window.LeonidaAndroid.getLocalDataVersion)
         ? window.LeonidaAndroid.getLocalDataVersion()
@@ -4808,8 +4775,8 @@ boot();
         setLog('Tus datos y fotos ya están al día (podés forzar sincronización igual).');
       }
     } catch (e) {
-      document.getElementById('sm-st-srv').textContent = '❌ Sin conexión / Clave';
-      setLog('Error conectando a ' + base + ' (revisá URL y clave privada): ' + e.message, true);
+      document.getElementById('sm-st-srv').textContent = '❌ Sin conexión';
+      setLog('No se pudo consultar GitHub Releases: ' + e.message, true);
     }
   });
 
@@ -4838,18 +4805,17 @@ boot();
   });
 
   smApplyApk && (smApplyApk.onclick = () => {
-    const { base, key } = saveUpdateConfig();
     if (lastManifest && lastManifest.android_apk && lastManifest.android_apk.sha256) {
       try { localStorage.setItem('leonida_apk_sha', lastManifest.android_apk.sha256); } catch {}
     }
+    const apkUrl = GH_UPD_BASE + '/LeonidaMap-Android.apk';
     if (IS_ANDROID && window.LeonidaAndroid.downloadAndInstallApkWithKey) {
       if (smProgWrap) smProgWrap.style.display = 'block';
       if (smProgBar) smProgBar.style.width = '5%';
-      setLog('Descargando APK actualizado desde ' + base + '...');
-      window.LeonidaAndroid.downloadAndInstallApkWithKey(base + '/download/android', key);
+      setLog('Descargando APK actualizado desde GitHub...');
+      window.LeonidaAndroid.downloadAndInstallApkWithKey(apkUrl, '');
     } else {
-      const q = key ? ('?key=' + encodeURIComponent(key)) : '';
-      window.open(base + '/download/android' + q, '_blank');
+      window.open(apkUrl, '_blank');
     }
   });
 

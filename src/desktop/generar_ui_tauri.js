@@ -374,24 +374,17 @@ mustReplace(
 <div id="upd-modal-bg">
   <div id="upd-modal">
     <div class="mm-head">
-      <div class="mm-title">🔄 Actualizador (Cloudflare R2 / Local)</div>
+      <div class="mm-title">🔄 Actualizador (GitHub Releases)</div>
       <button class="mm-close" id="um-close">×</button>
     </div>
     <div class="mm-body">
       <div class="mm-desc">
-        Conectate a tu servidor privado de <b>Cloudflare R2</b> (<code>https://...workers.dev</code> + clave privada) o a tu <b>Servidor Local</b> para actualizar datos, claves, fotos y el <b>.exe</b> en 1 clic.
+        Buscá actualizaciones oficiales en <b>GitHub Releases</b> para mantener al día el mapa, las fotos y el <b>.exe</b> en 1 clic, o sincronizá tu progreso con Android por Wi-Fi.
       </div>
-      <div class="mm-path-box">
-        <input class="um-input" id="um-url" type="url" value="http://127.0.0.1:8787" placeholder="https://leonida-map-updater.xxx.workers.dev">
-        <button class="mm-btn-sm" id="um-check">🔍 Comprobar</button>
-      </div>
-      <div class="mm-path-box">
-        <input class="um-input" id="um-key" type="password" placeholder="🔑 Clave privada Cloudflare (opcional en LAN)">
-        <button class="mm-btn-sm" id="um-key-eye" title="Mostrar/ocultar clave">👁</button>
-      </div>
+      <button class="mm-btn install" id="um-check" style="width:100%">🔍 Buscar actualizaciones en GitHub</button>
       <div class="mm-checks">
-        <div class="mm-row"><span class="mm-row-lbl">Servidor local</span><span class="mm-badge warn" id="um-st-srv">Sin comprobar</span></div>
-        <div class="mm-row"><span class="mm-row-lbl">Datos locales / servidor</span><span class="mm-badge warn" id="um-st-ver">—</span></div>
+        <div class="mm-row"><span class="mm-row-lbl">Estado GitHub</span><span class="mm-badge warn" id="um-st-srv">Sin comprobar</span></div>
+        <div class="mm-row"><span class="mm-row-lbl">Datos locales / GitHub</span><span class="mm-badge warn" id="um-st-ver">—</span></div>
         <div class="mm-row"><span class="mm-row-lbl">Ejecutable (.exe)</span><span class="mm-badge warn" id="um-st-exe">—</span></div>
       </div>
       <div class="mm-msg" id="um-msg"></div>
@@ -796,9 +789,6 @@ if (ovPill) {
 const updPill = document.getElementById('upd-pill');
 const updModalBg = document.getElementById('upd-modal-bg');
 const umClose = document.getElementById('um-close');
-const umUrl = document.getElementById('um-url');
-const umKey = document.getElementById('um-key');
-const umKeyEye = document.getElementById('um-key-eye');
 const umCheck = document.getElementById('um-check');
 const umUpdData = document.getElementById('um-upd-data');
 const umUpdExe = document.getElementById('um-upd-exe');
@@ -806,10 +796,8 @@ const umSyncProg = document.getElementById('um-sync-prog');
 const umMsg = document.getElementById('um-msg');
 
 if (updPill && updModalBg) {
+  const GH_UPD_BASE = 'https://github.com/ShikoMT/leonida-map-gtavi/releases/latest/download';
   let localInfo = null;
-  if (umKeyEye && umKey) {
-    umKeyEye.onclick = () => { umKey.type = umKey.type === 'password' ? 'text' : 'password'; };
-  }
   const setUmMsg = (txt, isErr = false) => {
     umMsg.style.display = 'block';
     umMsg.textContent = txt;
@@ -819,34 +807,25 @@ if (updPill && updModalBg) {
     updModalBg.classList.add('open');
     if (IS_TAURI) {
       localInfo = await tauriInvoke('get_local_update_info').catch(() => null);
-      if (localInfo && localInfo.serverUrl) umUrl.value = localInfo.serverUrl;
-      if (localInfo && localInfo.apiKey && umKey) umKey.value = localInfo.apiKey;
     }
   };
   updPill.onclick = openUpdModal;
   umClose.onclick = () => updModalBg.classList.remove('open');
   updModalBg.onclick = e => { if (e.target === updModalBg) updModalBg.classList.remove('open'); };
 
-  const getUpdCreds = () => ({
-    base: (umUrl.value || '').trim().replace(/[/]+$/, ''),
-    apiKey: (umKey ? umKey.value : '').trim(),
-  });
+  const getUpdCreds = () => ({ base: GH_UPD_BASE, apiKey: '' });
 
   umCheck.onclick = async () => {
     const { base, apiKey } = getUpdCreds();
-    if (!base) return;
-    setUmMsg('Consultando ' + base + '/api/manifest...');
+    setUmMsg('Consultando GitHub Releases...');
     try {
       const m = IS_TAURI
         ? await tauriInvoke('fetch_update_manifest', { serverUrl: base, apiKey })
-        : await fetch(base + '/api/manifest?refresh=1', {
-            cache: 'no-store',
-            headers: apiKey ? { 'X-Leonida-Key': apiKey } : {},
-          }).then(r => r.json());
+        : await fetch(base + '/manifest.json', { cache: 'no-store' }).then(r => r.json());
       const stSrv = document.getElementById('um-st-srv');
       const stVer = document.getElementById('um-st-ver');
       const stExe = document.getElementById('um-st-exe');
-      stSrv.textContent = m.cloud ? '☁️ Cloudflare OK' : 'Conectado'; stSrv.className = 'mm-badge ok';
+      stSrv.textContent = '✅ GitHub OK'; stSrv.className = 'mm-badge ok';
       const locV = localInfo?.localDataVersion || 'Local';
       stVer.textContent = locV.slice(0, 8) + ' → ' + (m.data_version || '').slice(0, 8);
       stVer.className = 'mm-badge ' + (locV === m.data_version ? 'ok' : 'warn');
@@ -858,11 +837,11 @@ if (updPill && updModalBg) {
       }
       const hasUpd = !m.embedded && ((m.data_version && locV !== m.data_version) || (m.desktop_exe && localStorage.getItem('leonida_pc_exe_sha') && localStorage.getItem('leonida_pc_exe_sha') !== m.desktop_exe.sha256));
       updPill.classList.toggle('has-upd', !!hasUpd);
-      setUmMsg('Conectado a ' + (m.server_url || base) + ' · ' + m.pois_count + ' POIs y ' + m.data_files_count + ' archivos listos.');
+      setUmMsg('Conectado a GitHub Releases · ' + m.pois_count + ' POIs y ' + m.data_files_count + ' archivos listos.');
     } catch (e) {
       const stSrv = document.getElementById('um-st-srv');
-      stSrv.textContent = 'Sin conexión / Clave'; stSrv.className = 'mm-badge bad';
-      setUmMsg('No se pudo conectar (' + e + '). Revisá la URL y la clave privada.', true);
+      stSrv.textContent = 'Sin conexión'; stSrv.className = 'mm-badge bad';
+      setUmMsg('No se pudo consultar GitHub Releases (' + e + ').', true);
     }
   };
 
@@ -923,10 +902,11 @@ if (updPill && updModalBg) {
   };
 
   umSyncProg.onclick = async () => {
-    const { base } = getUpdCreds();
+    const lanPort = (document.getElementById('hm-port')?.value || '8787').trim();
+    const lanBase = 'http://127.0.0.1:' + lanPort;
     setUmMsg('Sincronizando progreso PC ↔ Android...');
     try {
-      const merged = await fetch(base + '/api/progress', {
+      const merged = await fetch(lanBase + '/api/progress', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -948,16 +928,16 @@ if (updPill && updModalBg) {
         saveNotes();
         if (typeof saveCustomMarkers === 'function') saveCustomMarkers();
         if (typeof refreshFilterCounts === 'function') refreshFilterCounts();
-        setUmMsg('✅ Progreso sincronizado con el servidor: ' + foundSet.size + ' encontrados · ' + Object.keys(userNotes).length + ' notas.');
+        setUmMsg('✅ Progreso sincronizado con el Host Wi-Fi: ' + foundSet.size + ' encontrados · ' + Object.keys(userNotes).length + ' notas.');
       } else {
         setUmMsg('Error sincronizando: ' + (merged.error || ''), true);
       }
     } catch (e) {
-      setUmMsg('Nota: el sync de progreso usa tu Servidor Local o Host Wi-Fi (Cloudflare R2 es solo para actualizaciones).', true);
+      setUmMsg('Nota: para sincronizar progreso con Android, iniciá primero el Host Wi-Fi en 📱 CELU.', true);
     }
   };
 
-  // Automatic silent update check on PC startup + toast banner notification (works with Cloudflare HTTPS + Key!)
+  // Automatic silent update check on PC startup via GitHub Releases
   const updToast = document.getElementById('upd-toast');
   const utTitle = document.getElementById('ut-title');
   const utDesc = document.getElementById('ut-desc');
@@ -970,9 +950,7 @@ if (updPill && updModalBg) {
     if (!IS_TAURI) return;
     try {
       localInfo = await tauriInvoke('get_local_update_info').catch(() => null);
-      const base = ((localInfo && localInfo.serverUrl) || 'http://127.0.0.1:8787').replace(/[/]+$/, '');
-      const apiKey = (localInfo && localInfo.apiKey) || '';
-      const m = await tauriInvoke('fetch_update_manifest', { serverUrl: base, apiKey });
+      const m = await tauriInvoke('fetch_update_manifest', { serverUrl: GH_UPD_BASE, apiKey: '' });
       if (!m || m.embedded) return; // never notify against our own embedded host
       const locVer = localInfo?.localDataVersion || 'Local';
       const seenExe = localStorage.getItem('leonida_pc_exe_sha') || '';

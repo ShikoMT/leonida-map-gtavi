@@ -79,14 +79,14 @@
   }
   /* Horizontal HTML/SVG Logo in Navbar (from intro-v2.html) */
   .nav-lockup {
-    --nw: 68px;
+    --nw: 70px;                                   /* tamaño del pin */
     --ntuck: calc(var(--nw) * 0.38);
     --nstub: calc(var(--nw) * 0.08);
-    --nopen: calc(var(--nw) * 2.55);
-    --ntext-w: calc(var(--nw) * 2.20);
+    --ntext-w: calc(var(--nw) * 1.85);            /* misma relación letras/pin que la intro */
+    --nopen: calc(var(--nw) * 0.28 + var(--ntext-w));
     position: relative;
     display: flex; align-items: center;
-    margin: -12px 0 -12px -10px;
+    margin: -14px 0 -14px -12px;
   }
   .nav-emblem {
     position: relative; z-index: 3; flex: none;
@@ -108,8 +108,8 @@
   .nav-reveal {
     position: relative; z-index: 1; flex: none;
     margin-left: calc(var(--ntuck) * -1);
-    top: calc(var(--nw) * -0.02);
-    width: var(--nstub); height: calc(var(--nw) * 0.78);
+    top: 0;
+    width: var(--nstub); height: calc(var(--nw) * 0.62);
     overflow: hidden;
     animation: navRevealOpen 0.95s cubic-bezier(0.65, 0, 0.25, 1) 0.15s forwards;
   }
@@ -456,7 +456,7 @@
     box-shadow: 0 12px 32px rgba(16, 185, 129, 0.30);
   }
   .dl-btn.apk:hover { box-shadow: 0 18px 42px rgba(16, 185, 129, 0.50); }
-  .dl-btn .dl-ico { font-size: 26px; line-height: 1; }
+  .dl-btn .dl-ico { font-size: 26px; line-height: 1; display: inline-flex; color: #fff; }
   .dl-btn strong { display: block; font-size: 15px; font-weight: 900; }
   .dl-btn small { display: block; font-size: 11.5px; color: rgba(245, 248, 255, 0.84); font-weight: 600; }
   .dl-note { font-size: 12.5px; color: var(--muted); max-width: 640px; margin: 0 auto; }
@@ -660,14 +660,14 @@
     <div class="hero-btns">
       <a class="btn btn-pri" href="#descargar">⬇ Descargar App (PC & Android)</a>
       <a class="btn btn-sec" href="#capturas">✨ Ver capturas reales</a>
-      <a class="btn btn-sec" href="intro-v2.html" target="_blank" rel="noopener">🎬 Ver Intro Animada</a>
+      <a class="btn btn-sec" id="btn-intro" href="intro-v2.html?next=index.html">🎬 Ver Intro Animada</a>
     </div>
     <div class="hero-chips">
-      <span class="chip">🦀 Nativa en Rust (8.8 MB)</span>
-      <span class="chip">📱 APK Android Offline</span>
-      <span class="chip">🌙 Día / Noche en vivo</span>
-      <span class="chip">🔑 Claves oficiales</span>
-      <span class="chip">☁️ Updates automáticos GitHub</span>
+      <span class="chip" data-en="🦀 Native Rust app (8.8 MB)">🦀 Nativa en Rust (8.8 MB)</span>
+      <span class="chip" data-en="📱 Offline Android APK">📱 APK Android Offline</span>
+      <span class="chip" data-en="🌙 Live day / night">🌙 Día / Noche en vivo</span>
+      <span class="chip" data-en="🔑 Official codes">🔑 Claves oficiales</span>
+      <span class="chip" data-en="☁️ Automatic GitHub updates">☁️ Updates automáticos GitHub</span>
     </div>
   </div>
 
@@ -677,7 +677,7 @@
         <div class="stage-dot" style="background:#ff5f57"></div>
         <div class="stage-dot" style="background:#febc2e"></div>
         <div class="stage-dot" style="background:#28c840"></div>
-        <span>Leonida Map — Mapa Interactivo 3D (Rust)</span>
+        <span>Leonida Map - Mapa Interactivo</span>
       </div>
       <img src="img/shot_3d_day.png" alt="Mapa 3D interactivo de Leonida en PC">
     </div>
@@ -699,23 +699,23 @@
   <div class="stats-grid reveal">
     <div class="stat-card">
       <div class="stat-num" data-target="4926">0</div>
-      <div class="stat-lbl">Puntos y secretos</div>
+      <div class="stat-lbl" data-en="Locations & secrets">Puntos y secretos</div>
     </div>
     <div class="stat-card">
       <div class="stat-num" data-target="331">0</div>
-      <div class="stat-lbl">Fotos oficiales GTA VI</div>
+      <div class="stat-lbl" data-en="Official GTA VI photos">Fotos oficiales GTA VI</div>
     </div>
     <div class="stat-card">
       <div class="stat-num" data-target="191">0</div>
-      <div class="stat-lbl">Vehículos únicos exactos</div>
+      <div class="stat-lbl" data-en="Unique vehicles">Vehículos únicos</div>
     </div>
     <div class="stat-card">
       <div class="stat-num" data-target="74">0</div>
-      <div class="stat-lbl">Armas únicas + 25 perdibles</div>
+      <div class="stat-lbl" data-en="Unique weapons + 25 missables">Armas únicas + 25 perdibles</div>
     </div>
     <div class="stat-card">
       <div class="stat-num" data-target="25">0</div>
-      <div class="stat-lbl">Claves de cajas y puertas</div>
+      <div class="stat-lbl" data-en="Safe & door codes">Claves de cajas y puertas</div>
     </div>
   </div>
 </section>
@@ -725,16 +725,16 @@
   <div class="sec-head reveal">
     <span class="sec-tag">Capturas reales de la app</span>
     <h2>Explorá cada modo en acción</h2>
-    <p>Tocá las pestañas para ver el mapa real funcionando en 3D de día, 3D de noche con claves, vista 2D por condados y la app nativa de Android.</p>
+    <p>Tocá las pestañas para ver la app real funcionando: claves de cajas fuertes, GPS y destinos, el mapa por condados, los animales legendarios y la app de Android.</p>
   </div>
 
   <div class="gallery-tabs reveal">
-    <button class="g-tab active" data-slide="0">🌆 Noche 3D + Claves</button>
-    <button class="g-tab" data-slide="1">☀️ Día 3D + GPS Destino</button>
-    <button class="g-tab" data-slide="2">🗺️ 2D Condados + Barrios</button>
-    <button class="g-tab" data-slide="3">🐾 Legendarios + Caza</button>
-    <button class="g-tab" data-slide="4">📱 App Android + Updates</button>
-    <button class="g-tab" data-slide="5">📸 Tarjeta Móvil + Fotos</button>
+    <button class="g-tab active" data-slide="0" data-en="🔑 Safe codes">🔑 Claves de cajas fuertes</button>
+    <button class="g-tab" data-slide="1" data-en="📍 GPS & destinations">📍 GPS y destinos</button>
+    <button class="g-tab" data-slide="2" data-en="🗺️ Map by county">🗺️ Mapa por condados</button>
+    <button class="g-tab" data-slide="3" data-en="🐾 Legendary animals">🐾 Animales legendarios</button>
+    <button class="g-tab" data-slide="4" data-en="📱 Android app">📱 App de Android</button>
+    <button class="g-tab" data-slide="5" data-en="📸 Photo cards">📸 Fichas con fotos</button>
   </div>
 
   <div class="gallery-frame reveal">
@@ -766,52 +766,52 @@
   <div class="bento">
     <div class="b-card wide reveal">
       <div class="b-ico">📡</div>
-      <h3>Rastreo GPS en vivo y Waypoints bidireccionales</h3>
-      <p>Instalá el mod de VISE en 1 clic desde la app de PC. Ves tu flecha moviéndose en tiempo real, tu estela recorrida, la hora exacta del juego y un <b>Radar de Cercanía</b> que te avisa cuando pasás a menos de 220 m de un coleccionable sin encontrar. Si fijás un punto en el mapa (en PC o desde el celular), aparece el waypoint GPS directo adentro de GTA VI.</p>
+      <h3 data-en="Live GPS tracking & two-way waypoints">Rastreo GPS en vivo y Waypoints bidireccionales</h3>
+      <p data-en="Install the VISE mod in 1 click from the PC app. You see your arrow moving in real time, the trail you have covered, the exact in-game time and a <b>Proximity Radar</b> that alerts you when you pass within 220 m of a collectible you have not found yet. If you set a point on the map (on PC or from your phone), the GPS waypoint appears right inside GTA VI.">Instalá el mod de VISE en 1 clic desde la app de PC. Ves tu flecha moviéndose en tiempo real, tu estela recorrida, la hora exacta del juego y un <b>Radar de Cercanía</b> que te avisa cuando pasás a menos de 220 m de un coleccionable sin encontrar. Si fijás un punto en el mapa (en PC o desde el celular), aparece el waypoint GPS directo adentro de GTA VI.</p>
       <div class="b-tags">
-        <span class="b-tag">Instalador 1 clic</span>
-        <span class="b-tag pink">Fijar destino en GTA VI</span>
-        <span class="b-tag gold">Radar 220 m con alerta</span>
+        <span class="b-tag" data-en="One-click installer">Instalador 1 clic</span>
+        <span class="b-tag pink" data-en="Set destination in GTA VI">Fijar destino en GTA VI</span>
+        <span class="b-tag gold" data-en="220 m radar with alert">Radar 220 m con alerta</span>
       </div>
     </div>
 
     <div class="b-card reveal">
       <div class="b-ico">📌</div>
-      <h3>Modo Ventana Flotante (1 monitor)</h3>
-      <p>Activá <b>Siempre arriba</b>, regulá la <b>transparencia</b> de la ventana y usá el atajo global <b>Ctrl + Shift + M</b> para mostrar u ocultar el mapa encima del juego al instante.</p>
+      <h3 data-en="Floating window mode (1 monitor)">Modo Ventana Flotante (1 monitor)</h3>
+      <p data-en="Turn on <b>Always on top</b>, adjust the window <b>transparency</b> and use the global shortcut <b>Ctrl + Shift + M</b> to show or hide the map over the game instantly.">Activá <b>Siempre arriba</b>, regulá la <b>transparencia</b> de la ventana y usá el atajo global <b>Ctrl + Shift + M</b> para mostrar u ocultar el mapa encima del juego al instante.</p>
       <div class="b-tags">
         <span class="b-tag pink">Ctrl+Shift+M</span>
-        <span class="b-tag">Transparencia</span>
+        <span class="b-tag" data-en="Transparency">Transparencia</span>
       </div>
     </div>
 
     <div class="b-card reveal">
       <div class="b-ico">⚠️</div>
-      <h3>Perdibles por Capítulo y Subfiltros</h3>
-      <p>Filtrá los <b>25 objetos y encargos perdibles</b> por capítulo (Prólogo a Cap. 5), vehículos únicos por método (Garaje, Guarida amarilla, Evento, Misión), armas únicas y los 8 animales legendarios.</p>
+      <h3 data-en="Missables by chapter & subfilters">Perdibles por Capítulo y Subfiltros</h3>
+      <p data-en="Filter the <b>25 missable items and side jobs</b> by chapter (Prologue to Ch. 5), unique vehicles by method (Garage, Yellow hideout, Event, Mission), unique weapons and the 8 legendary animals.">Filtrá los <b>25 objetos y encargos perdibles</b> por capítulo (Prólogo a Cap. 5), vehículos únicos por método (Garaje, Guarida amarilla, Evento, Misión), armas únicas y los 8 animales legendarios.</p>
       <div class="b-tags">
-        <span class="b-tag gold">Prólogo → Cap. 5</span>
-        <span class="b-tag">Ocultar encontrados</span>
+        <span class="b-tag gold" data-en="Prologue → Ch. 5">Prólogo → Cap. 5</span>
+        <span class="b-tag" data-en="Hide found items">Ocultar encontrados</span>
       </div>
     </div>
 
     <div class="b-card reveal">
       <div class="b-ico">📸</div>
-      <h3>331 Fotos Oficiales + Tus Capturas</h3>
-      <p>Cada vehículo único, arma, guarida, salto y animal legendario trae su <b>render oficial del compendio de GTA VI</b>. Además podés pegar tu propia captura con <b>Ctrl + V</b> o subirla desde el celular y sumar notas.</p>
+      <h3 data-en="331 official photos + your screenshots">331 Fotos Oficiales + Tus Capturas</h3>
+      <p data-en="Every unique vehicle, weapon, hideout, jump and legendary animal comes with its <b>official render from the GTA VI compendium</b>. You can also paste your own screenshot with <b>Ctrl + V</b> or upload it from your phone and add notes.">Cada vehículo único, arma, guarida, salto y animal legendario trae su <b>render oficial del compendio de GTA VI</b>. Además podés pegar tu propia captura con <b>Ctrl + V</b> o subirla desde el celular y sumar notas.</p>
       <div class="b-tags">
-        <span class="b-tag">331 renders oficiales</span>
-        <span class="b-tag pink">Pegar con Ctrl+V</span>
+        <span class="b-tag" data-en="331 official renders">331 renders oficiales</span>
+        <span class="b-tag pink" data-en="Paste with Ctrl+V">Pegar con Ctrl+V</span>
       </div>
     </div>
 
     <div class="b-card reveal">
       <div class="b-ico">🛡️</div>
-      <h3>Host Wi-Fi Integrado + Firewall 1 clic</h3>
-      <p>La app de PC trae su propio servidor Wi-Fi en Rust: tocás <b>📱 CELU → Abrir Firewall → Iniciar Host</b> y tu teléfono (o el de un amigo) se conecta solo sin instalar Node.js ni escribir IPs.</p>
+      <h3 data-en="Built-in Wi-Fi host + one-click firewall">Host Wi-Fi Integrado + Firewall 1 clic</h3>
+      <p data-en="The PC app has its own Wi-Fi server built in Rust: tap <b>📱 CELU → Abrir Firewall → Iniciar Host</b> and your phone (or a friend’s) connects on its own, with no Node.js and no IP addresses to type.">La app de PC trae su propio servidor Wi-Fi en Rust: tocás <b>📱 CELU → Abrir Firewall → Iniciar Host</b> y tu teléfono (o el de un amigo) se conecta solo sin instalar Node.js ni escribir IPs.</p>
       <div class="b-tags">
-        <span class="b-tag">Cero configuración</span>
-        <span class="b-tag gold">Auto-búsqueda Wi-Fi</span>
+        <span class="b-tag" data-en="Zero setup">Cero configuración</span>
+        <span class="b-tag gold" data-en="Wi-Fi auto-discovery">Auto-búsqueda Wi-Fi</span>
       </div>
     </div>
   </div>
@@ -820,9 +820,9 @@
 <!-- OFFICIAL STUDIO RENDERS MARQUEE -->
 <section style="padding-top:10px;padding-bottom:48px">
   <div class="sec-head reveal" style="margin-bottom:26px">
-    <span class="sec-tag">Compendio visual integrado</span>
-    <h2>Mirá exactamente qué tenés que buscar</h2>
-    <p>331 imágenes oficiales de vehículos únicos, armas, animales legendarios y guaridas incluidas offline dentro de la app.</p>
+    <span class="sec-tag" data-en="Built-in visual compendium">Compendio visual integrado</span>
+    <h2 data-en="See exactly what you are looking for">Mirá exactamente qué tenés que buscar</h2>
+    <p data-en="331 official images of unique vehicles, weapons, legendary animals and hideouts, included offline in the app.">331 imágenes oficiales de vehículos únicos, armas, animales legendarios y guaridas incluidas offline dentro de la app.</p>
   </div>
   <div class="marquee-wrap reveal">
     <div class="marquee-track" id="marquee-track">
@@ -849,10 +849,10 @@
     <div>
       <span class="sec-tag">🔑 Nuevo subfiltro "Con Clave"</span>
       <h2 style="font-size:32px;margin-bottom:12px">Claves oficiales de cajas fuertes, puertas y garajes</h2>
-      <p style="color:var(--muted);font-size:14.5px;margin-bottom:16px">
+      <p style="color:var(--muted);font-size:14.5px;margin-bottom:16px" data-en="Every code for Yasmani jewelry stores, Fleeca banks, Brian’s warehouses, unique-vehicle garages and secret facilities, placed on the map and ready to copy in 1 click.">
         Todos los códigos de joyerías de Yasmani, bancos Fleeca, almacenes de Brian, garajes de vehículos únicos e instalaciones secretas, ubicados en el mapa y listos para copiar en 1 clic.
       </p>
-      <p style="font-size:12.5px;color:var(--teal);font-weight:700">👆 Hacé clic en cualquier tarjeta de prueba para copiar el código:</p>
+      <p style="font-size:12.5px;color:var(--teal);font-weight:700" data-en="👆 Click any sample card to copy its code:">👆 Hacé clic en cualquier tarjeta de prueba para copiar el código:</p>
     </div>
     <div class="codes-list">
       <div class="code-chip" data-code="5853">
@@ -887,48 +887,48 @@
 <section id="plataformas">
   <div class="sec-head reveal">
     <span class="sec-tag">Ecosistema completo</span>
-    <h2>Un mismo mapa en Windows, Android y la Nube</h2>
+    <h2>Un mismo mapa en Windows y Android, siempre actualizado</h2>
     <p>Rápido, liviano y 100% sincronizado entre todos tus dispositivos.</p>
   </div>
 
   <div class="plat-grid reveal">
     <div class="plat-card featured">
-      <span class="plat-badge" style="background:rgba(255,79,154,0.3);color:#ffc7e0">💻 Windows Nativa · Rust</span>
+      <span class="plat-badge" style="background:rgba(255,79,154,0.3);color:#ffc7e0" data-en="💻 Native Windows · Rust">💻 Windows Nativa · Rust</span>
       <h3>Leonida Map PC</h3>
       <ul class="plat-list">
-        <li>App nativa liviana en Rust + Tauri (8,8 MB, sin Electron pesado)</li>
-        <li>Instalador 1 clic del mod de GTA VI (VISE)</li>
-        <li>Ventana flotante transparente + atajo <b>Ctrl+Shift+M</b></li>
-        <li><b>Host Wi-Fi integrado</b> + botón de Firewall en 1 clic</li>
-        <li>Aviso automático de actualizaciones + auto-update de <b>.exe</b></li>
+        <li data-en="Lightweight native app in Rust + Tauri (8.8 MB, no heavy Electron)">App nativa liviana en Rust + Tauri (8,8 MB, sin Electron pesado)</li>
+        <li data-en="One-click installer for the GTA VI mod (VISE)">Instalador 1 clic del mod de GTA VI (VISE)</li>
+        <li data-en="Transparent floating window + <b>Ctrl+Shift+M</b> shortcut">Ventana flotante transparente + atajo <b>Ctrl+Shift+M</b></li>
+        <li data-en="<b>Built-in Wi-Fi host</b> + one-click firewall button"><b>Host Wi-Fi integrado</b> + botón de Firewall en 1 clic</li>
+        <li data-en="Automatic update alerts + <b>.exe</b> auto-update">Aviso automático de actualizaciones + auto-update de <b>.exe</b></li>
       </ul>
-      <a class="plat-btn pri js-dl-win" href="#descargar">⬇ Descargar Instalador Windows (.exe · 45 MB)</a>
+      <a class="plat-btn pri js-dl-win" href="#descargar" data-en="⬇ Download Windows installer (.exe · 45 MB)">⬇ Descargar Instalador Windows (.exe · 45 MB)</a>
     </div>
 
     <div class="plat-card">
-      <span class="plat-badge" style="background:rgba(73,226,168,0.22);color:#9ff7d6">📱 Android · APK Offline</span>
-      <h3>Leonida Map Móvil</h3>
+      <span class="plat-badge" style="background:rgba(73,226,168,0.22);color:#9ff7d6" data-en="📱 Android · Offline APK">📱 Android · APK Offline</span>
+      <h3 data-en="Leonida Map Mobile">Leonida Map Móvil</h3>
       <ul class="plat-list">
-        <li>APK firmado 100% offline (55,9 MB con mapa 3D + 331 fotos)</li>
-        <li>Optimizado para celular (sin blur pesado + Modo Ultra-Fluido)</li>
-        <li><b>📡 Búsqueda automática de tu PC</b> en el Wi-Fi</li>
-        <li>GPS en vivo de GTA VI y fijar destinos desde el teléfono</li>
-        <li>Actualizaciones OTA rápidas sin reinstalar el APK</li>
+        <li data-en="Signed, 100% offline APK (55.9 MB with 3D map + 331 photos)">APK firmado 100% offline (55,9 MB con mapa 3D + 331 fotos)</li>
+        <li data-en="Optimized for phones (no heavy blur + Ultra-Smooth mode)">Optimizado para celular (sin blur pesado + Modo Ultra-Fluido)</li>
+        <li data-en="<b>📡 Finds your PC automatically</b> on Wi-Fi"><b>📡 Búsqueda automática de tu PC</b> en el Wi-Fi</li>
+        <li data-en="Live GTA VI GPS and set destinations from your phone">GPS en vivo de GTA VI y fijar destinos desde el teléfono</li>
+        <li data-en="Fast OTA updates without reinstalling the APK">Actualizaciones OTA rápidas sin reinstalar el APK</li>
       </ul>
-      <a class="plat-btn teal js-dl-apk" href="#descargar">⬇ Descargar Android (.apk · 55,9 MB)</a>
+      <a class="plat-btn teal js-dl-apk" href="#descargar" data-en="⬇ Download for Android (.apk · 55.9 MB)">⬇ Descargar Android (.apk · 55,9 MB)</a>
     </div>
 
     <div class="plat-card">
-      <span class="plat-badge" style="background:rgba(92,225,255,0.2);color:#bae6fd">☁️ Updates OTA · GitHub</span>
-      <h3>Updates Automáticos</h3>
+      <span class="plat-badge" style="background:rgba(92,225,255,0.2);color:#bae6fd" data-en="☁️ OTA updates · GitHub">☁️ Updates OTA · GitHub</span>
+      <h3 data-en="Automatic Updates">Updates Automáticos</h3>
       <ul class="plat-list">
-        <li>Descarga directa y abierta desde <b>GitHub Releases</b></li>
-        <li>Verificación SHA-256 sin descargas innecesarias</li>
-        <li>Notificación automática <b>🔔</b> en PC y Android</li>
-        <li>Incluye código fuente y guía del mod VISE</li>
-        <li>Sincronización Wi-Fi local entre tu PC y tu celular</li>
+        <li data-en="Direct, open download from <b>GitHub Releases</b>">Descarga directa y abierta desde <b>GitHub Releases</b></li>
+        <li data-en="SHA-256 check, no unnecessary downloads">Verificación SHA-256 sin descargas innecesarias</li>
+        <li data-en="Automatic <b>🔔</b> notification on PC and Android">Notificación automática <b>🔔</b> en PC y Android</li>
+        <li data-en="Includes source code and the VISE mod guide">Incluye código fuente y guía del mod VISE</li>
+        <li data-en="Local Wi-Fi sync between your PC and phone">Sincronización Wi-Fi local entre tu PC y tu celular</li>
       </ul>
-      <a class="plat-btn" href="https://github.com/ShikoMT/leonida-map-gtavi/releases/latest" target="_blank" rel="noopener">📦 Ver Releases en GitHub</a>
+      <a class="plat-btn" href="https://github.com/ShikoMT/leonida-map-gtavi/releases/latest" target="_blank" rel="noopener" data-en="📦 View Releases on GitHub">📦 Ver Releases en GitHub</a>
     </div>
   </div>
 </section>
@@ -938,25 +938,25 @@
   <div class="dl-box reveal">
     <span class="sec-tag">Descarga directa</span>
     <h2 style="margin-bottom:10px">Bajá <span class="grad-text">Leonida Map</span> ahora</h2>
-    <p style="color:var(--muted);font-size:15px;max-width:600px;margin:0 auto">
+    <p style="color:var(--muted);font-size:15px;max-width:600px;margin:0 auto" data-en="Choose your platform. The Windows installer creates the Desktop shortcut and already includes the full 3D map with updates set up; the Android APK works 100% offline.">
       Elegí tu plataforma. El instalador de Windows crea el acceso directo en el Escritorio y ya trae el mapa 3D completo + updates configurados; el APK de Android funciona 100% offline.
     </p>
     <div class="dl-actions">
       <a class="dl-btn win js-dl-win" href="#descargar">
-        <span class="dl-ico">💻</span>
-        <span><strong>Descargar para Windows</strong><small>Instalador Oficial (.exe · 45 MB · con acceso directo)</small></span>
+        <span class="dl-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6 10.4 4.6v7H3V5.6Zm8.4-1.13L21 3.1v8.5h-9.6V4.47ZM3 12.4h7.4v7L3 18.4v-6Zm8.4 0H21v8.5l-9.6-1.37V12.4Z"/></svg></span>
+        <span data-en="<strong>Download for Windows</strong><small>Official installer (.exe · 45 MB · with shortcut)</small>"><strong>Descargar para Windows</strong><small>Instalador Oficial (.exe · 45 MB · con acceso directo)</small></span>
       </a>
       <a class="dl-btn apk js-dl-apk" href="#descargar">
-        <span class="dl-ico">📱</span>
-        <span><strong>Descargar para Android</strong><small>Leonida Map (.apk Offline · 55,9 MB)</small></span>
+        <span class="dl-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48 19.44 6.3a.5.5 0 0 0-.87-.5l-1.87 3.23A11.45 11.45 0 0 0 12 8c-1.68 0-3.27.36-4.7 1.03L5.43 5.8a.5.5 0 1 0-.87.5L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg></span>
+        <span data-en="<strong>Download for Android</strong><small>Leonida Map (offline .apk · 55.9 MB)</small>"><strong>Descargar para Android</strong><small>Leonida Map (.apk Offline · 55,9 MB)</small></span>
       </a>
       <a class="dl-btn" href="https://github.com/ShikoMT/leonida-map-gtavi" target="_blank" rel="noopener">
         <span class="dl-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></span>
-        <span><strong>Ver en GitHub</strong><small>Código fuente, Releases y guía del mod</small></span>
+        <span data-en="<strong>View on GitHub</strong><small>Source code, Releases and mod guide</small>"><strong>Ver en GitHub</strong><small>Código fuente, Releases y guía del mod</small></span>
       </a>
     </div>
     <p class="dl-note" id="dl-status-note">
-      💡 En Windows: abrí <b>Leonida Map - Instalador.exe</b>, dale <b>Siguiente → Instalar</b> y te crea el acceso directo en el Escritorio automáticamente. En Android: instalá el <b>.apk</b> directamente.
+      💡 En Windows: abrí el <b>instalador (.exe)</b>, dale <b>Siguiente → Instalar</b> y te crea el acceso directo en el Escritorio automáticamente. En Android: instalá el <b>.apk</b> directamente.
     </p>
   </div>
 </section>
@@ -970,23 +970,23 @@
   <div class="steps-grid reveal">
     <div class="step-card">
       <div class="step-num">1</div>
-      <h3>Abrí la App en Windows</h3>
-      <p>Ejecutá <b>Leonida Map - Mapa Interactivo.exe</b> y tocá <b>MOD → Instalar Mod</b> para vincular tu carpeta de GTA VI (VISE) con el GPS en vivo y el reloj del juego.</p>
+      <h3 data-en="Open the app on Windows">Abrí la App en Windows</h3>
+      <p data-en="Run <b>Leonida Map - Mapa Interactivo.exe</b> and tap <b>MOD → Instalar Mod</b> to link your GTA VI (VISE) folder with live GPS and the game clock.">Ejecutá <b>Leonida Map - Mapa Interactivo.exe</b> y tocá <b>MOD → Instalar Mod</b> para vincular tu carpeta de GTA VI (VISE) con el GPS en vivo y el reloj del juego.</p>
     </div>
     <div class="step-card">
       <div class="step-num">2</div>
-      <h3>Activá el Host Wi-Fi</h3>
-      <p>Tocá <b>📱 CELU</b> arriba, habilitá el puerto con <b>🛡️ Abrir puerto en Firewall</b> una sola vez y dale a <b>▶ Iniciar Host Wi-Fi</b>.</p>
+      <h3 data-en="Turn on the Wi-Fi host">Activá el Host Wi-Fi</h3>
+      <p data-en="Tap <b>📱 CELU</b> at the top, open the port once with <b>🛡️ Abrir puerto en Firewall</b> and press <b>▶ Iniciar Host Wi-Fi</b>.">Tocá <b>📱 CELU</b> arriba, habilitá el puerto con <b>🛡️ Abrir puerto en Firewall</b> una sola vez y dale a <b>▶ Iniciar Host Wi-Fi</b>.</p>
     </div>
     <div class="step-card">
       <div class="step-num">3</div>
-      <h3>Conectá tu Android</h3>
-      <p>Instalá el <b>.apk</b>, tocá <b>🔄 PC → 📡 Buscar PC automáticamente en mi Wi-Fi</b> ¡y listo! Ya tenés el mapa 3D, las claves y el GPS en vivo en la mano.</p>
+      <h3 data-en="Connect your Android phone">Conectá tu Android</h3>
+      <p data-en="Install the <b>.apk</b>, tap <b>🔄 PC → 📡 Buscar PC automáticamente en mi Wi-Fi</b> and you are done! You now have the 3D map, the codes and live GPS in your hand.">Instalá el <b>.apk</b>, tocá <b>🔄 PC → 📡 Buscar PC automáticamente en mi Wi-Fi</b> ¡y listo! Ya tenés el mapa 3D, las claves y el GPS en vivo en la mano.</p>
     </div>
   </div>
 </section>
 
-<footer>
+<footer data-en="<strong>Leonida Map — GTA VI 3D Interactive Map</strong><br>Built with Rust, Three.js, Android WebView and GitHub · 4,926 locations · 331 official photos · 25 verified codes.">
   <strong>Leonida Map — Mapa Interactivo 3D de GTA VI</strong><br>
   Hecho con Rust, Three.js, Android WebView y GitHub · 4.926 ubicaciones · 331 fotos oficiales · 25 claves verificadas.
 </footer>
@@ -1013,8 +1013,8 @@
       const step = now => {
         const p = Math.min(1, (now - t0) / dur);
         const ease = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * ease).toLocaleString('es-AR');
-        if (p < 1) requestAnimationFrame(step);
+        el.textContent = Math.round(target * ease).toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'es-AR');
+        if (p < 1) requestAnimationFrame(step); else el.dataset.done = '1';
       };
       requestAnimationFrame(step);
       counterIo.unobserve(el);
@@ -1028,6 +1028,7 @@
       img: 'img/shot_3d_night_code.png',
       fallback: 'img/shot_3d_day.png',
       title: 'Modo Noche 3D y Claves Oficiales',
+      en: { title: "Night 3D view with official codes", desc: "When you zoom in, the view tilts to 3D automatically with Leonida's real buildings. Every jewelry store, bank, safe and warehouse shows its official code, ready to copy.", bullets: ["Automatic 2D ↔ 3D transition, just like the in-game pause map","Highlighted banner with the official code + one-click Copy button","Instant search by name, neighborhood, street or code number"] },
       desc: 'Al acercarte, la vista se inclina automáticamente a 3D con los edificios reales de Leonida. Cada joyería, banco, caja fuerte y depósito muestra su clave oficial lista para copiar.',
       bullets: [
         'Transición automática 2D ↔ 3D idéntica al mapa de pausa del juego',
@@ -1038,6 +1039,7 @@
     {
       img: 'img/shot_3d_day.png',
       title: 'Modo Día 3D y Destino GPS Bidireccional',
+      en: { title: "Day 3D view & two-way GPS destinations", desc: "Day palette synced automatically with the GTA VI in-game clock (or the Windows time if the game is closed), with a GPS column and live routes.", bullets: ["Set any point on the map and it shows up instantly on the GTA VI GPS","The GPS you set inside the game is drawn here too","Current street, height, coordinates and distance to your player"] },
       desc: 'Paleta de día sincronizada automáticamente con el reloj interno de GTA VI (o la hora de Windows si el juego está cerrado), con columna GPS y rutas en vivo.',
       bullets: [
         'Fijá cualquier punto del mapa y aparece al instante en el GPS de GTA VI',
@@ -1048,6 +1050,7 @@
     {
       img: 'img/shot_2d_counties.png',
       title: 'Vista 2D Completa con Condados y Barrios',
+      en: { title: "Full 2D view with counties & neighborhoods", desc: "Leonida's 5 counties with dotted dividing lines and a top drop-down menu to fly straight to any city, island, neighborhood or key spot.", bullets: ["Vice-Dale, Kelly, Lummox, Leonard and Mariana with quick navigation","Official icons extracted 1:1 from the game map","Category filters and a global progress counter that can hide found items"] },
       desc: 'Los 5 condados de Leonida con líneas divisorias punteadas y menú desplegable superior para volar directo a cualquier ciudad, isla, barrio o punto clave.',
       bullets: [
         'Vice-Dale, Kelly, Lummox, Leonard y Mariana con navegación rápida',
@@ -1058,6 +1061,7 @@
     {
       img: 'img/shot_legendary.png',
       title: '8 Animales Legendarios, Pesca, Caza y Secretos',
+      en: { title: "8 legendary animals, fishing, hunting & secrets", desc: "Dedicated subfilters to choose exactly what you want to find: Leonida's 8 legendary animals, fishing and hunting spots, enemy hideouts and missables by chapter.", bullets: ["Clear, natural guides on how to get each item and what to do first","“Nearest not found” button to optimize your route","Step-by-step guided Vice City Portal circuit (1 → 12)"] },
       desc: 'Subfiltros dedicados para elegir exactamente qué querés buscar: los 8 animales legendarios de Leonida, zonas de pesca, caza, guaridas enemigas y perdibles por capítulo.',
       bullets: [
         'Guías claras y naturales explicando cómo conseguir cada ítem y pasos previos',
@@ -1068,6 +1072,7 @@
     {
       img: 'img/shot_mobile_night.png',
       title: 'App Android Nativa + Avisos de Actualización',
+      en: { title: "Native Android app + update alerts", desc: "Designed for touch screens with floating buttons, battery and GPU optimization, live GPS over Wi-Fi and an automatic notification when there is something new.", bullets: ["Works 100% offline with the full 3D map and 331 built-in photos","Automatic update banner (GitHub or local PC)","Finds your PC on Wi-Fi automatically, no IP addresses to type"] },
       desc: 'Diseñada especialmente para pantalla táctil con botones flotantes, optimización de batería y GPU, GPS en vivo por Wi-Fi y notificación automática cuando hay novedades.',
       bullets: [
         'Funciona 100% offline con todo el mapa 3D y 331 fotos integradas',
@@ -1078,6 +1083,7 @@
     {
       img: 'img/shot_mobile_card.png',
       title: 'Tarjeta Móvil con Referencia Oficial y Capturas',
+      en: { title: "Mobile card with official reference & screenshots", desc: "Compact bottom card that keeps the top half of the map free so you can see the exact pin, with the official studio photo, your own notes and the option to upload a screenshot.", bullets: ["Official compendium photo + tab to switch to your in-game screenshot","Mark as found in 1 tap and sync your progress with the PC","Optional Ultra-Smooth mode for maximum FPS on any phone"] },
       desc: 'Tarjeta inferior compacta que deja libre la mitad superior del mapa para ver el pin exacto, con foto oficial de estudio, tus notas propias y opción de subir captura.',
       bullets: [
         'Foto oficial del compendio + pestaña para alternar con tu captura in-game',
@@ -1093,19 +1099,26 @@
   const galBullets = document.getElementById('gal-bullets');
   galImg.onerror = () => { if (galImg.dataset.fb) galImg.src = galImg.dataset.fb; };
 
+  let curSlide = 0;
+  function fillSlide(s) {
+    const t = document.documentElement.lang === 'en' ? s.en : s;
+    galTitle.textContent = t.title;
+    galDesc.textContent = t.desc;
+    galBullets.innerHTML = t.bullets.map(b => `<li><span>✦</span> ${b}</li>`).join('');
+  }
   function showSlide(idx) {
+    curSlide = idx;
     const s = SLIDES[idx];
     document.querySelectorAll('.g-tab').forEach((b, i) => b.classList.toggle('active', i === idx));
     galImg.classList.add('fading');
     setTimeout(() => {
       galImg.dataset.fb = s.fallback || '';
       galImg.src = s.img;
-      galTitle.textContent = s.title;
-      galDesc.textContent = s.desc;
-      galBullets.innerHTML = s.bullets.map(b => `<li><span>✦</span> ${b}</li>`).join('');
+      fillSlide(s);
       galImg.classList.remove('fading');
     }, 150);
   }
+  window.__renderSlide = () => fillSlide(SLIDES[curSlide]);
   document.querySelectorAll('.g-tab').forEach(btn => {
     btn.onclick = () => showSlide(+btn.dataset.slide);
   });
@@ -1117,7 +1130,7 @@
     chip.onclick = () => {
       const code = chip.dataset.code;
       try { navigator.clipboard && navigator.clipboard.writeText(code); } catch {}
-      toastEl.textContent = `🔑 Clave ${code} copiada al portapapeles`;
+      toastEl.textContent = document.documentElement.lang === 'en' ? `🔑 Code ${code} copied to clipboard` : `🔑 Clave ${code} copiada al portapapeles`;
       toastEl.classList.add('show');
       clearTimeout(toastTid);
       toastTid = setTimeout(() => toastEl.classList.remove('show'), 1800);
@@ -1164,26 +1177,52 @@
       '.hero-lead': 'The ultimate GTA VI interactive map: official 3D geometry, real-time GPS tracking, two-way waypoints, 331 official reference photos, safe & door codes, 100% offline and Wi-Fi synced.',
       '.hero-btns a[href="#descargar"]': '⬇ Download App (PC & Android)',
       '.hero-btns a[href="#capturas"]': '✨ View screenshots',
-      '.hero-btns a[href="intro-v2.html"]': '🎬 Watch Intro',
-      '.stage-bar span': 'Leonida Map — 3D Interactive Map (Rust)',
+      '#btn-intro': '🎬 Watch Intro',
+      '.stage-bar span': 'Leonida Map - Interactive Map',
       '.stage-pill strong': 'Live GPS + Waypoints',
       '#capturas .sec-tag': 'Real app screenshots',
       '#capturas h2': 'Explore every mode in action',
-      '#capturas .sec-head p': 'Click the tabs to see the live map running in 3D day, 3D night with codes, 2D county view and the native Android app.',
+      '#capturas .sec-head p': 'Click the tabs to see the real app in action: safe codes, GPS and destinations, the county map, legendary animals and the Android app.',
       '#funciones .sec-tag': 'All in one tool',
       '#funciones h2': 'Built to hit 100% completion without missing anything',
       '#funciones .sec-head p': 'Every detail is designed for comfortable play on two monitors, a single screen, or your phone beside you.',
       '#claves .sec-tag': '🔑 New "With Code" subfilter',
       '#claves h2': 'Official codes for safes, doors & garages',
       '#plataformas .sec-tag': 'Complete ecosystem',
-      '#plataformas h2': 'One map on Windows, Android & GitHub',
+      '#plataformas h2': 'One map on Windows and Android, always up to date',
       '#plataformas .sec-head p': 'Fast, lightweight and 100% synced across all your devices.',
       '#descargar .sec-tag': 'Direct download',
       '#descargar h2': 'Get <span class="grad-text">Leonida Map</span> now',
-      '#dl-status-note': '💡 On Windows: run <b>LeonidaMap-Setup.exe</b>, click <b>Next → Install</b> and it creates the Desktop shortcut automatically. On Android: install the <b>.apk</b> directly.',
+      '#dl-status-note': '💡 On Windows: run the <b>installer (.exe)</b>, click <b>Next → Install</b> and it creates the Desktop shortcut automatically. On Android: install the <b>.apk</b> directly.',
       '#empezar .sec-tag': 'Ready in 2 minutes',
       '#empezar h2': 'How to start on PC & phone',
     };
+    const dataEls = [...document.querySelectorAll('[data-en]')];
+    const ES_DATA = new Map(dataEls.map(el => [el, el.innerHTML]));
+    const TEXT_EN = {
+      'Vehículo Único · Garaje': 'Unique Vehicle · Garage',
+      'Vehículo Único · Guarida': 'Unique Vehicle · Hideout',
+      'Aeronave Única · Hangar': 'Unique Aircraft · Hangar',
+      'Animal Legendario · Big Pine': 'Legendary Animal · Big Pine',
+      'Animal Legendario · Pantano': 'Legendary Animal · Swamp',
+      'Arma Única · Guarida': 'Unique Weapon · Hideout',
+      'Elegy de derrapes': 'Drift Elegy',
+      'Volatus Atlántico': 'Atlantic Volatus',
+      'Pantera Legendaria': 'Legendary Panther',
+      'Caimán Legendario': 'Legendary Caiman',
+      'Rifle Táctico Pantano': 'Swamp Tactical Rifle',
+      'Ocean Beach · Reloj Novak': 'Ocean Beach · Novak watch',
+      'Sala trasera · Banco': 'Back room · Bank',
+      'Almacenes de Brian': 'Brian’s Warehouses',
+      'Hamlet & Isla Tropical': 'Hamlet & Tropical Island',
+      'Escondite Savannah': 'Savannah Hideout',
+      'Almacén de Vanessa': 'Vanessa’s Warehouse',
+      'La Perle · Growler único': 'La Perle · Unique Growler',
+      'Estación submarina': 'Underwater station',
+    };
+    const textEls = [...document.querySelectorAll('.rc-cat, .rc-name, .cc-name, .cc-sub')];
+    const ES_TEXT = new Map(textEls.map(el => [el, el.textContent]));
+    const ES_TITLE = document.title;
     const ES_CACHE = {};
     for (const sel of Object.keys(EN_TEXTS)) {
       const el = document.querySelector(sel);
@@ -1194,6 +1233,9 @@
     let curLang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('leonida_pres_lang') || 'es').toLowerCase() === 'en' ? 'en' : 'es';
 
     function applyPresLang(l) {
+      // la intro vuelve sola a esta página al terminar, en el mismo idioma
+      const introBtn = document.getElementById('btn-intro');
+      if (introBtn) introBtn.href = 'intro-v2.html?next=index.html' + (l === 'en' ? '&lang=en' : '');
       curLang = l;
       try { localStorage.setItem('leonida_pres_lang', l); } catch {}
       document.documentElement.lang = l;
@@ -1204,10 +1246,16 @@
         const el = document.querySelector(sel);
         if (el) el.innerHTML = l === 'en' ? enHtml : (ES_CACHE[sel] || el.innerHTML);
       }
-      const statLbls = document.querySelectorAll('.stat-lbl');
-      const enStats = ['Locations & secrets', 'Official GTA VI photos', 'Unique weapons + 25 missables', 'Safe & door codes'];
-      const esStats = ['Puntos y secretos', 'Fotos oficiales GTA VI', 'Armas únicas + 25 perdibles', 'Claves de cajas y puertas'];
-      statLbls.forEach((el, i) => { if (enStats[i]) el.textContent = l === 'en' ? enStats[i] : esStats[i]; });
+      // elementos con data-en (texto en inglés en el propio HTML)
+      dataEls.forEach(el => { el.innerHTML = l === 'en' ? el.dataset.en : ES_DATA.get(el); });
+      // textos repetidos (tarjetas del carrusel y de claves)
+      textEls.forEach(el => { const es = ES_TEXT.get(el); el.textContent = l === 'en' ? (TEXT_EN[es] || es) : es; });
+      document.title = l === 'en'
+        ? 'Leonida Map — Official GTA VI 3D Interactive Map (PC & Android)'
+        : ES_TITLE;
+      // contadores ya terminados: formato 4.926 / 4,926
+      document.querySelectorAll('.stat-num[data-done]').forEach(el => { el.textContent = (+el.dataset.target).toLocaleString(l === 'en' ? 'en-US' : 'es-AR'); });
+      if (window.__renderSlide) window.__renderSlide();
     }
 
     applyPresLang(curLang);
