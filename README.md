@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/logo_animado.gif" alt="Leonida Map Logo" width="460" />
+<img src="docs/img/logo_animado.gif" alt="Leonida Map Logo" width="100%" />
 
 # Leonida Map — Mapa Interactivo 3D de GTA VI
 
