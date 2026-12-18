@@ -28,10 +28,55 @@
 | 📍 **4.926 Ubicaciones Categorizadas** | Vehículos únicos (incluidos 12 Contenedores SCOOP), armas, animales legendarios, pesca, cajas fuertes, guaridas, tiendas, secretos, perdibles por capítulo y todos los locales de Leonida. |
 | 🔑 **25 Claves** | Códigos de cajas fuertes, puertas con teclado y garajes bloqueados con botón de **copiado en 1 clic** y subfiltro `Con clave`. |
 | 📸 **331 Fotos de Referencia + Capturas** | Fotos de referencia de cada arma, vehículo, animal y pez, más la opción de pegar tus propias capturas con **`Ctrl+V`**. |
+| 📲 **Leonida Map en el Teléfono del Juego** *(nuevo en 1.8.0)* | Una app dentro del iFruit del personaje: secretos cerca tuyo, GPS en un toque, Ruta del Portal y todo sincronizado con el mapa de la PC. |
 | 📡 **GPS en Vivo + Waypoints 2-Way** | Con el mod [`leonida_tracker.luau`](mod/leonida_tracker.luau) ves tu flecha en tiempo real, sincronizás destinos en el mapa del juego y recibís alertas de **Radar de Proximidad (220 m)**. |
 | 🪟 **Ventana Flotante (1 monitor)** | Botón en la barra lateral o **`Ctrl+Shift+M`** para dejar el mapa siempre arriba con control de transparencia mientras jugás. |
 | 🌎 **Español e Inglés** | Toda la interfaz en los dos idiomas, con la misma estética minimalista y sin emojis en PC y Android. |
 | 📱 **Android Offline + Host Wi-Fi** | APK nativo 100% offline, Host Wi-Fi integrado en la app de PC, botón de **Firewall en 1 clic** y avisos automáticos de actualización. |
+
+---
+
+## 🆕 Novedades de la 1.8.0
+
+### Leonida Map dentro del teléfono del juego
+Una app **Leonida Map** en el iFruit del personaje, dibujada en la pantalla real del teléfono. Muestra los secretos más cercanos con su ícono y distancia, pone cualquier punto en el GPS, guía la **Ruta del Portal** paso a paso y te deja marcar lo que encontrás sin salir del juego. Lo que marcás en el teléfono aparece al instante en la PC, y al revés.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/img/v3_telefono.jpg" alt="La app Leonida Map abierta en el teléfono del juego" width="100%" /><br/>
+      <sub><b>Cerca tuyo</b>, Ruta del Portal y Categorías</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/img/v3_telefono_icono.jpg" alt="El ícono de Leonida Map en el iFruit" width="100%" /><br/>
+      <sub>El ícono de <b>Leonida Map</b> en el iFruit</sub>
+    </td>
+  </tr>
+</table>
+
+Los avisos de cercanía ahora son una tarjetita chica y discreta a la derecha de la pantalla, con un solo aviso por vez. Se pueden pasar al cartel del juego o apagar desde **Ajustes** en el teléfono.
+
+<p align="center">
+  <img src="docs/img/v3_aviso.jpg" alt="Avisos sutiles de cercanía y llegada" width="60%" />
+</p>
+
+### Ventana «Juego y mods» y botón Jugar
+Todo lo del juego en una sola ventana con pestañas: **Juego** (carpeta, qué abre el botón Jugar y requisitos), **Mapa en vivo** y **App del teléfono**, cada una instalable por separado. El botón **Jugar** queda abajo a la izquierda, chico, y se despliega al pasar el mouse con el estado del mod y una tuerquita para configurarlo.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/img/v3_mod_telefono.jpg" alt="Pestaña App del teléfono en la ventana Juego y mods" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/img/v3_mod_juego.jpg" alt="Pestaña Juego con la carpeta, el programa de Jugar y los requisitos" width="100%" />
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/img/v3_app.jpg" alt="Leonida Map 1.8.0: barra superior simétrica, Jugar abajo a la izquierda y estado del juego abajo a la derecha" width="100%" />
+</p>
 
 ---
 
@@ -113,7 +158,12 @@ El mismo mapa en el celular, pensado para pantalla táctil: botones grandes, fic
 
 ## 🧩 Mod de GTA VI (VISE) — Qué Hace y Cómo Instalarlo
 
-El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es un script liviano en Luau para **VISE** que conecta tu partida de GTA VI con Leonida Map (tanto en la app de Windows como en tu celular Android por Wi-Fi).
+Leonida Map trae **dos mods de VISE**, que se instalan por separado:
+
+- **Mapa en vivo — [`mod/leonida_tracker.luau`](mod/leonida_tracker.luau):** tu posición, el GPS y la hora del juego en el mapa.
+- **App del teléfono — [`mod/leonida_phone.luau`](mod/leonida_phone.luau)** *(opcional)*: la app Leonida Map dentro del iFruit, con sus datos en `mod/lib/` y sus imágenes en `mod/leonida_map/`.
+
+El mod del mapa en vivo es un script liviano en Luau para **VISE** que conecta tu partida de GTA VI con Leonida Map (tanto en la app de Windows como en tu celular Android por Wi-Fi).
 
 ### ¿Qué sincroniza en tiempo real?
 1. **Posición y dirección del jugador (`LEONIDA_POS`)** cada `100 ms`: mueve tu flecha en vivo sobre el mapa 2D/3D y activa el **Radar de Proximidad (220 m)** cuando pasás cerca de coleccionables o secretos.
@@ -124,10 +174,11 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 
 ### Opción 1: Instalación Automática en 1 Clic (Recomendada)
 1. Abrí **`Leonida Map - Mapa Interactivo.exe`** en Windows.
-2. Hacé clic en el botón **`MOD`** en la barra superior.
-3. La app detecta automáticamente tu carpeta de GTA VI (`vodka-win64`). Si la tenés en otro disco, elegila con **Elegir carpeta**.
-4. Presioná **`Instalar Mod`**. La app copia `leonida_tracker.luau`, habilita `enable_luau_watch = true` en `vise.ini` y deja todo listo.
-5. Para sacarlo en cualquier momento, hacé clic en **`Desinstalar Mod`**.
+2. Pasá el mouse por el botón **Jugar** (abajo a la izquierda) y tocá la **tuerquita**: se abre la ventana **Juego y mods**.
+3. En la pestaña **Juego**, la app detecta tu carpeta de GTA VI (`vodka-win64`, o `bin` según el port). Si la tenés en otro lado, elegila con **Cambiar**.
+4. En **Mapa en vivo**, tocá **Instalar**: copia `leonida_tracker.luau`, habilita `enable_luau_watch = true` en `vise.ini` y deja todo listo.
+5. En **App del teléfono**, tocá **Instalar en el teléfono** si querés la app en el iFruit. En el juego, abrí el teléfono y buscá el ícono **Leonida Map**.
+6. Cada uno se desinstala por separado desde su pestaña.
 
 ### Opción 2: Instalación Manual
 1. Descargá el archivo **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** desde este repositorio.
@@ -189,8 +240,11 @@ El mod incluido en **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** es
 ```text
 leonida-map-gtavi/
 ├── README.md                              # Esta documentación visual completa
-├── mod/                                   # Mod de VISE para GTA VI
-│   ├── leonida_tracker.luau               # Script Luau (GPS + Waypoints + Reloj in-game)
+├── mod/                                   # Mods de VISE para GTA VI
+│   ├── leonida_tracker.luau               # Mapa en vivo (GPS + Waypoints + Reloj in-game)
+│   ├── leonida_phone.luau                 # App Leonida Map para el teléfono del juego
+│   ├── lib/leonida_phone_data_*.luau      # Puntos que usa la app del teléfono
+│   ├── leonida_map/                       # Ícono e imágenes de la app del teléfono
 │   └── INSTALACION.md                     # Guía paso a paso (1 clic y manual)
 ├── docs/                                  # Página de Leonida Map (GitHub Pages)
 │   ├── index.html                         # Página bilingüe ES/EN

@@ -17,6 +17,36 @@ function mustReplace(target, replacement, label) {
   html = html.replace(target, replacement);
 }
 
+// Íconos de la ventana del mod y del botón Jugar
+const LM_ICONO = (() => {
+  const src = fs.readFileSync(path.resolve(__dirname, '..', 'Leonida Map - Extras', 'marca', 'icono.svg'), 'utf8').replace(/<\?xml[^>]*>\s*/, '');
+  const pre = 'lmmod-';
+  return src
+    .replace(/id="([^"]+)"/g, (m, id) => `id="${pre}${id}"`)
+    .replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${pre}${id})`)
+    .replace(/xlink:href="#([^"]+)"/g, (m, id) => `xlink:href="#${pre}${id}"`)
+    .replace(/\.cls-(\d)/g, `.${pre}c$1`)
+    .replace(/class="([^"]+)"/g, (m, c) => `class="${c.replace(/cls-(\d)/g, `${pre}c$1`)}"`)
+    .replace('<svg ', '<svg aria-hidden="true" ');
+})();
+const SV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>',
+  game: SV('<path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.96 3.43l-.7 4.95A3 3 0 0 0 7.2 15.4L9 13.6h6l1.8 1.8a3 3 0 0 0 5.16-2.02l-.7-4.95A4 4 0 0 0 17.3 5Z"/>'),
+  live: SV('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/>'),
+  phone: SV('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>'),
+  folder: SV('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'),
+  exe: SV('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>'),
+  pin: SV('<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  flag: SV('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  sun: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  radar: SV('<path d="M12 12 19 5"/><path d="M21 12a9 9 0 1 1-9-9"/><path d="M16.5 12A4.5 4.5 0 1 1 12 7.5"/>'),
+  near: SV('<circle cx="12" cy="12" r="2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/>'),
+  route: SV('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>'),
+  sync: SV('<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>'),
+  info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+};
+
 // 1. Add CSS for #mod-pill and #mod-modal right after #live-pill styles
 mustReplace(
 `  #live-pill.is-last .live-dot { background: #facc15; }`,
@@ -174,7 +204,7 @@ mustReplace(
     padding: 9px 11px; border-radius: 6px;
     background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.42);
   }
-  .hm-url-txt { font-family: Consolas, monospace; font-size: 13.5px; font-weight: 800; color: #a7f3d0; word-break: break-all; }
+  .hm-url-txt { font-family: Consolas, monospace; font-size: 13.5px; font-weight: 800; color: #a7f3d0; white-space: nowrap; }
   .hm-tip {
     font-size: 11.5px; line-height: 1.45; color: rgba(215, 224, 248, 0.8);
     background: rgba(255,255,255,0.04); border-left: 3px solid var(--accent-teal);
@@ -288,7 +318,202 @@ mustReplace(
   .win-rz[data-dir="nw"] { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }
   .win-rz[data-dir="ne"] { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; }
   .win-rz[data-dir="sw"] { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }
-  .win-rz[data-dir="se"] { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }`,
+  .win-rz[data-dir="se"] { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+  /* ===== Mod de GTA VI y Jugar, con el mismo diseño que la configuración ===== */
+  #mod-modal-bg, #play-setup-bg {
+    position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center;
+    background: rgba(6, 3, 16, 0.55); backdrop-filter: blur(3px);
+  }
+  #mod-modal-bg.open, #play-setup-bg.open { display: flex; }
+  #mod-modal.lm-win, #play-setup.lm-win {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    width: min(600px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 40px);
+    border-radius: 14px; padding: 0; color: #fff; font-family: var(--lm-ui);
+    background: rgba(16, 10, 34, 0.86);
+    -webkit-backdrop-filter: blur(40px) saturate(1.5); backdrop-filter: blur(40px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    animation: lmPop .35s cubic-bezier(.16, 1, .3, 1);
+  }
+  #play-setup.lm-win { width: min(470px, calc(100vw - 32px)); }
+  #mod-modal .lm-body { min-height: min(470px, calc(100vh - 230px)); }
+  #mod-modal .lm-seg > button { gap: 7px; }
+  .lm-sd { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--lm-gold); box-shadow: 0 0 6px rgba(255, 207, 86, .8); }
+  .lm-sd.ok { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, .8); }
+  .lm-sd.off { background: rgba(255, 255, 255, .28); box-shadow: none; }
+  .lm-pane > .lm-lbl:first-child { margin-top: 0; }
+  .lm-pathbox {
+    display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 12px; border-radius: 12px;
+    background: rgba(0, 0, 0, .28); border: 1px solid var(--lm-line);
+  }
+  .lm-pathbox > svg { width: 18px; height: 18px; flex: none; color: var(--lm-muted); }
+  .lm-path {
+    flex: 1; min-width: 0; font: 600 12px 'Cascadia Mono', Consolas, monospace; color: #ece6ff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .lm-path.empty { font: 500 12.5px var(--lm-sys); color: var(--lm-muted); }
+  .lm-btn {
+    min-height: 40px; padding: 10px 16px; border-radius: 10px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06);
+    color: #fff; font: 700 12.5px var(--lm-ui); transition: background .15s, transform .15s, box-shadow .15s;
+  }
+  .lm-btn:hover { background: rgba(255, 255, 255, .12); }
+  .lm-btn.sm { min-height: 34px; padding: 7px 12px; font-size: 12px; flex: none; }
+  .lm-btn svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
+  .lm-btn.pri { border: 0; background: linear-gradient(100deg, var(--lm-pink), #d946ef 60%, var(--lm-violet)); box-shadow: 0 8px 22px rgba(255, 79, 154, .32); }
+  .lm-btn.pri:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(255, 79, 154, .5); }
+  .lm-btn.go { border: 0; color: #fff; text-shadow: 0 1px 2px rgba(60, 20, 70, .45); background: linear-gradient(100deg, #fdb46d, #f39575 22%, #e46583 50%, #935091 80%, #59419b); box-shadow: 0 8px 22px rgba(228, 101, 131, .32); }
+  .lm-btn.go:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(228, 101, 131, .5); }
+  .lm-btn.danger { background: rgba(251, 113, 133, .1); border-color: rgba(251, 113, 133, .4); color: #fecdd3; }
+  .lm-btn.danger:hover { background: rgba(251, 113, 133, .2); }
+  .lm-btn:disabled { opacity: .45; pointer-events: none; }
+  .lm-btn[hidden] { display: none; }
+  .lm-acts { display: flex; gap: 10px; margin-top: 16px; }
+  .lm-acts .lm-btn { flex: 1; }
+  .lm-acts .lm-btn.danger { flex: 0 0 auto; }
+  .lm-badge { padding: 4px 10px; border-radius: 99px; font: 700 11px var(--lm-sys); white-space: nowrap; flex: none; }
+  .lm-badge.ok { background: rgba(52, 211, 153, .15); color: #6ee7b7; box-shadow: 0 0 0 1px rgba(52, 211, 153, .35) inset; }
+  .lm-badge.warn { background: rgba(255, 207, 86, .12); color: #fde68a; box-shadow: 0 0 0 1px rgba(255, 207, 86, .32) inset; }
+  .lm-badge.bad { background: rgba(251, 113, 133, .14); color: #fda4af; box-shadow: 0 0 0 1px rgba(251, 113, 133, .35) inset; }
+  .lm-badge.info { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .78); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset; }
+  .lm-row-r { display: flex; align-items: center; gap: 8px; flex: none; }
+  .lm-msg {
+    margin-top: 14px; padding: 10px 12px; border-radius: 10px; font: 500 12px/1.45 var(--lm-sys);
+    background: rgba(52, 211, 153, .1); border: 1px solid rgba(52, 211, 153, .3); color: #d1fae5;
+  }
+  .lm-msg.err { background: rgba(251, 113, 133, .1); border-color: rgba(251, 113, 133, .35); color: #ffe4e6; }
+  .lm-msg[hidden] { display: none; }
+  .lm-step { display: flex; align-items: center; gap: 12px; margin: 16px 0 8px; }
+  .lm-step:first-of-type { margin-top: 4px; }
+  .lm-num {
+    width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    font: 900 12px var(--lm-ui); background: linear-gradient(135deg, var(--lm-pink), var(--lm-violet));
+  }
+  .lm-step.done .lm-num { background: linear-gradient(135deg, #34d399, #2dd4bf); color: #04291c; }
+  .lm-ico-play { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, #fdb46d, #e46583 55%, #59419b); filter: drop-shadow(0 0 10px rgba(228, 101, 131, .45)); }
+  .lm-ico-play svg { width: 16px !important; height: 16px; margin-left: 2px; fill: currentColor; }
+  #mod-modal .lm-foot .lm-btn, #play-setup .lm-foot .lm-btn { min-width: 130px; }
+  #mod-modal .lm-tip, #play-setup .lm-tip { margin-top: 14px; }
+  /* Bloque de juego abajo a la izquierda: chico, se despliega al pasar el mouse */
+  #mod-pill { display: none !important; }
+  #game-dock { position: fixed; left: 16px; bottom: 16px; z-index: 26; width: 40px; height: 40px; font-family: var(--lm-ui); }
+  .gd-panel {
+    position: absolute; left: -1px; bottom: -1px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 0; border-radius: 14px;
+    background: transparent; border: 1px solid transparent;
+    transition: background .25s, padding .25s, gap .25s, border-color .25s, box-shadow .25s, left .25s, bottom .25s;
+  }
+  #game-dock:hover .gd-panel, #game-dock:focus-within .gd-panel {
+    left: -10px; bottom: -10px;
+    gap: 7px; padding: 9px; background: rgba(16, 10, 34, 0.9); border-color: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  body.is-floating #game-dock, body.is-floating #lm-coords-top { display: none !important; }
+  .gd-status {
+    display: flex; align-items: center; gap: 8px; padding: 0 4px; border: 0; background: none; cursor: pointer;
+    color: #b8fae0; font: 800 10.5px var(--lm-ui); letter-spacing: .1em; text-transform: uppercase; border-radius: 6px;
+    max-height: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-height .25s, opacity .2s, padding .25s;
+  }
+  #game-dock:hover .gd-status, #game-dock:focus-within .gd-status { max-height: 22px; opacity: 1; padding: 2px 4px; }
+  .gd-status:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+  .gd-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 6px #34d399; }
+  #game-dock.warn .gd-status { color: #fde68a; }
+  #game-dock.warn .gd-dot { background: var(--lm-gold); box-shadow: 0 0 6px rgba(255, 207, 86, .8); }
+  @keyframes lmBlink { 50% { opacity: .35; } }
+  .gd-row { display: flex; gap: 0; transition: gap .25s; }
+  #game-dock:hover .gd-row, #game-dock:focus-within .gd-row { gap: 6px; }
+  .gd-play {
+    position: relative; height: 40px; min-width: 40px; padding: 0 11px; border: 0; border-radius: 11px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 0;
+    color: #fff; font: 900 13px var(--lm-ui); letter-spacing: .1em; text-shadow: 0 1px 2px rgba(60, 20, 70, .45);
+    background: linear-gradient(100deg, #fdb46d, #f39575 22%, #e46583 50%, #935091 80%, #59419b); box-shadow: 0 6px 18px rgba(228, 101, 131, .3); opacity: .82;
+    transition: opacity .2s, gap .25s, padding .25s, box-shadow .2s;
+  }
+  .gd-play svg { width: 15px; height: 15px; fill: currentColor; flex: none; margin-left: 1px; filter: drop-shadow(0 1px 2px rgba(60, 20, 70, .45)); }
+  .gd-play > span { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .3s, opacity .2s; }
+  #game-dock:hover .gd-play, #game-dock:focus-within .gd-play { opacity: 1; gap: 8px; padding: 0 22px; }
+  #game-dock:hover .gd-play > span, #game-dock:focus-within .gd-play > span { max-width: 110px; opacity: 1; }
+  .gd-play:hover { box-shadow: 0 10px 26px rgba(228, 101, 131, .55); }
+  /* puntito de estado del mod sobre el botón chico */
+  .gd-play::after {
+    content: ''; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%;
+    background: #34d399; border: 2px solid #120c24; transition: opacity .2s;
+  }
+  #game-dock.warn .gd-play::after { background: var(--lm-gold); animation: lmBlink 1.6s ease-in-out infinite; }
+  #game-dock:hover .gd-play::after, #game-dock:focus-within .gd-play::after { opacity: 0; }
+  .gd-play.is-running { color: #ffc4a3; text-shadow: none; background: rgba(28, 16, 48, .92); box-shadow: 0 0 0 1px rgba(253, 180, 109, .55) inset; opacity: 1; }
+  .gd-play.is-running::before {
+    content: ''; position: absolute; inset: -3px; border-radius: 14px; pointer-events: none;
+    box-shadow: 0 0 0 2px rgba(253, 180, 109, .5); animation: lmPlayRing 1.8s ease-out infinite;
+  }
+  .gd-cfg {
+    width: 0; height: 40px; flex: none; border-radius: 11px; cursor: pointer; display: grid; place-items: center; padding: 0; overflow: hidden;
+    border: 0; background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .8); opacity: 0;
+    transition: width .25s, opacity .2s, background .15s, color .15s;
+  }
+  #game-dock:hover .gd-cfg, #game-dock:focus-within .gd-cfg { width: 40px; opacity: 1; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset; }
+  .gd-cfg svg { width: 18px; height: 18px; fill: currentColor; transition: transform .4s ease; }
+  .gd-cfg:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+  .gd-cfg:hover svg { transform: rotate(60deg); }
+  /* Esperando juego y Jugar, abajo a la derecha debajo de los atajos */
+  #bottom-right .br-live { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-top: 6px; }
+  #bottom-right .br-live #coords-bar {
+    position: static !important; transform: none !important; margin: 0 !important; padding: 0 2px !important;
+    background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    font-size: 11px !important; font-weight: 600 !important; color: rgba(232, 224, 255, .55) !important; white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9); pointer-events: none;
+  }
+  #bottom-right #live-pill {
+    background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    padding: 2px 2px !important; height: auto !important; white-space: nowrap; gap: 8px;
+    color: rgba(232, 224, 255, .72) !important; font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: .1em;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .5); transition: color .3s;
+  }
+  #bottom-right #live-pill.is-live { color: #7ff0c8 !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 12px rgba(52, 211, 153, .35); }
+  #bottom-right #live-pill.is-last { color: #ffd08a !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 12px rgba(253, 180, 109, .3); }
+  #bottom-right #live-pill.is-last .live-dot { background: #fdb46d; box-shadow: 0 0 6px rgba(253, 180, 109, .8); }
+  #bottom-right #live-pill:hover { color: #fff !important; }
+  #bottom-right #live-pill #live-txt { white-space: nowrap; }
+  /* Caja de búsqueda redondeada */
+  #search { border-radius: 99px !important; padding-left: 34px !important; padding-right: 14px !important; }
+  #search-results { border-radius: 14px !important; top: 40px !important; overflow-x: hidden; }
+  .search-wrap .search-ico { left: 13px !important; }
+  #search-results { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
+  #search-results::-webkit-scrollbar { width: 6px; }
+  #search-results::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
+  #search-results::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); border-radius: 6px; }
+  #search-results::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .3); }
+  #search-results::-webkit-scrollbar-button { display: none; height: 0; }
+  /* coordenadas debajo de la hora */
+  #lm-coords-top { position: fixed; z-index: 24; left: 22px; top: 50px; pointer-events: none; }
+  #lm-coords-top:empty { display: none; }
+  #lm-coords-top #coords-bar {
+    position: static !important; transform: none !important; margin: 0 !important; padding: 3px 10px !important;
+    border-radius: 99px !important; background: rgba(14, 12, 28, .72) !important; border: 1px solid rgba(255, 255, 255, .08) !important;
+    box-shadow: none !important; font-size: 10.5px !important; color: rgba(232, 224, 255, .72) !important; white-space: nowrap;
+  }
+  /* Botón Jugar en la barra lateral (ya no se usa) */
+  #btn-play {
+    color: #34d399; background: rgba(52, 211, 153, .13);
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, .42) inset;
+  }
+  #btn-play svg { transform: translateX(-1px); }
+  /* Botón del mod en la barra lateral */
+  #btn-mod .lm-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--lm-gold); box-shadow: 0 0 6px rgba(255, 207, 86, .8); display: none; }
+  #btn-mod.needs .lm-dot { display: block; }
+  #mod-pill.is-ok { display: none !important; }
+  .lm-hint { margin: 7px 2px 0; font: 500 11.5px/1.45 var(--lm-sys); color: var(--lm-muted); }
+  .lm-hint b { color: #fff; font-weight: 600; }
+  .lm-hint code { font: 600 11px 'Cascadia Mono', Consolas, monospace; color: #ece6ff; background: rgba(255, 255, 255, .07); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
+  #btn-play:hover { color: #04291c; background: linear-gradient(135deg, #34d399, #2dd4bf); box-shadow: 0 0 14px rgba(52, 211, 153, .45); }
+  #btn-play.is-running { color: #04291c; background: linear-gradient(135deg, #34d399, #2dd4bf); }
+  #btn-play.is-running::before {
+    content: ''; position: absolute; inset: -3px; border-radius: 6px; pointer-events: none;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, .55); animation: lmPlayRing 1.8s ease-out infinite;
+  }
+  @keyframes lmPlayRing { from { opacity: 1; transform: scale(.92); } to { opacity: 0; transform: scale(1.18); } }`,
   'mod CSS'
 );
 
@@ -331,12 +556,26 @@ mustReplace(
       <span class="mod-dot"></span>
       <span id="mod-txt">MOD</span>
     </button>
-    <button id="play-pill" title="Jugar GTA VI"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button>
     <div class="ov-wrap">
       <button id="ov-pill" title="Activar Ventana Flotante (mini-mapa siempre arriba redimensionable) · Atajo Ctrl+Shift+M">📌</button>
     </div>
   </div>`,
   'topbar mod button'
+);
+
+// 3b. Bloque de juego abajo a la izquierda: estado del mod, Jugar, tuerquita de configuración y coordenadas
+mustReplace(
+`<!-- Loader -->`,
+`<div id="game-dock"><div class="gd-panel">
+  <button class="gd-status" id="gd-status"><span class="gd-dot"></span><span id="gd-st">MOD</span></button>
+  <div class="gd-row">
+    <button class="gd-play" id="gd-play">${IC.play}<span id="gd-play-txt">JUGAR</span></button>
+    <button class="gd-cfg" id="gd-cfg" title="Configurar el juego y los mods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54a7.4 7.4 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7 7 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z"/></svg></button>
+  </div>
+</div></div>
+
+<!-- Loader -->`,
+  'game dock'
 );
 
 // 4. Add #mod-modal HTML right after #info-card
@@ -360,39 +599,126 @@ mustReplace(
   </div>
 </div>
 
-<!-- Native Rust VISE Mod Manager Modal -->
+<!-- Ventana del mod de GTA VI (VISE): juego, mapa en vivo y app del teléfono -->
 <div id="mod-modal-bg">
-  <div id="mod-modal">
-    <div class="mm-head">
-      <div class="mm-title">🧩 Mod de Rastreo y GPS · GTA VI (VISE)</div>
-      <button class="mm-close" id="mm-close">×</button>
+  <div id="mod-modal" class="lm-win" role="dialog" aria-modal="true">
+    <div class="lm-head">
+      <span class="lm-ico">${LM_ICONO}</span>
+      <div>
+        <div class="lm-h1" data-lm-en="Game &amp; mods">Juego y mods</div>
+        <small class="lm-sub" data-lm-en="Runs on VISE · live map, GPS and phone app">Funciona con VISE · mapa en vivo, GPS y app del teléfono</small>
+      </div>
+      <button class="lm-x" id="mm-close" aria-label="Cerrar">✕</button>
     </div>
-    <div class="mm-body">
-      <div class="mm-desc">
-        Instalá el script <b>leonida_tracker.luau</b> en tu carpeta de VISE para ver tu ubicación en vivo, sincronizar la hora Día/Noche del juego y fijar destinos GPS desde este mapa directo a GTA VI.
+    <div class="lm-seg" id="mm-seg">
+      <span class="lm-pill"></span>
+      <button class="on" data-mt="game">${IC.game}<span data-lm-en="Game">Juego</span><i class="lm-sd" id="mm-sd-game"></i></button>
+      <button data-mt="track">${IC.live}<span data-lm-en="Live map">Mapa en vivo</span><i class="lm-sd" id="mm-sd-track"></i></button>
+      <button data-mt="phone">${IC.phone}<span data-lm-en="Phone app">App del teléfono</span><i class="lm-sd" id="mm-sd-phone"></i></button>
+    </div>
+    <div class="lm-body">
+      <div class="lm-pane on" data-mt="game">
+        <div class="lm-lbl" data-lm-en="Game folder">Carpeta del juego</div>
+        <div class="lm-pathbox">${IC.folder}<div class="lm-path" id="mm-path">…</div><button class="lm-btn sm" id="mm-pick" data-lm-en="Change">Cambiar</button></div>
+        <div class="lm-hint" id="mm-path-hint">…</div>
+        <div class="lm-lbl" data-lm-en="What the Play button opens">Lo que abre el botón Jugar</div>
+        <div class="lm-pathbox">${IC.exe}<div class="lm-path" id="mm-game-path">…</div><button class="lm-btn sm" id="mm-game-pick" data-lm-en="Change">Cambiar</button></div>
+        <div class="lm-hint" data-lm-en="Set the <b>.exe</b> that launches the game or your port's launcher.">Configurá el <b>.exe</b> que ejecuta el juego o el launcher de tu port.</div>
+        <div class="lm-lbl" data-lm-en="Requirements">Requisitos</div>
+        <div class="lm-rows">
+          <div class="lm-row">
+            <span class="lm-tx"><b data-lm-en="Game folder">Carpeta del juego</b><small data-lm-en="vodka-win64, or bin depending on the port">vodka-win64, o bin según el port</small></span>
+            <span class="lm-badge info" id="mm-st-vise">…</span>
+          </div>
+          <div class="lm-row">
+            <span class="lm-tx"><b data-lm-en="VISE (mod loader)">VISE (cargador de mods)</b><small data-lm-en="Loads through xinput1_4.dll">Se carga con xinput1_4.dll</small></span>
+            <span class="lm-row-r"><button class="lm-btn sm" id="mm-get-vise" hidden data-lm-en="Download">Descargar</button><span class="lm-badge info" id="mm-st-loader">…</span></span>
+          </div>
+          <div class="lm-row">
+            <span class="lm-tx"><b>ScriptHook VI</b><small data-lm-en="Optional. Works alongside VISE (hid.dll)">Opcional. Convive con VISE (hid.dll)</small></span>
+            <span class="lm-badge info" id="mm-st-shvi">…</span>
+          </div>
+          <div class="lm-row">
+            <span class="lm-tx"><b data-lm-en="Auto reload">Recarga automática</b><small data-lm-en="enable_luau_watch in vise.ini, turned on when installing">enable_luau_watch en vise.ini, se activa al instalar</small></span>
+            <span class="lm-badge info" id="mm-st-watch">…</span>
+          </div>
+        </div>
       </div>
-      <div class="mm-path-box">
-        <div class="mm-path" id="mm-path">Detectando carpeta VISE...</div>
-        <button class="mm-btn-sm" id="mm-pick">📁 Elegir carpeta</button>
+
+      <div class="lm-pane" data-mt="track">
+        <p class="lm-lead" data-lm-en="The <b>leonida_tracker.luau</b> script connects the game with this map.">El script <b>leonida_tracker.luau</b> conecta el juego con este mapa.</p>
+        <div class="lm-feats">
+          <div class="lm-card"><span class="lm-cic" style="color:#ff7ab6">${IC.pin}</span><div><h3 data-lm-en="Live location">Tu ubicación en vivo</h3><p data-lm-en="The map follows you while you play.">El mapa te sigue mientras jugás.</p></div></div>
+          <div class="lm-card"><span class="lm-cic" style="color:#c084fc">${IC.flag}</span><div><h3 data-lm-en="GPS from the map">GPS desde el mapa</h3><p data-lm-en="Pick a point and it shows up as the in-game waypoint.">Elegí un punto y aparece como destino en el juego.</p></div></div>
+          <div class="lm-card"><span class="lm-cic" style="color:#ffcf56">${IC.sun}</span><div><h3 data-lm-en="Day and night">Día y noche</h3><p data-lm-en="The map uses the in-game time.">El mapa usa la hora del juego.</p></div></div>
+          <div class="lm-card"><span class="lm-cic" style="color:#34d399">${IC.radar}</span><div><h3 data-lm-en="Nearby radar">Radar de cercanía</h3><p data-lm-en="Shows the unfound secrets around you.">Muestra los secretos sin encontrar a tu alrededor.</p></div></div>
+        </div>
+        <div class="lm-lbl" data-lm-en="Status">Estado</div>
+        <div class="lm-rows">
+          <div class="lm-row">
+            <span class="lm-tx"><b>leonida_tracker.luau</b><small id="mm-track-sub">…</small></span>
+            <span class="lm-badge info" id="mm-st-mod">…</span>
+          </div>
+        </div>
+        <div class="lm-acts">
+          <button class="lm-btn pri" id="mm-install">…</button>
+          <button class="lm-btn danger" id="mm-uninstall" data-lm-en="Uninstall">Desinstalar</button>
+        </div>
       </div>
-      <div class="mm-checks">
-        <div class="mm-row"><span class="mm-row-lbl" id="mm-lbl-dir">Carpeta del juego (vodka-win64)</span><span class="mm-badge warn" id="mm-st-vise">…</span></div>
-        <div class="mm-row"><span class="mm-row-lbl" id="mm-lbl-loader">VISE (cargador de mods)</span><span class="mm-row-r"><button class="mm-btn-sm" id="mm-get-vise">Descargar VISE</button><span class="mm-badge warn" id="mm-st-loader">…</span></span></div>
-        <div class="mm-row"><span class="mm-row-lbl">ScriptHook VI</span><span class="mm-badge info" id="mm-st-shvi">…</span></div>
-        <div class="mm-row"><span class="mm-row-lbl">Script leonida_tracker.luau</span><span class="mm-badge warn" id="mm-st-mod">…</span></div>
-        <div class="mm-row"><span class="mm-row-lbl">Hot-reload en vise.ini (enable_luau_watch)</span><span class="mm-badge warn" id="mm-st-watch">…</span></div>
+
+      <div class="lm-pane" data-mt="phone">
+        <p class="lm-lead" data-lm-en="A <b>Leonida Map</b> app inside your character's iFruit, drawn on the phone screen. It syncs with this map by itself.">Una app <b>Leonida Map</b> dentro del iFruit del personaje, dibujada en la pantalla del teléfono. Se sincroniza sola con este mapa.</p>
+        <div class="lm-feats">
+          <div class="lm-card"><span class="lm-cic" style="color:#ff7ab6">${IC.near}</span><div><h3 data-lm-en="Near you">Cerca tuyo</h3><p data-lm-en="The closest secrets with their icon and distance.">Los secretos más cercanos con su ícono y distancia.</p></div></div>
+          <div class="lm-card"><span class="lm-cic" style="color:#c084fc">${IC.flag}</span><div><h3 data-lm-en="GPS in one tap">GPS en un toque</h3><p data-lm-en="Set any point as your waypoint without leaving the game.">Poné cualquier punto de destino sin salir del juego.</p></div></div>
+          <div class="lm-card"><span class="lm-cic" style="color:#ffcf56">${IC.route}</span><div><h3 data-lm-en="Portal route">Ruta del Portal</h3><p data-lm-en="Step by step. When you mark one, the GPS jumps to the next.">Paso a paso. Al marcar uno, el GPS salta al siguiente.</p></div></div>
+          <div class="lm-card"><span class="lm-cic" style="color:#34d399">${IC.sync}</span><div><h3 data-lm-en="Synced">Sincronizada</h3><p data-lm-en="What you mark on the phone shows up here, and the other way round.">Lo que marcás en el teléfono aparece acá, y al revés.</p></div></div>
+        </div>
+        <div class="lm-lbl" data-lm-en="Status">Estado</div>
+        <div class="lm-rows">
+          <div class="lm-row">
+            <span class="lm-tx"><b>leonida_phone.luau</b><small id="mm-phone-sub">…</small></span>
+            <span class="lm-badge info" id="mm-st-phone">…</span>
+          </div>
+        </div>
+        <div class="lm-acts">
+          <button class="lm-btn pri" id="mm-phone-install">…</button>
+          <button class="lm-btn danger" id="mm-phone-uninstall" data-lm-en="Uninstall">Desinstalar</button>
+        </div>
+        <div class="lm-tip">${IC.info}<span data-lm-en="In the game, open the phone and look for the <b>Leonida Map</b> icon. If it doesn't show up, restart the game once.">En el juego, abrí el teléfono y buscá el ícono <b>Leonida Map</b>. Si no aparece, reiniciá el juego una vez.</span></div>
       </div>
-      <div class="mm-note" id="mm-note"></div>
-      <div class="mm-game">
-        <div class="mm-path" id="mm-game-path">…</div>
-        <button class="mm-btn-sm" id="mm-game-pick">Elegir .exe</button>
-        <button class="mm-btn install" id="mm-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg><span id="mm-play-txt">Jugar</span></button>
+
+      <div class="lm-msg" id="mm-msg" hidden></div>
+    </div>
+    <div class="lm-foot">
+      <small id="mm-foot-txt">…</small>
+      <button class="lm-btn go" id="mm-play">${IC.play}<span data-lm-en="Play">Jugar</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Configurar Jugar (solo la primera vez) -->
+<div id="play-setup-bg">
+  <div id="play-setup" class="lm-win" role="dialog" aria-modal="true">
+    <div class="lm-head">
+      <span class="lm-ico lm-ico-play">${IC.play}</span>
+      <div>
+        <div class="lm-h1" data-lm-en="Set up Play">Configurar Jugar</div>
+        <small class="lm-sub" data-lm-en="Only once · then change it with the gear next to Play">Solo esta vez · después lo cambiás con la tuerquita al lado de Jugar</small>
       </div>
-      <div class="mm-msg" id="mm-msg"></div>
-      <div class="mm-actions">
-        <button class="mm-btn install" id="mm-install">⬇ Instalar / Actualizar Mod</button>
-        <button class="mm-btn danger" id="mm-uninstall">Desinstalar</button>
-      </div>
+      <button class="lm-x" id="ps-close" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="lm-body">
+      <p class="lm-lead" data-lm-en="Choose what opens GTA VI. It can be the game itself or the port launcher.">Elegí qué abre GTA VI. Puede ser el juego o el launcher del port.</p>
+      <div class="lm-step" id="ps-step-dir"><span class="lm-num">1</span><span class="lm-tx"><b data-lm-en="Game folder">Carpeta del juego</b><small data-lm-en="Where VISE is (vodka-win64)">Donde está VISE (vodka-win64)</small></span><span class="lm-badge info" id="ps-st-dir">…</span></div>
+      <div class="lm-pathbox">${IC.folder}<div class="lm-path" id="ps-dir">…</div><button class="lm-btn sm" id="ps-pick-dir" data-lm-en="Choose">Elegir</button></div>
+      <div class="lm-step" id="ps-step-exe"><span class="lm-num">2</span><span class="lm-tx"><b data-lm-en="Game program">Programa del juego</b><small data-lm-en="The .exe of the game or the launcher">El .exe del juego o del launcher</small></span><span class="lm-badge info" id="ps-st-exe">…</span></div>
+      <div class="lm-pathbox">${IC.exe}<div class="lm-path" id="ps-exe">…</div><button class="lm-btn sm" id="ps-pick-exe" data-lm-en="Choose .exe">Elegir .exe</button></div>
+      <div class="lm-msg" id="ps-msg" hidden></div>
+    </div>
+    <div class="lm-foot">
+      <small data-lm-en="Then just press Play">Después solo tocás Jugar</small>
+      <button class="lm-btn go" id="ps-play" disabled>${IC.play}<span data-lm-en="Play">Jugar</span></button>
     </div>
   </div>
 </div>
@@ -557,6 +883,7 @@ function scheduleDiskProgressSave() {
         notes: userNotes,
         hideFound,
         todMode,
+        lang: (window.LEONIDA_I18N && window.LEONIDA_I18N.lang === 'en') ? 'en' : 'es',
       });
       tauriInvoke('save_progress', { json: payload }).catch(() => {});
     } catch {}
@@ -626,6 +953,23 @@ connectLiveFeed();`,
       window.__TAURI__.event.listen('leonida-live', ev => {
         if (ev && ev.payload) onLiveData(ev.payload);
       });
+      // El idioma también viaja al teléfono del juego
+      try { if (window.LEONIDA_I18N) window.LEONIDA_I18N.onChange(() => scheduleDiskProgressSave()); } catch {}
+      // App Leonida Map del teléfono del juego: marcar/desmarcar encontrados en vivo
+      window.__TAURI__.event.listen('leonida-phone-found', ev => {
+        const d = ev && ev.payload;
+        if (!d || typeof d.id !== 'string') return;
+        const poi = (poiData && Array.isArray(poiData.items)) ? poiData.items.find(p => p.id === d.id) : null;
+        const had = foundSet.has(d.id);
+        if (d.found === had) return;
+        if (d.found) foundSet.add(d.id); else foundSet.delete(d.id);
+        saveFound();
+        updateProgressUI();
+        try {
+          const name = poi ? poi.n : d.id;
+          showWpToast((d.found ? T('Teléfono: encontrado ', 'Phone: found ') : T('Teléfono: desmarcado ', 'Phone: unmarked ')) + name, 'ok');
+        } catch {}
+      });
     }
     return;
   }
@@ -642,105 +986,217 @@ connectLiveFeed();`,
 connectLiveFeed();
 
 // =========================================================================
-// 5E. NATIVE RUST MOD INSTALLER UI (VISE leonida_tracker.luau)
+// 5E. MOD DE GTA VI (VISE): juego, mapa en vivo, app del teléfono y Jugar
 // =========================================================================
-const modPill = document.getElementById('mod-pill');
-const modTxt = document.getElementById('mod-txt');
-const modModalBg = document.getElementById('mod-modal-bg');
-const mmPath = document.getElementById('mm-path');
-const mmStVise = document.getElementById('mm-st-vise');
-const mmStMod = document.getElementById('mm-st-mod');
-const mmStWatch = document.getElementById('mm-st-watch');
-const mmMsg = document.getElementById('mm-msg');
-const mmInstall = document.getElementById('mm-install');
-const mmUninstall = document.getElementById('mm-uninstall');
+const $m = id => document.getElementById(id);
+const modPill = $m('mod-pill');
+const modTxt = $m('mod-txt');
+const modModalBg = $m('mod-modal-bg');
+const mmMsg = $m('mm-msg');
+const mmInstall = $m('mm-install');
+const mmUninstall = $m('mm-uninstall');
+const mmPhoneInstall = $m('mm-phone-install');
+const mmPhoneUninstall = $m('mm-phone-uninstall');
+const psBg = $m('play-setup-bg');
+const btnPlay = $m('gd-play');
+let lmModSt = null;
 
 function setMmBadge(el, kind, text) {
   if (!el) return;
-  el.className = 'mm-badge ' + kind;
+  el.className = 'lm-badge ' + kind;
   el.textContent = text;
+}
+function setMmPath(el, val, empty) {
+  if (!el) return;
+  el.textContent = val || empty;
+  el.title = val || '';
+  el.classList.toggle('empty', !val);
+}
+function setMmDot(id, kind) {
+  const el = $m(id);
+  if (el) el.className = 'lm-sd' + (kind ? ' ' + kind : '');
+}
+function mmShowMsg(el, text, isErr) {
+  if (!el) return;
+  if (!text) { el.hidden = true; return; }
+  el.hidden = false;
+  el.className = 'lm-msg' + (isErr ? ' err' : '');
+  el.textContent = String(text).replace(/^ *[✓✔] */, '');
+}
+function mmTab(name) {
+  document.querySelectorAll('#mm-seg button[data-mt]').forEach(b => b.classList.toggle('on', b.dataset.mt === name));
+  document.querySelectorAll('#mod-modal .lm-pane').forEach(p => p.classList.toggle('on', p.dataset.mt === name));
+  mmShowMsg(mmMsg, '');
+  requestAnimationFrame(() => { if (window.lmPlacePills) window.lmPlacePills(); });
+}
+document.querySelectorAll('#mm-seg button[data-mt]').forEach(b => b.addEventListener('click', () => mmTab(b.dataset.mt)));
+
+function updatePlayBtn() {
+  if (!btnPlay) return;
+  const running = !!(player && player.live);
+  btnPlay.classList.toggle('is-running', running);
+  $m('gd-play-txt').textContent = running ? T('EN JUEGO', 'IN GAME') : T('JUGAR', 'PLAY');
+  btnPlay.title = (running
+    ? T('GTA VI está abierto', 'GTA VI is running')
+    : (window.__lmGameExe ? T('Jugar GTA VI', 'Play GTA VI') : T('Jugar GTA VI (configurar la primera vez)', 'Play GTA VI (first-time setup)')));
+}
+
+function renderPlaySetup(st) {
+  setMmPath($m('ps-dir'), st.viseDir, T('Sin carpeta elegida', 'No folder chosen'));
+  setMmBadge($m('ps-st-dir'), st.viseFound ? 'ok' : 'bad', st.viseFound ? T('Detectada', 'Found') : T('No encontrada', 'Not found'));
+  $m('ps-step-dir').classList.toggle('done', !!st.viseFound);
+  setMmPath($m('ps-exe'), st.gameExe, T('Elegí el .exe del juego o del launcher', 'Choose the game or launcher .exe'));
+  setMmBadge($m('ps-st-exe'), st.gameExe ? 'ok' : 'warn', st.gameExe ? T('Listo', 'Ready') : T('Falta elegirlo', 'Not chosen'));
+  $m('ps-step-exe').classList.toggle('done', !!st.gameExe);
+  $m('ps-play').disabled = !st.gameExe;
 }
 
 function renderModStatus(st, errMsg) {
   if (!st) return;
-  const allOk = st.viseFound && st.modInstalled && st.modUpToDate && st.watchEnabled;
+  lmModSt = st;
+  const gameOk = st.viseFound && st.viseLoader;
+  const trackOk = st.modInstalled && st.modUpToDate;
+  const phoneOk = st.phoneInstalled && st.phoneUpToDate;
+  const allOk = gameOk && trackOk && st.watchEnabled;
   modPill.classList.toggle('is-ok', allOk);
-  modTxt.textContent = allOk ? 'MOD OK' : (st.modInstalled ? 'ACTUALIZAR MOD' : 'INSTALAR MOD');
-  mmPath.textContent = st.viseDir || '(sin carpeta)';
-  mmPath.title = st.viseDir || '';
-  setMmBadge(mmStVise, st.viseFound ? 'ok' : 'bad', st.viseFound ? T('✓ Detectada', '✓ Found') : T('✗ No encontrada', '✗ Not found'));
-  setMmBadge(document.getElementById('mm-st-loader'), st.viseLoader ? 'ok' : 'bad', st.viseLoader ? T('✓ Instalado', '✓ Installed') : T('✗ No instalado', '✗ Not installed'));
-  document.getElementById('mm-get-vise').style.display = st.viseLoader ? 'none' : '';
-  setMmBadge(document.getElementById('mm-st-shvi'), st.scripthook ? 'ok' : 'info', st.scripthook ? T('✓ Detectado · compatible', '✓ Found · compatible') : T('No hace falta', 'Not needed'));
-  document.getElementById('mm-lbl-dir').textContent = T('Carpeta del juego (vodka-win64)', 'Game folder (vodka-win64)');
-  document.getElementById('mm-lbl-loader').textContent = T('VISE (cargador de mods)', 'VISE (mod loader)');
-  document.getElementById('mm-get-vise').textContent = T('Descargar VISE', 'Download VISE');
-  document.getElementById('mm-note').innerHTML = T(
-    'El mapa usa un script de <b>VISE</b>. Puede convivir con <b>ScriptHook VI</b> (por ejemplo OwnWave): VISE se carga con <b>xinput1_4.dll</b> y ScriptHook VI con <b>hid.dll</b>.',
-    'The map uses a <b>VISE</b> script. It works alongside <b>ScriptHook VI</b> (for example OwnWave): VISE loads through <b>xinput1_4.dll</b> and ScriptHook VI through <b>hid.dll</b>.');
-  const gp = document.getElementById('mm-game-path');
-  gp.textContent = st.gameExe || T('Elegí el .exe del juego o del launcher del port', 'Choose the game .exe or the port launcher');
-  gp.title = st.gameExe || '';
-  document.getElementById('mm-game-pick').textContent = T('Elegir .exe', 'Choose .exe');
-  document.getElementById('mm-play-txt').textContent = T('Jugar', 'Play');
-  document.getElementById('mm-play').disabled = !st.gameExe;
-  window.__lmGameExe = st.gameExe || '';
-  setMmBadge(
-    mmStMod,
-    st.modInstalled ? (st.modUpToDate ? 'ok' : 'warn') : 'bad',
-    st.modInstalled ? (st.modUpToDate ? '✓ Instalado y al día' : '⚠ Versión vieja') : '✗ No instalado'
-  );
-  setMmBadge(mmStWatch, st.watchEnabled ? 'ok' : 'warn', st.watchEnabled ? '✓ Activo' : '⚠ Se activa al instalar');
-  mmInstall.textContent = st.modInstalled ? (st.modUpToDate ? T('↻ Reinstalar Mod', '↻ Reinstall Mod') : T('⬆ Actualizar Mod', '⬆ Update Mod')) : T('⬇ Instalar Mod en GTA VI', '⬇ Install Mod');
-  mmUninstall.style.display = st.modInstalled ? 'inline-block' : 'none';
-  if (errMsg) {
-    mmMsg.className = 'mm-msg err';
-    mmMsg.textContent = errMsg;
-    mmMsg.style.display = 'block';
-  } else if (st.message) {
-    mmMsg.className = 'mm-msg';
-    mmMsg.textContent = st.message;
-    mmMsg.style.display = 'block';
+  modTxt.textContent = allOk ? 'MOD OK' : (st.modInstalled ? T('ACTUALIZAR MOD', 'UPDATE MOD') : T('INSTALAR MOD', 'INSTALL MOD'));
+  setMmDot('mm-sd-game', gameOk ? 'ok' : '');
+  setMmDot('mm-sd-track', trackOk ? 'ok' : '');
+  setMmDot('mm-sd-phone', phoneOk ? 'ok' : (st.phoneInstalled ? '' : 'off'));
+
+  // Juego
+  setMmPath($m('mm-path'), st.viseDir, T('Sin carpeta elegida', 'No folder chosen'));
+  $m('mm-path-hint').innerHTML = T('La carpeta donde está VISE. Los mods se instalan en <code>\\\\scripts</code>', 'The folder where VISE is. Mods are installed in <code>\\\\scripts</code>');
+  const gs = $m('gd-status');
+  if (gs) {
+    $m('game-dock').classList.toggle('warn', !allOk);
+    $m('gd-play').setAttribute('aria-label', allOk ? 'MOD OK' : T('Falta instalar o actualizar el mod', 'The mod needs installing or updating'));
+    $m('gd-st').textContent = allOk ? 'MOD OK' : (st.modInstalled ? T('ACTUALIZAR MOD', 'UPDATE MOD') : T('INSTALAR MOD', 'INSTALL MOD'));
+    gs.title = allOk ? T('El mod está instalado y al día', 'The mod is installed and up to date') : T('Tocá para instalar o actualizar el mod', 'Click to install or update the mod');
   }
+  setMmPath($m('mm-game-path'), st.gameExe, T('Sin elegir: tocá Cambiar', 'Not set: click Change'));
+  setMmBadge($m('mm-st-vise'), st.viseFound ? 'ok' : 'bad', st.viseFound ? T('Detectada', 'Found') : T('No encontrada', 'Not found'));
+  setMmBadge($m('mm-st-loader'), st.viseLoader ? 'ok' : 'bad', st.viseLoader ? T('Instalado', 'Installed') : T('No instalado', 'Not installed'));
+  $m('mm-get-vise').hidden = !!st.viseLoader;
+  setMmBadge($m('mm-st-shvi'), st.scripthook ? 'ok' : 'info', st.scripthook ? T('Detectado', 'Found') : T('No hace falta', 'Not needed'));
+  setMmBadge($m('mm-st-watch'), st.watchEnabled ? 'ok' : 'warn', st.watchEnabled ? T('Activa', 'On') : T('Apagada', 'Off'));
+
+  // Mapa en vivo
+  setMmBadge($m('mm-st-mod'),
+    st.modInstalled ? (st.modUpToDate ? 'ok' : 'warn') : 'bad',
+    st.modInstalled ? (st.modUpToDate ? T('Al día', 'Up to date') : T('Versión vieja', 'Old version')) : T('No instalado', 'Not installed'));
+  $m('mm-track-sub').textContent = st.modInstalled
+    ? (st.modUpToDate ? T('Instalado en la carpeta scripts de VISE', 'Installed in the VISE scripts folder') : T('Hay una versión nueva para instalar', 'A new version is ready to install'))
+    : T('Todavía no está en el juego', 'Not in the game yet');
+  mmInstall.textContent = st.modInstalled ? (st.modUpToDate ? T('Reinstalar', 'Reinstall') : T('Actualizar', 'Update')) : T('Instalar en GTA VI', 'Install in GTA VI');
+  mmInstall.disabled = !st.viseFound;
+  mmUninstall.hidden = !st.modInstalled;
+
+  // App del teléfono
+  setMmBadge($m('mm-st-phone'),
+    st.phoneInstalled ? (st.phoneUpToDate ? 'ok' : 'warn') : 'info',
+    st.phoneInstalled ? (st.phoneUpToDate ? T('Al día', 'Up to date') : T('Versión vieja', 'Old version')) : T('No instalada', 'Not installed'));
+  $m('mm-phone-sub').textContent = st.phoneInstalled
+    ? (st.phoneUpToDate ? T('Ícono Leonida Map en el iFruit', 'Leonida Map icon on the iFruit') : T('Hay una versión nueva para instalar', 'A new version is ready to install'))
+    : T('Opcional. Se instala aparte del mapa en vivo', 'Optional. Installed separately from the live map');
+  mmPhoneInstall.textContent = st.phoneInstalled ? (st.phoneUpToDate ? T('Reinstalar', 'Reinstall') : T('Actualizar', 'Update')) : T('Instalar en el teléfono', 'Install on the phone');
+  mmPhoneInstall.disabled = !st.viseFound;
+  mmPhoneUninstall.hidden = !st.phoneInstalled;
+
+  // Pie
+  $m('mm-foot-txt').textContent = !st.viseFound
+    ? T('Primero elegí la carpeta del juego', 'First choose the game folder')
+    : (allOk ? T('Todo listo para jugar', 'All set to play') : T('Falta instalar o actualizar algo', 'Something needs installing or updating'));
+
+  window.__lmGameExe = st.gameExe || '';
+  renderPlaySetup(st);
+  updatePlayBtn();
+
+  if (errMsg) mmShowMsg(mmMsg, errMsg, true);
 }
 
 async function refreshModStatus() {
   if (!IS_TAURI) {
     modPill.style.display = 'none';
-    return;
+    return null;
   }
   try {
     const st = await tauriInvoke('get_mod_status');
     renderModStatus(st);
-  } catch {}
+    return st;
+  } catch { return null; }
 }
-
-modPill.onclick = () => {
-  mmMsg.style.display = 'none';
-  modModalBg.classList.add('open');
-  refreshModStatus();
-};
-document.getElementById('mm-close').onclick = () => modModalBg.classList.remove('open');
-modModalBg.onclick = e => { if (e.target === modModalBg) modModalBg.classList.remove('open'); };
-document.getElementById('mm-pick').onclick = async () => {
-  if (!IS_TAURI) return;
+async function mmCall(cmd, okToast, okMsg) {
+  if (!IS_TAURI) return null;
+  mmShowMsg(mmMsg, '');
   try {
-    const st = await tauriInvoke('pick_vise_folder');
+    const st = await tauriInvoke(cmd);
     renderModStatus(st);
+    if (okMsg) mmShowMsg(mmMsg, okMsg, false);
+    if (okToast) showWpToast(okToast, 'ok');
+    return st;
   } catch (e) {
     renderModStatus(await tauriInvoke('get_mod_status').catch(() => null), String(e));
+    return null;
   }
-};
-document.getElementById('mm-get-vise').onclick = () => {
+}
+
+function openModModal(tab) {
+  mmShowMsg(mmMsg, '');
+  modModalBg.classList.add('open');
+  const pick = st => {
+    if (tab) return tab;
+    if (!st || !st.viseFound || !st.viseLoader) return 'game';
+    if (!st.modInstalled || !st.modUpToDate) return 'track';
+    if (st.phoneInstalled && !st.phoneUpToDate) return 'phone';
+    return 'game';
+  };
+  mmTab(pick(lmModSt));
+  refreshModStatus().then(st => { if (!tab && st && modModalBg.classList.contains('open')) mmTab(pick(st)); });
+}
+function closeModModal() { modModalBg.classList.remove('open'); }
+window.lmOpenMod = openModModal;
+modPill.onclick = () => openModModal();
+(function () {
+  const dock = $m('game-dock');
+  if (!dock) return;
+  if (!IS_TAURI) { dock.remove(); return; }
+  $m('gd-status').onclick = () => openModModal();
+  $m('gd-cfg').onclick = () => openModModal('game');
+  const br = $m('bottom-right');
+  const lp = $m('live-pill');
+  if (br && lp) {
+    const row = document.createElement('div');
+    row.className = 'br-live';
+    row.appendChild(lp);
+    br.appendChild(row);
+  }
+  const cb = $m('coords-bar');
+  const brLive = document.querySelector('#bottom-right .br-live');
+  if (cb && brLive) brLive.appendChild(cb);
+})();
+$m('mm-close').onclick = closeModModal;
+modModalBg.onclick = e => { if (e.target === modModalBg) closeModModal(); };
+
+$m('mm-pick').onclick = () => mmCall('pick_vise_folder');
+$m('mm-game-pick').onclick = () => mmCall('pick_game_exe');
+$m('mm-get-vise').onclick = () => {
   const url = 'https://github.com/letilav0/VISE';
   if (IS_TAURI) tauriInvoke('open_external_url', { url }).catch(() => window.open(url, '_blank', 'noopener'));
   else window.open(url, '_blank', 'noopener');
 };
-document.getElementById('mm-game-pick').onclick = async () => {
-  if (!IS_TAURI) return;
-  try { renderModStatus(await tauriInvoke('pick_game_exe')); }
-  catch (e) { renderModStatus(await tauriInvoke('get_mod_status').catch(() => null), String(e)); }
+mmInstall.onclick = () => mmCall('install_mod', T('Mod instalado en GTA VI', 'Mod installed in GTA VI'), T('Listo. Si GTA VI está abierto, VISE lo carga solo en unos segundos.', 'Done. If GTA VI is open, VISE loads it by itself in a few seconds.'));
+mmUninstall.onclick = () => {
+  if (!confirm(T('¿Desinstalar el mapa en vivo (leonida_tracker.luau) de tu carpeta de VISE?', 'Uninstall the live map (leonida_tracker.luau) from your VISE folder?'))) return;
+  mmCall('uninstall_mod', T('Mapa en vivo desinstalado', 'Live map uninstalled'));
 };
+mmPhoneInstall.onclick = () => mmCall('install_phone_mod', T('App del teléfono instalada', 'Phone app installed'), T('Listo. En el juego abrí el teléfono y buscá el ícono Leonida Map.', 'Done. In the game, open the phone and look for the Leonida Map icon.'));
+mmPhoneUninstall.onclick = () => {
+  if (!confirm(T('¿Desinstalar la app Leonida Map del teléfono del juego?', 'Uninstall the Leonida Map app from the in-game phone?'))) return;
+  mmCall('uninstall_phone_mod', T('App del teléfono desinstalada', 'Phone app uninstalled'));
+};
+
+// Jugar: si no hay nada configurado, primero se elige el programa del juego
 async function lmLaunchGame() {
   if (!IS_TAURI) return false;
   try {
@@ -752,55 +1208,67 @@ async function lmLaunchGame() {
     return false;
   }
 }
-document.getElementById('mm-play').onclick = async () => {
-  if (await lmLaunchGame()) modModalBg.classList.remove('open');
+function openPlaySetup() {
+  mmShowMsg($m('ps-msg'), '');
+  psBg.classList.add('open');
+  refreshModStatus();
+}
+function closePlaySetup() { psBg.classList.remove('open'); }
+function lmPlay() {
+  if (player && player.live) { showWpToast(T('GTA VI ya está abierto', 'GTA VI is already running'), 'ok'); return; }
+  if (window.__lmGameExe) lmLaunchGame();
+  else openPlaySetup();
+}
+window.lmPlay = lmPlay;
+$m('mm-play').onclick = async () => {
+  if (!window.__lmGameExe) { closeModModal(); openPlaySetup(); return; }
+  if (await lmLaunchGame()) closeModModal();
 };
-// «Esperando juego»: si el juego no está conectado, tocarlo lo abre (o abre la ventana del MOD para elegir el .exe)
+$m('ps-close').onclick = closePlaySetup;
+psBg.onclick = e => { if (e.target === psBg) closePlaySetup(); };
+async function psPick(cmd) {
+  if (!IS_TAURI) return;
+  try {
+    const st = await tauriInvoke(cmd);
+    renderModStatus(st);
+    mmShowMsg($m('ps-msg'), '');
+  } catch (e) {
+    mmShowMsg($m('ps-msg'), String(e), true);
+  }
+}
+$m('ps-pick-dir').onclick = () => psPick('pick_vise_folder');
+$m('ps-pick-exe').onclick = () => psPick('pick_game_exe');
+$m('ps-play').onclick = async () => { if (await lmLaunchGame()) closePlaySetup(); };
+
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (psBg.classList.contains('open')) closePlaySetup();
+  else if (modModalBg.classList.contains('open')) closeModModal();
+});
+if (window.LEONIDA_I18N && window.LEONIDA_I18N.onChange) {
+  window.LEONIDA_I18N.onChange(() => { mmShowMsg(mmMsg, ''); if (lmModSt) renderModStatus(lmModSt); });
+}
+
+// Botón Jugar de la barra lateral y «Esperando juego» de la barra superior
 (function () {
-  const lp = document.getElementById('live-pill');
-  if (!IS_TAURI) { const p = document.getElementById('play-pill'); if (p) p.style.display = 'none'; }
-  if (!lp || !IS_TAURI) return;
-  lp.addEventListener('click', e => {
-    if (player.live || player.hasPos) return;
-    e.stopImmediatePropagation();
-    if (window.__lmGameExe) lmLaunchGame();
-    else modPill.onclick();
-  }, true);
-  const pp = document.getElementById('play-pill');
-  if (pp) pp.onclick = () => { if (window.__lmGameExe) lmLaunchGame(); else modPill.onclick(); };
+  if (!IS_TAURI) { if (btnPlay) btnPlay.remove(); return; }
+  if (btnPlay) btnPlay.onclick = lmPlay;
+  const lp = $m('live-pill');
+  if (lp) {
+    lp.addEventListener('click', e => {
+      if (player.live || player.hasPos) return;
+      e.stopImmediatePropagation();
+      lmPlay();
+    }, true);
+  }
   setInterval(() => {
+    updatePlayBtn();
+    if (!lp) return;
     const can = !player.live && !player.hasPos;
-    if (pp) {
-      pp.classList.toggle('is-running', !!player.live);
-      pp.classList.toggle('no-exe', !window.__lmGameExe);
-      pp.title = window.__lmGameExe ? T('Jugar GTA VI', 'Play GTA VI') : T('Elegí el .exe del juego para jugar desde acá', 'Choose the game .exe to play from here');
-    }
     lp.classList.toggle('can-play', can);
     lp.title = can ? T('Tocá para abrir el juego', 'Click to launch the game') : '';
   }, 1000);
 })();
-mmInstall.onclick = async () => {
-  if (!IS_TAURI) return;
-  mmMsg.style.display = 'none';
-  try {
-    const st = await tauriInvoke('install_mod');
-    renderModStatus(st);
-    showWpToast('✓ Mod instalado en GTA VI (VISE)', 'ok');
-  } catch (e) {
-    renderModStatus(await tauriInvoke('get_mod_status').catch(() => null), String(e));
-  }
-};
-mmUninstall.onclick = async () => {
-  if (!IS_TAURI) return;
-  if (!confirm('¿Desinstalar leonida_tracker.luau de tu carpeta de VISE?')) return;
-  try {
-    const st = await tauriInvoke('uninstall_mod');
-    renderModStatus(st);
-    showWpToast('Mod desinstalado de VISE');
-  } catch (e) {
-    renderModStatus(await tauriInvoke('get_mod_status').catch(() => null), String(e));
-  }
-};
 refreshModStatus();
 
 // =========================================================================
@@ -907,11 +1375,6 @@ if (ovPill) {
     ['#fh-opacity', 'title', 'Floating window opacity'],
     ['#fh-exit', 'title', 'Return to normal window (Esc)'],
     ['#fh-exit', 'text', '⛶ Expand'],
-    ['#mod-modal .mm-title', 'text', '🧩 Live Tracking & GPS Mod · GTA VI (VISE)'],
-    ['#mod-modal .mm-desc', 'html', 'Install <b>leonida_tracker.luau</b> into your VISE folder to see your live location, sync in-game Day/Night time, and set GTA VI GPS waypoints straight from this map.'],
-    ['#mm-pick', 'text', '📁 Choose folder'],
-    ['#mm-install', 'text', '✓ Install Mod'],
-    ['#mm-uninstall', 'text', 'Uninstall'],
     ['#upd-modal .mm-title', 'text', '🔄 Updater (GitHub Releases)'],
     ['#set-tab-upd .mm-desc', 'html', 'Check official updates on <b>GitHub Releases</b> to keep the map, photos, and <b>.exe</b> up to date in 1 click, or sync your progress with Android over Wi-Fi.'],
     ['#um-check', 'text', '🔍 Check for updates on GitHub'],

@@ -21,9 +21,9 @@ Este mod liviano para **VISE (Luau)** conecta tu partida de GTA VI en tiempo rea
 Si usás la **App Nativa de Windows (`Leonida Map - Mapa Interactivo.exe`)**, no hace falta copiar archivos a mano:
 
 1. Abrí **Leonida Map** en tu PC.
-2. Tocá el botón **`MOD`** en la esquina superior derecha.
-3. Verificá la ruta detectada de tu carpeta `vodka-win64` (si la tenés en otro disco, elegila con **Elegir carpeta**).
-4. Hacé clic en **`Instalar Mod`**.
+2. Pasá el mouse por el botón **Jugar** (abajo a la izquierda) y tocá la **tuerquita** para abrir **Juego y mods**.
+3. En la pestaña **Juego**, verificá la carpeta detectada (`vodka-win64`, o `bin` según el port). Si la tenés en otro lado, elegila con **Cambiar**.
+4. En la pestaña **Mapa en vivo**, tocá **Instalar**.
    - Copia `leonida_tracker.luau` automáticamente en `vodka-win64\scripts\`.
    - Activa `enable_luau_watch = true` en `vodka-win64\vise.ini` para habilitar los waypoints desde el mapa hacia el juego.
 5. Iniciá GTA VI. Al entrar a la partida vas a ver el indicador **`EN VIVO`** en verde.
@@ -43,6 +43,20 @@ Si usás la **App Nativa de Windows (`Leonida Map - Mapa Interactivo.exe`)**, no
    enable_luau_watch = true
    ```
 4. **Probar:** Iniciá GTA VI y abrí **Leonida Map**.
+
+---
+
+## 📲 App del teléfono (`leonida_phone.luau`, opcional)
+
+Una app **Leonida Map** dentro del iFruit del personaje: secretos cerca tuyo, GPS en un toque, Ruta del Portal, categorías y avisos de cercanía. Se sincroniza sola con el mapa de la PC.
+
+- **Desde la app de PC:** **Juego y mods** → pestaña **App del teléfono** → **Instalar en el teléfono**. Copia el script, los datos, las imágenes y las fuentes que necesita.
+- **Manual:** copiá a `<Tu carpeta de GTA VI>\vodka-win64\scripts\`:
+  - `leonida_phone.luau`
+  - la carpeta `lib\` (los `leonida_phone_data_*.luau`)
+  - la carpeta `leonida_map\` (`icon.png`, `cats.png`, `ui.png`), y dentro de ella copiá `C:\Windows\Fonts\segoeui.ttf` como `fuente.ttf` y `segoeuib.ttf` como `fuente_bold.ttf`.
+- **En el juego:** abrí el teléfono y buscá el ícono **Leonida Map**. Si no aparece, reiniciá el juego una vez.
+- **Avisos:** en **Ajustes** del teléfono, **Avisos** se puede poner en Sutiles, Del juego o Apagados.
 
 ---
 
@@ -66,5 +80,6 @@ Si usás la **App Nativa de Windows (`Leonida Map - Mapa Interactivo.exe`)**, no
 
 ## 🗑️ Desinstalación
 
-- **Desde la app de PC:** botón **`MOD`** → **`Desinstalar Mod`**.
-- **Manual:** simplemente borrá `vodka-win64\scripts\leonida_tracker.luau` (y `leonida_waypoint_cmd.luau` si existiera).
+- **Desde la app de PC:** **Juego y mods** → pestaña **Mapa en vivo** o **App del teléfono** → **Desinstalar**.
+- **Manual (mapa en vivo):** borrá `vodka-win64\scripts\leonida_tracker.luau` (y `leonida_waypoint_cmd.luau` si existiera).
+- **Manual (teléfono):** borrá `leonida_phone.luau`, `leonida_phone_sync.luau`, `lib\leonida_phone_data_*.luau` y la carpeta `leonida_map`.

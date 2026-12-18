@@ -90,6 +90,148 @@ vise.on_tick(function()
 end)
 "#;
 
+// App "Leonida Map" para el iFruit del juego (generada por "Leonida Phone App/generar_app_telefono.js").
+const LEONIDA_PHONE_LUAU: &str = include_str!("../../../Leonida Phone App/salida/leonida_phone.luau");
+const LEONIDA_PHONE_ICON: &[u8] = include_bytes!("../../../Leonida Phone App/salida/leonida_map/icon.png");
+// Imágenes que la app dibuja en la pantalla del teléfono: íconos de categorías y tarjetas.
+const LEONIDA_PHONE_PICS: &[(&str, &[u8])] = &[
+    ("cats.png", include_bytes!("../../../Leonida Phone App/salida/leonida_map/cats.png")),
+    ("ui.png", include_bytes!("../../../Leonida Phone App/salida/leonida_map/ui.png")),
+];
+// Los puntos van en módulos de scripts/lib/ (VISE limita cada .luau a 256 KB).
+// La lista de partes la escribe generar_app_telefono.js (cambia con la cantidad de datos).
+const LEONIDA_PHONE_DATA: &[(&str, &str)] = include!("../../../Leonida Phone App/salida/datos_rs.rs");
+
+fn phone_script_up_to_date(scripts_dir: &Path) -> bool {
+    let main_ok = fs::read_to_string(scripts_dir.join("leonida_phone.luau"))
+        .map(|c| c == LEONIDA_PHONE_LUAU)
+        .unwrap_or(false);
+    main_ok
+        && LEONIDA_PHONE_DATA.iter().all(|(name, body)| {
+            fs::read_to_string(scripts_dir.join("lib").join(name))
+                .map(|c| c == *body)
+                .unwrap_or(false)
+        })
+        && scripts_dir.join("leonida_map").join("fuente.ttf").is_file()
+        && LEONIDA_PHONE_PICS.iter().all(|(name, bytes)| {
+            fs::read(scripts_dir.join("leonida_map").join(name))
+                .map(|c| c == *bytes)
+                .unwrap_or(false)
+        })
+}
+
+fn install_phone_files(scripts_dir: &Path) -> Result<(), String> {
+    let icon_dir = scripts_dir.join("leonida_map");
+    fs::create_dir_all(&icon_dir).map_err(|e| format!("No se pudo crear leonida_map: {e}"))?;
+    fs::write(icon_dir.join("icon.png"), LEONIDA_PHONE_ICON)
+        .map_err(|e| format!("No se pudo instalar el ícono del teléfono: {e}"))?;
+    for (name, bytes) in LEONIDA_PHONE_PICS {
+        fs::write(icon_dir.join(name), bytes)
+            .map_err(|e| format!("No se pudo instalar {name}: {e}"))?;
+    }
+    // Letra del panel: se copia la Segoe UI del propio Windows del usuario (no se distribuye).
+    let fonts_dir = std::env::var("WINDIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from(r"C:\Windows"))
+        .join("Fonts");
+    for (src, dst) in [("segoeui.ttf", "fuente.ttf"), ("segoeuib.ttf", "fuente_bold.ttf")] {
+        let from = fonts_dir.join(src);
+        if from.is_file() {
+            let _ = fs::copy(&from, icon_dir.join(dst));
+        }
+    }
+    let lib_dir = scripts_dir.join("lib");
+    fs::create_dir_all(&lib_dir).map_err(|e| format!("No se pudo crear scripts/lib: {e}"))?;
+    for (name, body) in LEONIDA_PHONE_DATA {
+        fs::write(lib_dir.join(name), body)
+            .map_err(|e| format!("No se pudo instalar {name}: {e}"))?;
+    }
+    fs::write(scripts_dir.join("leonida_phone.luau"), LEONIDA_PHONE_LUAU)
+        .map_err(|e| format!("No se pudo instalar leonida_phone.luau: {e}"))?;
+    Ok(())
+}
+
+fn lua_quote(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\r' | '\n' => out.push(' '),
+            c if (c as u32) < 0x20 => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+// Escribe leonida_phone_sync.luau (VISE lo recarga solo) con los encontrados y el idioma.
+fn write_phone_sync(app_data_dir: &Path, scripts_dir: &Path) {
+    if !scripts_dir.join("leonida_phone.luau").is_file() {
+        return;
+    }
+    let raw = fs::read_to_string(app_data_dir.join("progreso.json")).unwrap_or_default();
+    let v: serde_json::Value = serde_json::from_str(&raw).unwrap_or(serde_json::Value::Null);
+    let found: Vec<String> = v
+        .get("found")
+        .and_then(|f| f.as_array())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str())
+                .filter(|x| !x.contains(','))
+                .map(|x| x.to_string())
+                .collect()
+        })
+        .unwrap_or_default();
+    let lang = match v.get("lang").and_then(|l| l.as_str()) {
+        Some("en") => "en",
+        _ => "es",
+    };
+    let seq = now_ms();
+    let content = format!(
+        r#"-- Auto-generado por Leonida Map: encontrados e idioma para la app del teléfono (leonida_phone.luau).
+local SYNC = {{ seq = "{seq}", lang = "{lang}", found = {found} }}
+local sent = false
+vise.events.on("leonida:sync_request", function()
+    sent = false
+end)
+vise.on_tick(function()
+    if not sent then
+        sent = true
+        vise.events.emit("leonida:sync", SYNC)
+    end
+end)
+"#,
+        found = lua_quote(&found.join(","))
+    );
+    let p = scripts_dir.join("leonida_phone_sync.luau");
+    let tmp = scripts_dir.join("leonida_phone_sync.luau.tmp");
+    if fs::write(&tmp, &content).and_then(|_| fs::rename(&tmp, &p)).is_err() {
+        let _ = fs::remove_file(&tmp);
+        let _ = fs::write(&p, &content);
+    }
+}
+
+fn parse_found_line(line: &str) -> Option<(String, bool)> {
+    let idx = line.find("LEONIDA_FOUND ")?;
+    let mut parts = line[idx + 14..].split_whitespace();
+    let flag = parts.next()?;
+    let id = parts.next()?;
+    if id.is_empty() || id.len() > 120 {
+        return None;
+    }
+    Some((id.to_string(), flag == "1"))
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PhoneFoundEvent {
+    id: String,
+    found: bool,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct WaypointCoord {
@@ -229,6 +371,8 @@ struct ModStatus {
     vise_loader: bool,
     scripthook: bool,
     game_exe: String,
+    phone_installed: bool,
+    phone_up_to_date: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -438,6 +582,8 @@ fn compute_mod_status(shared: &SharedApp, message: Option<String>) -> ModStatus 
     } else {
         false
     };
+    let phone_installed = scripts_dir.join("leonida_phone.luau").is_file();
+    let phone_up_to_date = phone_installed && phone_script_up_to_date(&scripts_dir);
     let watch_enabled = check_watch_enabled(&dir);
 
     ModStatus {
@@ -455,6 +601,8 @@ fn compute_mod_status(shared: &SharedApp, message: Option<String>) -> ModStatus 
         game_exe: resolve_game_exe(&shared.app_data_dir, &dir)
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or_default(),
+        phone_installed,
+        phone_up_to_date,
     }
 }
 
@@ -647,6 +795,7 @@ fn start_vise_watcher(app_handle: tauri::AppHandle, shared: Arc<SharedApp>) {
             let file_len = meta.len();
             let mtime_ms = meta.modified().map(system_time_ms).unwrap_or(now);
 
+            let is_backlog = log_offset.is_none();
             let (lines_opt, is_fresh) = match log_offset {
                 None => {
                     let start = file_len.saturating_sub(49_152);
@@ -725,6 +874,13 @@ fn start_vise_watcher(app_handle: tauri::AppHandle, shared: Arc<SharedApp>) {
             if let Some(lines) = lines_opt {
                 let mut latest_pos: Option<(f64, f64, f64, f64)> = None;
                 let mut dirty = false;
+                if !is_backlog {
+                    for line in &lines {
+                        if let Some((id, found)) = parse_found_line(line) {
+                            let _ = app_handle.emit("leonida-phone-found", PhoneFoundEvent { id, found });
+                        }
+                    }
+                }
 
                 let mut st = shared.live_state.lock().unwrap();
                 st.log_found = true;
@@ -946,13 +1102,18 @@ fn install_mod(state: State<'_, Arc<SharedApp>>) -> Result<ModStatus, String> {
     let tracker_path = scripts_dir.join("leonida_tracker.luau");
     fs::write(&tracker_path, LEONIDA_TRACKER_LUAU)
         .map_err(|e| format!("No se pudo instalar leonida_tracker.luau: {e}"))?;
+    // La app del teléfono se instala aparte; si ya está, se actualiza junto con el mod.
+    if scripts_dir.join("leonida_phone.luau").is_file() {
+        install_phone_files(&scripts_dir)?;
+        write_phone_sync(&state.app_data_dir, &scripts_dir);
+    }
 
     ensure_watch_enabled(&dir)?;
     *state.watcher_reset.lock().unwrap() = true;
 
     Ok(compute_mod_status(
         &state,
-        Some("✓ Mod instalado y enable_luau_watch activado. Si GTA VI está abierto, VISE lo carga solo en segundos.".to_string()),
+        Some("Mod instalado y enable_luau_watch activado. Si GTA VI está abierto, VISE lo carga solo en segundos.".to_string()),
     ))
 }
 
@@ -969,7 +1130,56 @@ fn uninstall_mod(state: State<'_, Arc<SharedApp>>) -> Result<ModStatus, String> 
     *state.watcher_reset.lock().unwrap() = true;
     Ok(compute_mod_status(
         &state,
-        Some("Mod desinstalado de la carpeta scripts de VISE.".to_string()),
+        Some("Mod de rastreo desinstalado de la carpeta scripts de VISE.".to_string()),
+    ))
+}
+
+#[tauri::command]
+fn install_phone_mod(state: State<'_, Arc<SharedApp>>) -> Result<ModStatus, String> {
+    let dir = state.vise_dir.lock().unwrap().clone();
+    if !dir.is_dir() {
+        return Err(format!(
+            "La carpeta no existe: {}. Elegí la carpeta correcta de VISE (vodka-win64).",
+            dir.display()
+        ));
+    }
+    let scripts_dir = dir.join("scripts");
+    fs::create_dir_all(&scripts_dir)
+        .map_err(|e| format!("No se pudo crear la carpeta scripts: {e}"))?;
+    install_phone_files(&scripts_dir)?;
+    write_phone_sync(&state.app_data_dir, &scripts_dir);
+    ensure_watch_enabled(&dir)?;
+    *state.watcher_reset.lock().unwrap() = true;
+    Ok(compute_mod_status(
+        &state,
+        Some("App del teléfono instalada. En el juego abrí el teléfono y buscá el ícono Leonida Map.".to_string()),
+    ))
+}
+
+#[tauri::command]
+fn uninstall_phone_mod(state: State<'_, Arc<SharedApp>>) -> Result<ModStatus, String> {
+    let dir = state.vise_dir.lock().unwrap().clone();
+    let scripts_dir = dir.join("scripts");
+    for name in ["leonida_phone.luau", "leonida_phone_sync.luau"] {
+        let p = scripts_dir.join(name);
+        if p.is_file() {
+            fs::remove_file(&p).map_err(|e| format!("Error eliminando {name}: {e}"))?;
+        }
+    }
+    let icon_dir = scripts_dir.join("leonida_map");
+    if icon_dir.is_dir() {
+        for f in ["icon.png", "cats.png", "ui.png", "fuente.ttf", "fuente_bold.ttf"] {
+            let _ = fs::remove_file(icon_dir.join(f));
+        }
+        let _ = fs::remove_dir(&icon_dir);
+    }
+    for (name, _) in LEONIDA_PHONE_DATA {
+        let _ = fs::remove_file(scripts_dir.join("lib").join(name));
+    }
+    *state.watcher_reset.lock().unwrap() = true;
+    Ok(compute_mod_status(
+        &state,
+        Some("App del teléfono desinstalada.".to_string()),
     ))
 }
 
@@ -983,13 +1193,18 @@ fn load_progress(state: State<'_, Arc<SharedApp>>) -> Option<String> {
 fn save_progress(state: State<'_, Arc<SharedApp>>, json: String) -> Result<(), String> {
     let p = state.app_data_dir.join("progreso.json");
     let tmp = state.app_data_dir.join("progreso.json.tmp");
-    fs::write(&tmp, &json)
+    let res = fs::write(&tmp, &json)
         .and_then(|_| fs::rename(&tmp, &p))
         .or_else(|_| {
             let _ = fs::remove_file(&tmp);
             fs::write(&p, &json)
         })
-        .map_err(|e| format!("No se pudo guardar progreso: {e}"))
+        .map_err(|e| format!("No se pudo guardar progreso: {e}"));
+    if res.is_ok() {
+        let scripts_dir = state.vise_dir.lock().unwrap().join("scripts");
+        write_phone_sync(&state.app_data_dir, &scripts_dir);
+    }
+    res
 }
 
 fn sanitize_photo_id(poi_id: &str) -> String {
@@ -2603,6 +2818,13 @@ fn main() {
                 .unwrap()
         })
         .setup(move |app| {
+            {
+                let scripts_dir = shared_for_setup.vise_dir.lock().unwrap().join("scripts");
+                if scripts_dir.join("leonida_phone.luau").is_file() && !phone_script_up_to_date(&scripts_dir) {
+                    let _ = install_phone_files(&scripts_dir);
+                }
+                write_phone_sync(&shared_for_setup.app_data_dir, &scripts_dir);
+            }
             start_vise_watcher(app.handle().clone(), shared_for_setup.clone());
             if *shared_for_setup.host_auto_start.lock().unwrap() {
                 let p = shared_for_setup.host_port.load(Ordering::SeqCst);
@@ -2622,6 +2844,8 @@ fn main() {
             launch_game,
             install_mod,
             uninstall_mod,
+            install_phone_mod,
+            uninstall_phone_mod,
             load_progress,
             save_progress,
             save_poi_photo,

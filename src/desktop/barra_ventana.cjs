@@ -20,6 +20,23 @@ const CSS = `
   body.lm-frameless #topbar > .top-left > *, body.lm-frameless #topbar > .nav-tabs > * { pointer-events: auto; }
   @media (max-width: 1500px) { body.lm-frameless .nav-tabs { gap: 11px; font-size: 11.5px; letter-spacing: .07em; } body.lm-frameless .search-wrap { width: 190px; } }
   @media (max-width: 1320px) { body.lm-frameless .nav-tabs { gap: 8px; font-size: 10.5px; letter-spacing: .04em; } body.lm-frameless .search-wrap { width: 150px; } }
+  /* Barra simétrica: hora a la izquierda, condados en el centro exacto, búsqueda a la derecha */
+  body.lm-frameless #topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 24px; padding-left: 18px; padding-right: 0; }
+  body.lm-frameless #topbar > .top-left { grid-column: 1; justify-self: start; }
+  body.lm-frameless #topbar > .nav-tabs { grid-column: 2; justify-self: center; gap: 26px; font-size: 15.5px; letter-spacing: .12em; }
+  body.lm-frameless #topbar > .search-wrap { grid-column: 3; justify-self: end; width: 280px; margin-right: 156px; }
+  body.lm-frameless #topbar > #lm-wc { position: absolute; top: 0; right: 0; }
+  body.lm-frameless #search { font-size: 14.5px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+  body.lm-frameless #clock { font-size: 15px; }
+  body.lm-frameless #lm-coords-top #coords-bar { font-size: 12px !important; }
+  @media (max-width: 1500px) {
+    body.lm-frameless #topbar > .nav-tabs { gap: 16px; font-size: 13.5px; letter-spacing: .09em; }
+    body.lm-frameless #topbar > .search-wrap { width: 220px; }
+  }
+  @media (max-width: 1250px) {
+    body.lm-frameless #topbar > .nav-tabs { gap: 10px; font-size: 12px; letter-spacing: .05em; }
+    body.lm-frameless #topbar > .search-wrap { width: 170px; }
+  }
   #topbar .ov-wrap { display: none !important; }
   #lm-wc { display: none; }
   body.lm-frameless #lm-wc { display: flex; align-self: flex-start; height: 36px; }
