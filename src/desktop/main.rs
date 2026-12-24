@@ -11,6 +11,15 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{Emitter, Manager, State};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
+// Modo desarrollador: solo existe en la version DEV (cargo build --features dev). La publica no lo trae.
+#[cfg(feature = "dev")]
+mod dev;
+
+#[cfg(feature = "dev")]
+const DATA_CACHE: &str = "no-store";
+#[cfg(not(feature = "dev"))]
+const DATA_CACHE: &str = "public, max-age=3600";
+
 // Embedded official bidirectional VISE tracker script (position + waypoint + in-game clock)
 const LEONIDA_TRACKER_LUAU: &str = r#"-- leonida_tracker.luau: bidirectional sync between GTA VI and the Leonida 3D interactive map.
 --
@@ -90,17 +99,18 @@ vise.on_tick(function()
 end)
 "#;
 
-// App "Leonida Map" para el iFruit del juego (generada por "Leonida Phone App/generar_app_telefono.js").
-const LEONIDA_PHONE_LUAU: &str = include_str!("../../../Leonida Phone App/salida/leonida_phone.luau");
-const LEONIDA_PHONE_ICON: &[u8] = include_bytes!("../../../Leonida Phone App/salida/leonida_map/icon.png");
+// App "Leonida Map" para el iFruit del juego (generada por "App Telefono/generar_app_telefono.js").
+const LEONIDA_PHONE_LUAU: &str = include_str!("../../../App Telefono/salida/leonida_phone.luau");
+const LEONIDA_PHONE_ICON: &[u8] = include_bytes!("../../../App Telefono/salida/leonida_map/icon.png");
 // Imágenes que la app dibuja en la pantalla del teléfono: íconos de categorías y tarjetas.
 const LEONIDA_PHONE_PICS: &[(&str, &[u8])] = &[
-    ("cats.png", include_bytes!("../../../Leonida Phone App/salida/leonida_map/cats.png")),
-    ("ui.png", include_bytes!("../../../Leonida Phone App/salida/leonida_map/ui.png")),
+    ("cats.png", include_bytes!("../../../App Telefono/salida/leonida_map/cats.png")),
+    ("cats2.png", include_bytes!("../../../App Telefono/salida/leonida_map/cats2.png")),
+    ("ui.png", include_bytes!("../../../App Telefono/salida/leonida_map/ui.png")),
 ];
 // Los puntos van en módulos de scripts/lib/ (VISE limita cada .luau a 256 KB).
 // La lista de partes la escribe generar_app_telefono.js (cambia con la cantidad de datos).
-const LEONIDA_PHONE_DATA: &[(&str, &str)] = include!("../../../Leonida Phone App/salida/datos_rs.rs");
+const LEONIDA_PHONE_DATA: &[(&str, &str)] = include!("../../../App Telefono/salida/datos_rs.rs");
 
 fn phone_script_up_to_date(scripts_dir: &Path) -> bool {
     let main_ok = fs::read_to_string(scripts_dir.join("leonida_phone.luau"))
@@ -450,6 +460,15 @@ fn resolve_data_dir() -> PathBuf {
         .and_then(|p| p.parent().map(|d| d.to_path_buf()))
         .unwrap_or_else(|| PathBuf::from("."));
 
+    // La version DEV (App PC/dev/) usa directamente los datos de origen que se editan.
+    #[cfg(feature = "dev")]
+    {
+        let src = exe_dir.join("..").join("..").join("Datos y visor").join("salida").join("mapa_3d_oficial");
+        if src.join("manifest.json").is_file() {
+            return src.canonicalize().unwrap_or(src);
+        }
+    }
+
     let candidates = [
         exe_dir.join("data"),
         exe_dir.join("salida").join("mapa_3d_oficial"),
@@ -459,10 +478,10 @@ fn resolve_data_dir() -> PathBuf {
             .join("..")
             .join("..")
             .join("..")
-            .join("Extraer mapa 3D")
+            .join("Datos y visor")
             .join("salida")
             .join("mapa_3d_oficial"),
-        PathBuf::from(r"..\..\Extraer mapa 3D\salida\mapa_3d_oficial"),
+        PathBuf::from(r"..\..\Datos y visor\salida\mapa_3d_oficial"),
     ];
     for c in &candidates {
         if c.join("manifest.json").is_file() {
@@ -1168,7 +1187,7 @@ fn uninstall_phone_mod(state: State<'_, Arc<SharedApp>>) -> Result<ModStatus, St
     }
     let icon_dir = scripts_dir.join("leonida_map");
     if icon_dir.is_dir() {
-        for f in ["icon.png", "cats.png", "ui.png", "fuente.ttf", "fuente_bold.ttf"] {
+        for f in ["icon.png", "cats.png", "cats2.png", "ui.png", "fuente.ttf", "fuente_bold.ttf"] {
             let _ = fs::remove_file(icon_dir.join(f));
         }
         let _ = fs::remove_dir(&icon_dir);
@@ -1542,6 +1561,16 @@ fn open_external_url(url: String) -> Result<(), String> {
     Ok(())
 }
 
+// Primero la versión que está junto a los datos: la de AppData queda vieja al actualizar con el instalador.
+fn local_data_version(shared: &SharedApp) -> String {
+    [&shared.data_dir, &shared.app_data_dir]
+        .iter()
+        .filter_map(|d| fs::read_to_string(d.join("data_version.txt")).ok())
+        .map(|s| s.trim().to_string())
+        .find(|s| !s.is_empty())
+        .unwrap_or_else(|| "Local".to_string())
+}
+
 #[tauri::command]
 fn get_local_update_info(state: tauri::State<'_, Arc<SharedApp>>) -> LocalUpdateInfo {
     let (pre_url, pre_key) = load_cloud_preload(&state.data_dir);
@@ -1557,17 +1586,7 @@ fn get_local_update_info(state: tauri::State<'_, Arc<SharedApp>>) -> LocalUpdate
         .filter(|s| !s.is_empty())
         .or(pre_key)
         .unwrap_or_default();
-    let ver = fs::read_to_string(state.app_data_dir.join("data_version.txt"))
-        .ok()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .or_else(|| {
-            fs::read_to_string(state.data_dir.join("data_version.txt"))
-                .ok()
-                .map(|s| s.trim().to_string())
-                .filter(|s| !s.is_empty())
-        })
-        .unwrap_or_else(|| "Local".to_string());
+    let ver = local_data_version(&state);
     let exe = std::env::current_exe()
         .ok()
         .map(|p| p.to_string_lossy().to_string())
@@ -1913,6 +1932,7 @@ struct HostStatus {
     running: bool,
     port: u16,
     lan_ip: String,
+    lan_ips: Vec<String>,
     server_url: String,
     mobile_url: String,
     apk_url: String,
@@ -1944,18 +1964,38 @@ fn save_host_config(app_data_dir: &Path, cfg: &HostConfig) {
     }
 }
 
-fn detect_lan_ip() -> String {
+/// Direcciones IPv4 de esta PC en la red, la mas probable primero. No necesita internet.
+fn list_lan_ips() -> Vec<String> {
+    use std::net::{IpAddr, Ipv4Addr, ToSocketAddrs};
+    let mut ips: Vec<Ipv4Addr> = Vec::new();
+    // la que usa Windows para salir
     if let Ok(sock) = std::net::UdpSocket::bind("0.0.0.0:0") {
-        if sock.connect("8.8.8.8:80").is_ok() || sock.connect("1.1.1.1:80").is_ok() {
-            if let Ok(addr) = sock.local_addr() {
-                let ip = addr.ip().to_string();
-                if !ip.starts_with("127.") && !ip.starts_with("169.254.") {
-                    return ip;
+        if sock.connect("8.8.8.8:80").is_ok() || sock.connect("192.168.0.1:80").is_ok() {
+            if let Ok(IpAddr::V4(ip)) = sock.local_addr().map(|a| a.ip()) {
+                ips.push(ip);
+            }
+        }
+    }
+    // todas las demas placas (cable, Wi-Fi, VPN)
+    if let Ok(name) = std::env::var("COMPUTERNAME") {
+        if let Ok(addrs) = (name.as_str(), 0u16).to_socket_addrs() {
+            for a in addrs {
+                if let IpAddr::V4(ip) = a.ip() {
+                    if !ips.contains(&ip) {
+                        ips.push(ip);
+                    }
                 }
             }
         }
     }
-    "127.0.0.1".to_string()
+    ips.retain(|ip| !ip.is_loopback() && !ip.is_link_local() && !ip.is_unspecified());
+    // las de red hogarena antes que las de una VPN (orden estable)
+    ips.sort_by_key(|ip| !ip.is_private());
+    ips.iter().map(|ip| ip.to_string()).collect()
+}
+
+fn detect_lan_ip() -> String {
+    list_lan_ips().into_iter().next().unwrap_or_else(|| "127.0.0.1".to_string())
 }
 
 fn find_apk_path(shared: &SharedApp) -> Option<PathBuf> {
@@ -1969,7 +2009,7 @@ fn find_apk_path(shared: &SharedApp) -> Option<PathBuf> {
         exe_dir
             .join("..")
             .join("..")
-            .join("Mapa Leonida Android")
+            .join("App Android")
             .join("release")
             .join("Leonida Map - Mapa Interactivo.apk"),
         exe_dir
@@ -1977,7 +2017,7 @@ fn find_apk_path(shared: &SharedApp) -> Option<PathBuf> {
             .join("..")
             .join("..")
             .join("..")
-            .join("Mapa Leonida Android")
+            .join("App Android")
             .join("release")
             .join("Leonida Map - Mapa Interactivo.apk"),
     ];
@@ -2025,7 +2065,8 @@ fn compute_host_status(shared: &SharedApp, message: Option<String>) -> HostStatu
     let running = shared.host_running.load(Ordering::SeqCst);
     let port = shared.host_port.load(Ordering::SeqCst);
     let auto_start = *shared.host_auto_start.lock().unwrap();
-    let lan_ip = detect_lan_ip();
+    let lan_ips = list_lan_ips();
+    let lan_ip = lan_ips.first().cloned().unwrap_or_else(|| "127.0.0.1".to_string());
     let server_url = format!("http://{lan_ip}:{port}");
     let mobile_url = format!("{server_url}/mobile");
     let apk_url = format!("{server_url}/download/android");
@@ -2036,6 +2077,7 @@ fn compute_host_status(shared: &SharedApp, message: Option<String>) -> HostStatu
         running,
         port,
         lan_ip,
+        lan_ips,
         server_url,
         mobile_url,
         apk_url,
@@ -2233,6 +2275,8 @@ fn handle_lan_client(
     app: &tauri::AppHandle,
     port: u16,
 ) {
+    // En Windows la conexion hereda el modo no bloqueante del listener: los archivos grandes se cortaban
+    let _ = stream.set_nonblocking(false);
     let _ = stream.set_read_timeout(Some(Duration::from_secs(6)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(25)));
 
@@ -2292,13 +2336,7 @@ fn handle_lan_client(
 
     if path_only == "/" || path_only == "/dashboard" {
         let lan_ip = detect_lan_ip();
-        let live = shared.live_state.lock().unwrap().live;
-        let data_ver = fs::read_to_string(shared.app_data_dir.join("data_version.txt"))
-            .ok()
-            .or_else(|| fs::read_to_string(shared.data_dir.join("data_version.txt")).ok())
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| "Local".to_string());
+        let data_ver = local_data_version(shared);
         let (found_cnt, notes_cnt) = fs::read_to_string(shared.app_data_dir.join("progreso.json"))
             .ok()
             .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
@@ -2308,92 +2346,22 @@ fn handle_lan_client(
                 (f, n)
             })
             .unwrap_or((0, 0));
-        let server_url = format!("http://{lan_ip}:{port}");
-        let badge_cls = if live { "ok" } else { "warn" };
-        let badge_txt = if live { "● EN VIVO" } else { "ESPERANDO JUEGO" };
-        let html = format!(
-            r#"<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Leonida Map — Host Wi-Fi Local</title>
-<link rel="icon" type="image/png" href="/data/icons/leonida_logo.png">
-<style>
-  :root{{--bg:#0a0817;--card:rgba(20,16,42,0.88);--border:rgba(255,255,255,0.12);--pink:#ff4d94;--teal:#49e2a8;--cyan:#5ce1ff;--txt:#f1f4ff;--muted:rgba(214,220,248,0.68)}}
-  *{{box-sizing:border-box;margin:0;padding:0}}
-  body{{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(600px 380px at 88% -8%,rgba(255,77,148,0.22),transparent 65%),radial-gradient(520px 360px at 10% 105%,rgba(73,226,168,0.16),transparent 65%),var(--bg);color:var(--txt);min-height:100vh;padding:28px 18px}}
-  .wrap{{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}}
-  header{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 46px rgba(0,0,0,0.45)}}
-  .brand{{display:flex;align-items:center;gap:14px}}
-  .brand img{{width:48px;height:48px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,77,148,0.45);box-shadow:0 0 22px rgba(255,77,148,0.28)}}
-  h1{{font-size:21px;font-weight:900;letter-spacing:0.04em;background:linear-gradient(90deg,#ff7ab5,#7bf0c8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}}
-  .sub{{font-size:12.5px;color:var(--muted);margin-top:4px}}
-  .url-pill{{display:inline-flex;align-items:center;gap:9px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;font-weight:800;padding:9px 15px;border-radius:99px;cursor:pointer;background:rgba(73,226,168,0.13);border:1px solid rgba(73,226,168,0.48);color:#9ff7d6}}
-  .dot{{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}}
-  .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}}
-  .card{{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:11px;box-shadow:0 14px 36px rgba(0,0,0,0.35)}}
-  .card-head{{display:flex;align-items:center;justify-content:space-between;gap:8px}}
-  .card h2{{font-size:12.5px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;color:#ff98c4}}
-  .kv{{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06)}}
-  .kv:last-of-type{{border-bottom:none}}
-  .kv span:first-child{{color:var(--muted)}}
-  .kv b{{font-family:ui-monospace,Consolas,monospace;color:#fff;font-size:12.5px}}
-  .badge{{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800}}
-  .badge.ok{{background:rgba(52,211,153,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45)}}
-  .badge.warn{{background:rgba(250,204,21,0.14);color:#fde68a;border:1px solid rgba(250,204,21,0.4)}}
-  .actions{{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}}
-  .btn{{flex:1;min-width:140px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:800;color:#fff;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.07)}}
-  .btn.pri{{background:linear-gradient(90deg,rgba(255,77,148,0.68),rgba(73,226,168,0.48));border-color:rgba(255,120,178,0.65)}}
-  .steps{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}}
-  .step{{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.5;color:rgba(226,232,255,0.84)}}
-  code{{background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#9ff7d6}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <img src="/data/icons/leonida_logo.png" alt="Leonida Map">
-      <div><h1>LEONIDA MAP</h1><div class="sub">Host Wi-Fi Integrado · Puente GPS en Vivo y Sincronización</div></div>
-    </div>
-    <button class="url-pill" id="copy-url"><span class="dot"></span><span id="url-txt">{server_url}</span></button>
-  </header>
-  <div class="grid">
-    <div class="card">
-      <div class="card-head"><h2>📡 Estado en Vivo · GTA VI</h2><span class="badge {badge_cls}" id="st-live">{badge_txt}</span></div>
-      <div class="kv"><span>Posición (X, Y, Z)</span><b id="st-pos">—</b></div>
-      <div class="kv"><span>Velocidad / Rumbo</span><b id="st-spd">—</b></div>
-      <div class="kv"><span>Hora en Leonida</span><b id="st-time">—</b></div>
-      <div class="kv"><span>Destino GPS activo</span><b id="st-wp">Sin destino</b></div>
-      <div class="actions"><a class="btn pri" href="/mobile">📱 Abrir Mapa Móvil en Navegador</a></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>🗺️ Datos del Mapa y Sync</h2><span class="badge ok">ACTIVO</span></div>
-      <div class="kv"><span>Ubicaciones (POIs)</span><b>4.913</b></div>
-      <div class="kv"><span>Versión de datos</span><b>{data_ver}</b></div>
-      <div class="kv"><span>Progreso guardado</span><b>{found_cnt} encontrados · {notes_cnt} notas</b></div>
-      <div class="kv"><span>Red Wi-Fi local</span><b>{lan_ip}:{port}</b></div>
-      <div class="actions"><a class="btn" href="/api/manifest" target="_blank">📄 Ver /api/manifest</a></div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-head"><h2>📶 Conectar tu teléfono en el mismo Wi-Fi</h2></div>
-    <div class="steps">
-      <div class="step"><b>1. Misma red Wi-Fi</b><br>Conectá tu celular al mismo Wi-Fi que esta PC (<code>{lan_ip}</code>).</div>
-      <div class="step"><b>2. App Android</b><br>Tocá <b>🔄 PC → 🔎 Buscar PC en Wi-Fi</b> o pegá <code>{server_url}</code> para GPS en vivo y sync.</div>
-      <div class="step"><b>3. Navegador móvil</b><br>También podés abrir directo <code>{server_url}/mobile</code> desde el navegador del celular.</div>
-    </div>
-  </div>
-</div>
-<script>
-const cb=document.getElementById('copy-url'),ut=document.getElementById('url-txt'),ru=ut.textContent;
-cb.onclick=()=>{{try{{navigator.clipboard.writeText(ru)}}catch{{}}ut.textContent='✓ Copiado';setTimeout(()=>ut.textContent=ru,1500)}};
-async function poll(){{try{{const r=await fetch('/api/pos',{{cache:'no-store'}});if(!r.ok)return;const d=await r.json();const b=document.getElementById('st-live');b.className=d.live?'badge ok':'badge warn';b.textContent=d.live?'● EN VIVO':(d.hasPos?'ÚLTIMA POSICIÓN':'ESPERANDO JUEGO');document.getElementById('st-pos').textContent=d.hasPos?(Math.round(d.x)+', '+Math.round(d.y)+', '+Math.round(d.z)):'—';document.getElementById('st-spd').textContent=d.hasPos?(Math.round(d.speedKmh||0)+' km/h · '+Math.round(d.heading||0)+'°'):'—';if(typeof d.gameHour==='number'&&typeof d.gameMin==='number'){{const h=String(d.gameHour).padStart(2,'0'),m=String(d.gameMin).padStart(2,'0');document.getElementById('st-time').textContent=h+':'+m;}}document.getElementById('st-wp').textContent=d.waypoint?(Math.round(d.waypoint.x)+', '+Math.round(d.waypoint.y)):'Sin destino';}}catch{{}}}}
-poll();setInterval(poll,1500);
-</script>
-</body></html>"#
-        );
+        let pois_cnt = fs::read_to_string(shared.data_dir.join("pois.json"))
+            .ok()
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+            .and_then(|v| v.get("items").and_then(|i| i.as_array()).map(|a| a.len()))
+            .unwrap_or(0);
+        // La página está en host.html (mismo estilo que Configuración)
+        let datos = serde_json::json!({
+            "url": format!("http://{lan_ip}:{port}"),
+            "puntos": pois_cnt,
+            "datos": data_ver,
+            "encontrados": found_cnt,
+            "notas": notes_cnt,
+            "apk": find_apk_path(shared).is_some(),
+            "version": env!("CARGO_PKG_VERSION")
+        });
+        let html = include_str!("host.html").replace("__DATOS__", &datos.to_string().replace('<', "\\u003c"));
         write_http_response(&mut stream, "200 OK", "text/html; charset=utf-8", html.as_bytes(), "");
         return;
     }
@@ -2597,12 +2565,12 @@ fn spawn_lan_host(app: tauri::AppHandle, shared: Arc<SharedApp>, port: u16) -> R
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_host_status(state: tauri::State<'_, Arc<SharedApp>>) -> HostStatus {
     compute_host_status(&state, None)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn start_lan_host(
     app: tauri::AppHandle,
     state: tauri::State<'_, Arc<SharedApp>>,
@@ -2637,7 +2605,7 @@ fn start_lan_host(
     ))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn stop_lan_host(state: tauri::State<'_, Arc<SharedApp>>) -> HostStatus {
     if let Some(flag) = state.host_stop.lock().unwrap().take() {
         flag.store(true, Ordering::SeqCst);
@@ -2646,7 +2614,7 @@ fn stop_lan_host(state: tauri::State<'_, Arc<SharedApp>>) -> HostStatus {
     compute_host_status(&state, Some("Servidor Wi-Fi detenido.".to_string()))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn set_host_auto_start(state: tauri::State<'_, Arc<SharedApp>>, auto_start: bool, port: Option<u16>) -> HostStatus {
     let p = port.unwrap_or_else(|| state.host_port.load(Ordering::SeqCst)).max(1024);
     state.host_port.store(p, Ordering::SeqCst);
@@ -2655,7 +2623,7 @@ fn set_host_auto_start(state: tauri::State<'_, Arc<SharedApp>>, auto_start: bool
     compute_host_status(&state, None)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn open_firewall_port(state: tauri::State<'_, Arc<SharedApp>>, port: Option<u16>) -> Result<HostStatus, String> {
     let p = port.unwrap_or_else(|| state.host_port.load(Ordering::SeqCst));
     #[cfg(windows)]
@@ -2692,6 +2660,7 @@ fn mime_for_path(p: &Path) -> &'static str {
         "png" => "image/png",
         "svg" => "image/svg+xml",
         "jpg" | "jpeg" => "image/jpeg",
+        "webp" => "image/webp",
         "js" => "text/javascript; charset=utf-8",
         "css" => "text/css; charset=utf-8",
         "html" => "text/html; charset=utf-8",
@@ -2759,7 +2728,7 @@ fn main() {
     let data_dir_for_proto = data_dir;
     let photos_dir_for_proto = shared.app_data_dir.join("photos");
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -2806,7 +2775,7 @@ fn main() {
                         .status(200)
                         .header("Content-Type", mime_for_path(&full))
                         .header("Access-Control-Allow-Origin", "*")
-                        .header("Cache-Control", "public, max-age=3600")
+                        .header("Cache-Control", DATA_CACHE)
                         .body(bytes)
                         .unwrap();
                 }
@@ -2818,6 +2787,13 @@ fn main() {
                 .unwrap()
         })
         .setup(move |app| {
+            #[cfg(feature = "dev")]
+            {
+                dev::startup(&shared_for_setup.data_dir);
+                if let Some(win) = app.get_webview_window("main") {
+                    let _ = win.set_title("Leonida Map - Mapa Interactivo DEV");
+                }
+            }
             {
                 let scripts_dir = shared_for_setup.vise_dir.lock().unwrap().join("scripts");
                 if scripts_dir.join("leonida_phone.luau").is_file() && !phone_script_up_to_date(&scripts_dir) {
@@ -2834,8 +2810,10 @@ fn main() {
             let sc = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyM);
             let _ = app.global_shortcut().register(sc);
             Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![
+        });
+
+    #[cfg(not(feature = "dev"))]
+    let builder = builder.invoke_handler(tauri::generate_handler![
             get_live_state,
             set_waypoint,
             get_mod_status,
@@ -2867,7 +2845,47 @@ fn main() {
             win_get_bounds,
             win_set_bounds,
             open_external_url,
-        ])
+    ]);
+    #[cfg(feature = "dev")]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+            get_live_state,
+            set_waypoint,
+            get_mod_status,
+            pick_vise_folder,
+            pick_game_exe,
+            launch_game,
+            install_mod,
+            uninstall_mod,
+            install_phone_mod,
+            uninstall_phone_mod,
+            load_progress,
+            save_progress,
+            save_poi_photo,
+            delete_poi_photo,
+            list_poi_photos,
+            set_always_on_top,
+            set_window_opacity,
+            toggle_floating_mode,
+            get_local_update_info,
+            set_update_server_url,
+            fetch_update_manifest,
+            apply_local_data_update,
+            apply_local_exe_update,
+            get_host_status,
+            start_lan_host,
+            stop_lan_host,
+            set_host_auto_start,
+            open_firewall_port,
+            win_get_bounds,
+            win_set_bounds,
+            open_external_url,
+        dev::dev_status,
+        dev::dev_save_pin,
+        dev::dev_undo_pin,
+        dev::dev_review,
+    ]);
+
+    builder
         .run(tauri::generate_context!())
         .expect("Error ejecutando Mapa de Leonida - GTA VI");
 }

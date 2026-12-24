@@ -1,5 +1,5 @@
 -- leonida_phone.luau: app "Leonida Map" para el iFruit de GTA VI (VISE).
--- Generado por "Leonida Phone App/generar_app_telefono.js" (no editar a mano).
+-- Generado por "App Telefono/generar_app_telefono.js" (no editar a mano).
 --
 -- * Agrega el icono de Leonida Map a la pantalla de inicio del telefono.
 -- * Al tocarlo abre la app: puntos cercanos, minimapa, GPS, progreso y ajustes.
@@ -521,9 +521,12 @@ end
 -- ---------------------------------------------------------------------------
 
 local PORTAL_CI = nil
+local MIST_CI = nil
 for ci = 1, #CATS do
     if CATS[ci][1] == "portal" then
         PORTAL_CI = ci
+    elseif CATS[ci][1] == "misterios" then
+        MIST_CI = ci
     end
 end
 
@@ -552,15 +555,30 @@ local function d2_from(p, x, y)
     return dx * dx + dy * dy
 end
 
--- Paso del Portal más bajo que falta.
-local function next_portal()
-    if PORTAL_CI == nil then
+-- Lo que va por pasos: el Portal (una categoría) y cada misterio (p[12]). STEPS dice cuántos pasos tiene cada uno.
+local function chain_key(p)
+    if p[12] ~= nil then
+        return 1000 + p[12]
+    end
+    return p[2]
+end
+local STEPS = {}
+for i = 1, #POIS do
+    local p = POIS[i]
+    if p[11] ~= nil then
+        STEPS[chain_key(p)] = math.max(STEPS[chain_key(p)] or 0, p[11])
+    end
+end
+
+-- Paso más bajo que falta del Portal o de un misterio.
+local function next_step(key)
+    if key == nil then
         return nil
     end
     local best = nil
     for i = 1, #POIS do
         local p = POIS[i]
-        if p[2] == PORTAL_CI and not S.found[p[1]] and p[11] ~= nil then
+        if p[11] ~= nil and chain_key(p) == key and not S.found[p[1]] then
             if best == nil or p[11] < best[11] then
                 best = p
             end
@@ -569,16 +587,22 @@ local function next_portal()
     return best
 end
 
--- Los más cercanos sin encontrar de una categoría (el Portal, en orden de pasos).
+-- Los más cercanos sin encontrar de una categoría (el Portal, en orden; de cada misterio, el paso que sigue).
 local function nearest_in_category(ci, n)
     local list = {}
+    local nxt = {}
     for i = 1, #POIS do
         local p = POIS[i]
-        if p[2] == ci and not S.found[p[1]] then
+        if p[2] == ci and not S.found[p[1]] and p[12] ~= nil then
+            if p[11] ~= nil and nxt[p[12]] == nil then
+                nxt[p[12]] = next_step(chain_key(p))
+                list[#list + 1] = nxt[p[12]]
+            end
+        elseif p[2] == ci and not S.found[p[1]] then
             list[#list + 1] = p
         end
     end
-    if ci == PORTAL_CI then
+    if STEPS[ci] ~= nil then
         table.sort(list, function(a, b)
             return (a[11] or 99) < (b[11] or 99)
         end)
@@ -593,11 +617,14 @@ local function nearest_in_category(ci, n)
     return list
 end
 
--- El que sigue después de encontrar p: el próximo paso del Portal, o el más
+-- El que sigue después de encontrar p: el próximo paso, o el más
 -- cercano a p de su misma categoría.
 local function next_in_category(p)
-    if p[2] == PORTAL_CI then
-        return next_portal()
+    if p[12] ~= nil and p[11] == nil then
+        return nil -- lugar opcional de un misterio
+    end
+    if STEPS[chain_key(p)] ~= nil then
+        return next_step(chain_key(p))
     end
     local best, bd = nil, math.huge
     for i = 1, #POIS do
@@ -859,20 +886,46 @@ local function home_rows()
         rows[#rows + 1] = poi_row(nearest[k][1])
     end
     rows[#rows + 1] = { kind = "header", label = T("Acciones", "Actions") }
-    local portal = next_portal()
-    rows[#rows + 1] = {
-        kind = "action",
-        label = T("Ruta del Portal", "Portal route"),
-        detail = portal ~= nil and (T("Paso ", "Step ") .. tostring(portal[11] or "?") .. "/12") or T("Completa", "Done"),
-        ci = PORTAL_CI,
-        on_select = function()
-            if portal ~= nil then
-                open_detail(portal)
-            else
-                toast(T("Ya hiciste los 12 pasos del Portal", "You finished all 12 Portal steps"))
+    local function step_action(ci, label)
+        if ci == nil or STEPS[ci] == nil then
+            return
+        end
+        local nxt = next_step(ci)
+        rows[#rows + 1] = {
+            kind = "action",
+            label = label,
+            detail = nxt ~= nil and (T("Paso ", "Step ") .. tostring(nxt[11]) .. "/" .. tostring(STEPS[ci])) or T("Completa", "Done"),
+            ci = ci,
+            on_select = function()
+                if nxt ~= nil then
+                    open_detail(nxt)
+                else
+                    toast(T("Ya hiciste todos los pasos", "You finished every step"))
+                end
+            end,
+        }
+    end
+    step_action(PORTAL_CI, T("Ruta del Portal", "Portal route"))
+    if MIST_CI ~= nil then
+        local total, done = 0, 0
+        for key in pairs(STEPS) do
+            if key > 1000 then
+                total = total + 1
+                if next_step(key) == nil then
+                    done = done + 1
+                end
             end
-        end,
-    }
+        end
+        rows[#rows + 1] = {
+            kind = "action",
+            label = T("Misterios", "Mysteries"),
+            detail = tostring(done) .. "/" .. tostring(total),
+            ci = MIST_CI,
+            on_select = function()
+                open_category(MIST_CI)
+            end,
+        }
+    end
     rows[#rows + 1] = {
         kind = "action",
         label = T("Categorías", "Categories"),
@@ -1389,6 +1442,7 @@ local BLOCK = {
     0xD596CFB0, 0x771D6E13, 0x7C0162C0, 0x4CF871D0,
 }
 local CATS_PATH = "leonida_map/cats.png"
+local CATS2_PATH = "leonida_map/cats2.png" -- categorías 17 a 32
 -- ui.png: tarjeta blanca redondeada (0,0 a 512,96) e ícono de la app (0,128 a 256,384).
 -- Una tarjeta es un solo sprite (el juego muestra 360 por cuadro entre todos los scripts).
 local UI_PATH = "leonida_map/ui.png"
@@ -1492,7 +1546,8 @@ local function load_pics()
         return
     end
     pics.tried = true
-    pics.cats = Draw.picture(CATS_PATH, "leonida_cats_v2")
+    pics.cats = Draw.picture(CATS_PATH, "leonida_cats_v3")
+    pics.cats2 = Draw.picture(CATS2_PATH, "leonida_cats2_v3")
     pics.ui = Draw.picture(UI_PATH, "leonida_ui_v2")
 end
 
@@ -1505,13 +1560,20 @@ local function card(x, y, w, h, c)
     end
 end
 
--- Ícono de la categoría (del atlas de 4x4); sin atlas, un cuadrado del color del pin.
+-- Ícono de la categoría (dos hojas de 4x4); sin la hoja, un cuadrado del color del pin.
 local function cat_icon(ci, x, y, size)
-    if pics.cats ~= nil and ci ~= nil and ci >= 1 and ci <= 16 then
-        local i = ci - 1
+    local sheet = nil
+    if ci ~= nil and ci >= 1 and ci <= 32 then
+        sheet = ci <= 16 and pics.cats or pics.cats2
+        if ci > 16 and pics.cats2 == nil then
+            sheet = nil
+        end
+    end
+    if sheet ~= nil then
+        local i = (ci - 1) % 16
         local u = (i % 4) * 0.25
         local v = math.floor(i / 4) * 0.25
-        Dg.image(pics.cats, x, y, size, size, nil, { u, v, u + 0.25, v + 0.25 })
+        Dg.image(sheet, x, y, size, size, nil, { u, v, u + 0.25, v + 0.25 })
     else
         Dg.round_rect(x, y, size, size, size * 0.22, cat_rgb(ci))
     end
@@ -1866,7 +1928,7 @@ local function draw_detail_screen(W)
     local _, nh = txt(poi_name(p), cx, 356, 38, K_TEXT, { face = "bold", align = "center", wrap = W - 80 })
     local sub = {}
     if p[11] ~= nil then
-        sub[#sub + 1] = T("Paso ", "Step ") .. tostring(p[11]) .. "/12"
+        sub[#sub + 1] = T("Paso ", "Step ") .. tostring(p[11]) .. "/" .. tostring(STEPS[chain_key(p)] or "?")
     end
     if p[10] ~= nil then
         sub[#sub + 1] = p[10]

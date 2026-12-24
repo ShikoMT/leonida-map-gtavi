@@ -300,6 +300,43 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     border: 1px solid rgba(255,255,255,0.2); white-space: nowrap;
   }
 
+  /* LM-MARCADORES: globo propio para crear y editar marcadores */
+  .pin-dot { background: var(--mk, var(--accent-pink)); }
+  .lm-mk {
+    position: absolute; left: 0; top: 0; width: 264px; pointer-events: auto; cursor: default;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-100% - 9px));
+    display: flex; flex-direction: column; box-sizing: border-box; padding: 14px;
+    border-radius: 14px; border: 1px solid rgba(255, 255, 255, .13); background: rgba(18, 12, 38, .96);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .55); color: #fff; font-family: var(--lm-ui); z-index: 3;
+  }
+  .lm-mk.below { transform: translate(calc(-50% + var(--dx, 0px)), 9px); }
+  body.lm-mk-open #reticle { visibility: hidden; }
+  .lm-mk::after {
+    content: ''; position: absolute; left: calc(50% - var(--dx, 0px)); bottom: -6px; width: 11px; height: 11px;
+    background: rgba(18, 12, 38, .96); border: solid rgba(255, 255, 255, .13); border-width: 0 1px 1px 0; transform: translateX(-50%) rotate(45deg);
+  }
+  .lm-mk.below::after { bottom: auto; top: -6px; border-width: 1px 0 0 1px; }
+  .lm-mk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .lm-mk-top b { display: block; font-size: 13.5px; font-weight: 800; }
+  .lm-mk-top small { display: block; margin-top: 2px; font: 500 11px var(--lm-sys); color: var(--lm-muted); font-variant-numeric: tabular-nums; }
+  .lm-mk button { font-family: var(--lm-ui); cursor: pointer; }
+  .lm-mk-x { width: 26px; height: 26px; flex: none; border: 0; border-radius: 8px; background: transparent; color: rgba(255, 255, 255, .6); font-size: 13px; }
+  .lm-mk-x:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+  .lm-mk input {
+    width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 9px; outline: none; user-select: text;
+    border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: #fff; font: 600 13px var(--lm-sys);
+  }
+  .lm-mk input:focus { border-color: var(--lm-pink); box-shadow: 0 0 0 3px rgba(255, 79, 154, .18); }
+  .lm-mk-cols { display: flex; gap: 9px; margin: 11px 2px 13px; }
+  .lm-mk-cols button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; }
+  .lm-mk-cols button.on { box-shadow: 0 0 0 2px #120c26, 0 0 0 4px #fff; }
+  .lm-mk-row { display: flex; gap: 7px; }
+  .lm-mk-b { flex: 1; min-height: 34px; padding: 0 8px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); color: #fff; font-size: 11.5px; font-weight: 700; }
+  .lm-mk-b:hover { background: rgba(255, 255, 255, .14); }
+  .lm-mk-b.main { border: 0; background: linear-gradient(135deg, var(--lm-pink), var(--lm-violet)); }
+  .lm-mk-b.main:hover { filter: brightness(1.1); }
+  .lm-mk-b.del { flex: none; color: #ff9db4; }
+
   /* Bottom-Left Street Sign Pill (1:1 GTA VI green highway sign!) */
   #bottom-left {
     position: fixed; left: 22px; bottom: 22px; z-index: 25;
@@ -480,6 +517,9 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     width: 100%; max-height: 168px; object-fit: cover; display: block; cursor: zoom-in;
     background: #141224;
   }
+  body:has(#info-card[style*="display: block"] .has-img) #bottom-right > :not(:last-child) { visibility: hidden; } /* la tarjeta con foto es alta */
+  .ic-photo-zone.is-card { background: #12101f; }
+  .ic-photo-zone.is-card .ic-photo-img { max-height: none !important; object-fit: contain; background: #12101f; }
   .ic-photo-bar {
     position: absolute; right: 6px; top: 6px; display: flex; gap: 4px; z-index: 2;
   }
@@ -558,7 +598,7 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
   }
   #prox-radar.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   .pr-ico {
-    width: 30px; height: 30px; border-radius: 6px; border: 1.5px solid #161822;
+    width: 34px; height: 34px;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .pr-ico img { width: 19px; height: 19px; object-fit: contain; }
@@ -662,6 +702,14 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
   #wp-toast .wpt-dot { width: 8px; height: 8px; border-radius: 50%; background: #c084fc; flex-shrink: 0; }
   #wp-toast.ok .wpt-dot { background: #49e2a8; box-shadow: 0 0 8px #49e2a8; }
   #wp-toast.err .wpt-dot { background: #f87171; }
+  .ic-chain { margin: 8px 0 8px; padding: 9px 11px; border-radius: 10px; background: rgba(143,184,255,.09); border: 1px solid rgba(143,184,255,.28); }
+  .ic-chain > div { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+  .ic-chain b { font-weight: 800; color: #fff; } .ic-chain span { font-size: 11px; color: rgba(232,224,255,.7); }
+  .ic-chain > i { display: flex; gap: 4px; margin-top: 7px; }
+  .ic-chain u { flex: 1; height: 5px; border-radius: 5px; background: rgba(255,255,255,.16); }
+  .ic-chain u.ok { background: #49e2a8; } .ic-chain u.on { box-shadow: 0 0 0 1.5px #fff; }
+  .ic-spo { width: 100%; margin-top: 4px; }
+  #ic-spo-txt[hidden] { display: none; }
   .ic-portal-nav { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); }
   .ic-meta { margin-top: 9px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; font-size: 11px; color: rgba(190,202,235,0.72); font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -761,12 +809,19 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     margin: 9px 11px 4px; padding: 8px 10px; border-radius: 5px;
     border: 1px solid rgba(255, 59, 154, 0.55);
     background: linear-gradient(90deg, rgba(255, 59, 154, 0.22), rgba(168, 85, 247, 0.16));
-    color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: left;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     transition: background 0.15s, box-shadow 0.15s;
   }
   .fd-featured:hover { background: linear-gradient(90deg, rgba(255, 59, 154, 0.36), rgba(168, 85, 247, 0.28)); box-shadow: 0 0 14px rgba(255, 59, 154, 0.32); }
   .fd-featured.on { border-color: rgba(255, 92, 168, 0.85); box-shadow: inset 0 0 0 1px rgba(255, 92, 168, 0.55), 0 0 14px rgba(255, 59, 154, 0.28); }
+  .fd-featured[hidden] { display: none; }
+  .mist-list { display: grid; gap: 2px; margin: 0 10px 10px; }
+  .mist-list[hidden] { display: none; }
+  .mist-list button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 36px; padding: 5px 10px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, 0.05); color: #fff; font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
+  .mist-list button:hover { background: rgba(143, 184, 255, 0.18); }
+  .mist-list span { flex: 1; min-width: 0; }
+  .mist-list b { font-weight: 600; color: #8fb8ff; font-variant-numeric: tabular-nums; }
   .fd-featured-sub { font-size: 10px; color: #ffb3d9; font-weight: 600; display: block; margin-top: 1px; }
 
   .fd-list { flex: 1; overflow-y: auto; padding: 6px 10px 12px; }
@@ -778,7 +833,16 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     display: flex; align-items: center; justify-content: space-between;
     padding: 4px 2px 5px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 4px;
   }
-  .fd-group-name { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(205,214,245,0.68); }
+  .fd-group-name { display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(205,214,245,0.68); }
+  .fd-group-name:hover { color: #fff; }
+  .fd-group-name img { width: 18px; height: 18px; object-fit: contain; }
+  .fd-group-name i { width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-1px, -1px); }
+  .fd-group.closed .fd-group-name i { transform: rotate(-45deg); }
+  .fd-group.closed .fd-cat { display: none; }
+  .lm-pin { display: block; flex-shrink: 0; }
+  .fd-near { border: 0; padding: 0 3px; background: none; color: #7bf0c8; font-size: 14px; line-height: 1; cursor: pointer; opacity: 0; }
+  .fd-cat:hover .fd-near, .fd-near:focus-visible { opacity: 1; }
+  .ic-badge.lm-game { padding: 0; border: 0; background: none; color: #fff; }
   .fd-group-acts { display: flex; gap: 6px; }
   .fd-gact {
     background: none; border: none; color: rgba(180,192,235,0.65);
@@ -794,10 +858,8 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
   .fd-cat:hover { background: rgba(255,255,255,0.07); color: #fff; }
   .fd-cat.on { color: #f6f7ff; background: rgba(255,255,255,0.05); }
   .fd-ico-wrap {
-    width: 22px; height: 22px; border-radius: 5px; flex-shrink: 0;
+    width: 26px; height: 26px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    border: 1.5px solid #161822;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.55);
     opacity: 0.45; transition: opacity 0.12s, transform 0.12s;
   }
   .fd-ico-wrap img { width: 14px; height: 14px; object-fit: contain; pointer-events: none; }
@@ -880,6 +942,8 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
   }
   .set-lang-btn small { font-size: 11px; font-weight: 600; color: rgba(215,222,245,0.68); }
 /*LM-ESTILOS*/
+/* LM-FPS */
+body.lm-perf *, body.lm-perf *::before, body.lm-perf *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* ===== Rediseño Leonida Map: configuración, guía y logo al iniciar ===== */
 :root {
   --lm-pink: #ff4f9a; --lm-violet: #a855f7; --lm-gold: #ffcf56;
@@ -1108,6 +1172,34 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
 .lm-lay .lm-toggle::after { width: 16px; height: 16px; }
 .lm-lay .lm-toggle.on::after { transform: translateX(16px); }
 
+/* ---------- Aviso de actualización (PC: #upd-toast, Android: #mob-upd-toast) ---------- */
+.lm-upd {
+  position: fixed; top: 70px; right: 16px; z-index: 88; display: none; overflow: hidden;
+  width: min(370px, calc(100vw - 24px)); padding: 16px; border-radius: 14px; color: #fff; font-family: var(--lm-ui);
+  background: rgba(16, 10, 34, 0.92); -webkit-backdrop-filter: blur(40px) saturate(1.5); backdrop-filter: blur(40px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 24px 64px rgba(0, 0, 0, .6);
+}
+.lm-upd.show { display: block; animation: lmPop .35s cubic-bezier(.16, 1, .3, 1); }
+.lm-upd::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(70% 70% at 15% 0%, rgba(255, 79, 154, .18), transparent 70%), radial-gradient(60% 60% at 100% 0%, rgba(168, 85, 247, .16), transparent 70%);
+}
+.lm-upd > * { position: relative; }
+.lm-upd-h { display: flex; align-items: flex-start; gap: 12px; }
+.lm-upd-ic { width: 40px; height: 40px; border-radius: 11px; flex: none; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--lm-pink), var(--lm-violet)); box-shadow: 0 8px 20px rgba(255, 79, 154, .32); }
+.lm-upd-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lm-upd-t { flex: 1; min-width: 0; }
+.lm-upd-t b { display: block; font-size: 14px; font-weight: 800; line-height: 1.25; }
+.lm-upd-t span { display: block; margin-top: 4px; font: 500 12.5px/1.45 var(--lm-sys); color: var(--lm-muted); }
+.lm-upd .lm-x { width: 28px; height: 28px; margin: -4px -6px 0 0; font-size: 18px; }
+.lm-upd-a { display: flex; gap: 10px; margin-top: 14px; }
+.lm-upd-a button { flex: 1; min-height: 40px; padding: 9px 14px; border-radius: 10px; cursor: pointer; color: #fff; font: 700 12.5px var(--lm-ui); border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); transition: background .15s, box-shadow .15s; }
+.lm-upd-a button:hover { background: rgba(255, 255, 255, .12); }
+.lm-upd-a .pri { border: 0; background: linear-gradient(100deg, var(--lm-pink), #d946ef 60%, var(--lm-violet)); box-shadow: 0 8px 22px rgba(255, 79, 154, .32); }
+.lm-upd-a .pri:hover { background: linear-gradient(100deg, var(--lm-pink), #d946ef 60%, var(--lm-violet)); box-shadow: 0 12px 28px rgba(255, 79, 154, .5); }
+#mob-upd-toast.lm-upd { left: 12px; right: 12px; width: auto; top: calc(96px + env(safe-area-inset-top, 0px)); }
+#mob-upd-toast .lm-upd-a button { min-height: 44px; }
+
 #lm-splash {
     --w: min(46vmin, 40vw, 400px);      /* tamaño del ícono */
     --tuck: calc(var(--w) * 0.38);      /* cuánto se mete el texto detrás del pin */
@@ -1267,22 +1359,6 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     background: #ff4b91; border: 1.5px solid #120f24;
   }
   @keyframes pulseUpd { 0%,100% { box-shadow: 0 0 0 0 rgba(240,90,148,0.45); } 50% { box-shadow: 0 0 0 6px rgba(240,90,148,0); } }
-  #mob-upd-toast {
-    position: fixed; left: 10px; right: 10px; top: calc(96px + env(safe-area-inset-top, 0px));
-    z-index: 82; display: none; align-items: center; gap: 9px;
-    padding: 10px 12px; border-radius: 10px;
-    background: rgba(16, 13, 34, 0.98); border: 1px solid rgba(240, 90, 148, 0.78);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.72);
-  }
-  #mob-upd-toast.show { display: flex; }
-  .mut-txt { flex: 1; font-size: 12px; line-height: 1.3; color: #eef2ff; }
-  .mut-txt b { display: block; color: #ff8dc0; font-size: 12.5px; margin-bottom: 1px; }
-  .mut-btn {
-    padding: 7px 10px; border-radius: 7px; border: 1px solid var(--accent-pink);
-    background: linear-gradient(90deg, rgba(240,90,148,0.65), rgba(73,209,160,0.45));
-    color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-  }
-  .mut-close { background: none; border: none; color: rgba(255,255,255,0.65); font-size: 20px; padding: 0 2px; cursor: pointer; }
 
   #mob-menu-btn {
     display: none; align-items: center; justify-content: center;
@@ -1440,6 +1516,7 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     .hm-keys { grid-template-columns: 1fr !important; }
     .ic-body { padding: 9px 13px 12px !important; gap: 7px !important; display: flex; flex-direction: column; }
     .ic-user-box { order: -1; margin-top: 0 !important; }
+    .ic-chain ~ .ic-user-box { order: 0; } /* en los pasos, primero lo que hay que hacer */
     .ic-cat-row { order: -3; }
     .ic-miss-banner, .ic-vm-banner { order: -2; }
     .ic-photo-img { max-height: 138px !important; }
@@ -1841,6 +1918,7 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     <div class="fd-prog-tools">
       <label class="fd-check-lbl" title="Ocultar o volver a mostrar los elementos marcados como encontrados [H]"><input type="checkbox" id="chk-hide-found" checked> <span id="chk-hide-found-lbl">Ocultar encontrados</span></label>
       <div class="fd-mini-btns">
+        <button class="fd-mini-btn" id="btn-hide-all">Ocultar todo</button>
         <button class="fd-mini-btn" id="btn-import-prog" title="Importar progreso JSON">Importar</button>
         <button class="fd-mini-btn" id="btn-export-prog" title="Exportar progreso JSON">Exportar</button>
         <button class="fd-mini-btn" id="btn-reset-prog" title="Reiniciar progreso">Reset</button>
@@ -1855,6 +1933,14 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
     </div>
     <span>→</span>
   </button>
+  <button class="fd-featured" id="btn-mist-tour">
+    <div>
+      <div>Misterios paso a paso</div>
+      <span class="fd-featured-sub">Elegí cuál querés seguir</span>
+    </div>
+    <span id="mist-arrow">▾</span>
+  </button>
+  <div class="mist-list" id="mist-list" hidden></div>
   <button class="fd-nearest-btn" id="btn-nearest-unfound" title="Busca el coleccionable/secreto sin encontrar más cercano a vos y lo centra en el mapa">
     <span>Más cercano sin encontrar</span>
     <span>→</span>
@@ -2104,6 +2190,13 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
             <button class="lm-toggle on" id="set-splash-toggle" aria-label="Logo animado"></button>
           </div>
         </div>
+        <div class="lm-lbl lm-perf-row" data-lm-en="Performance">Rendimiento</div>
+        <div class="lm-rows lm-perf-row">
+          <div class="lm-row">
+            <span class="lm-tx"><b data-lm-en="Performance mode">Modo rendimiento</b><small data-lm-en="Fewer effects and lower resolution. Useful if the game loses FPS with the map open">Menos efectos y resolución. Útil si el juego pierde FPS con el mapa abierto</small></span>
+            <button class="lm-toggle" id="set-perf-toggle" aria-label="Modo rendimiento"></button>
+          </div>
+        </div>
       </div>
       <div class="set-panel" id="set-tab-upd">
         <p class="lm-lead" id="set-upd-placeholder" data-lm-en="Available in the Windows and Android apps to update the map, photos and the program straight from GitHub.">Disponible en las apps de Windows y Android para actualizar el mapa, las fotos y el programa directo desde GitHub.</p>
@@ -2279,13 +2372,13 @@ window.lmNoEmoji = function (s) { return String(s == null ? '' : s).replace(/(?:
   </div>
 </div>
 
-<div id="mob-upd-toast">
-  <div class="mut-txt">
-    <b id="mut-title">¡Actualización disponible!</b>
-    <span id="mut-desc" data-lm-en="New data or a new version is ready on your PC.">Hay nuevos datos o una nueva versión lista en tu PC.</span>
+<div id="mob-upd-toast" class="lm-upd" role="status">
+  <div class="lm-upd-h">
+    <span class="lm-upd-ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg></span>
+    <div class="lm-upd-t"><b id="mut-title">Actualización disponible</b><span id="mut-desc">Hay datos nuevos o una versión nueva lista para bajar.</span></div>
+    <button class="lm-x" id="mut-close" aria-label="Cerrar">×</button>
   </div>
-  <button class="mut-btn" id="mut-open">Actualizar</button>
-  <button class="mut-close" id="mut-close">×</button>
+  <div class="lm-upd-a"><button id="mut-later">Después</button><button class="pri" id="mut-open">Actualizar</button></div>
 </div>
 
 <!-- Loader -->
@@ -2401,6 +2494,7 @@ async function lanPostJson(path, bodyObj) {
 // =========================================================================
 const I18N_CAT_EN = {
   portal: 'Vice City Portal (Substations)',
+  misterios: 'Step-by-step Mysteries',
   perdibles: 'Missables by Chapter',
   armas_unicas: 'Unique Weapons',
   saltos: 'Stunt Jumps',
@@ -2432,6 +2526,17 @@ const I18N_CAT_EN = {
   misiones: 'Missions & Story',
   lugares: 'Landmarks & Buildings',
   zonas_poi: 'Areas & Neighborhoods (POIs)',
+  cartas: 'Trading Cards',
+  doblones: 'Gold Doubloons',
+  listas: 'Unique Playlists',
+  libros: 'Book Swaps',
+  revistas: 'Magazines',
+  estilo: 'Style Magazines',
+  relojes: 'Luxury Watches',
+  flamencos: 'Cocaine Flamingos',
+  ahol: 'Ahol Street Art',
+  scoop_contenedor: 'SCOOP Containers',
+  scoop_cajon: 'SCOOP Crates',
 };
 const I18N_GRP_EN = {
   secretos: 'Secrets, Challenges & Collectibles',
@@ -2439,6 +2544,27 @@ const I18N_GRP_EN = {
   mundo: 'Missions & Exploration',
 };
 const I18N_SF_EN = {
+  exterior: "Outdoors",
+  interior: "Indoors",
+  paint_tub: "Buckets",
+  container: "Drums",
+  matress: "Mattresses",
+  trafficdrum: "Traffic drums",
+  rub_fridge: "Fridges",
+  wheel: "Rims",
+  tyre: "Tires",
+  pallet: "Pallets",
+  metal_chair: "Chairs",
+  chair: "Armchairs",
+  tv: "TVs",
+  jason: "Jason's look",
+  lucia: "Lucía's look",
+  tatuaje: "Tattoo",
+  deportes: "Sports",
+  clubes: "Clubs",
+  comics: "Comics",
+  hooker: "Top Hooker",
+  bam: "B.A.M. wrestling",
   'Prólogo': 'Prologue',
   'Cap. 1': 'Ch. 1',
   'Cap. 2': 'Ch. 2',
@@ -2501,7 +2627,9 @@ const I18N_EN_SELECTORS = [
   ['#btn-reset-prog', 'text', 'Reset'],
   ['#btn-reset-prog', 'title', 'Reset progress'],
   ['#btn-portal-tour > div > div:first-child', 'text', 'Vice City Portal (1 → 12)'],
-  ['.fd-featured-sub', 'text', 'View LPL neon substation circuit'],
+  ['#btn-portal-tour .fd-featured-sub', 'text', 'View LPL neon substation circuit'],
+  ['#btn-mist-tour > div > div:first-child', 'text', 'Step-by-step mysteries'],
+  ['#btn-mist-tour .fd-featured-sub', 'text', 'Choose which one to follow'],
   ['#btn-nearest-unfound', 'title', 'Finds the nearest unfound collectible/secret and centers the map'],
   ['#btn-nearest-unfound span:first-child', 'text', 'Nearest unfound'],
   ['#loader-txt', 'text', 'Loading 3D map of Leonida...'],
@@ -3172,30 +3300,107 @@ function saveMarkers() {
 function rebuildMarkerDOM() {
   markersLayer.innerHTML = '';
   const items = [...customMarkers.map((m, i) => ({ ...m, idx: i, isWp: false }))];
-  if (waypoint) items.push({ ...waypoint, name: T('DESTINO', 'WAYPOINT'), isWp: true });
+  if (waypoint) items.push({ ...waypoint, name: T('DESTINO', 'DESTINATION'), isWp: true });
   for (const m of items) {
     const el = document.createElement('div');
     el.className = 'pin-marker';
-    el.innerHTML = `<div class="pin-lbl">${m.name}</div><div class="pin-dot${m.isWp ? ' waypoint' : ''}"></div>`;
-    el.onclick = e => {
-      e.stopPropagation();
-      showInfoCard(m.name,
-        m.isWp
-          ? T('Destino fijado en X:', 'Waypoint set at X:') + ` ${Math.round(m.x)}, Y: ${Math.round(m.y)}.<br><br><button id="rm-wp" style="background:#b45cff;border:none;color:#fff;padding:5px 10px;border-radius:3px;cursor:pointer;font-weight:700">${T('Quitar destino', 'Clear waypoint')}</button>`
-          : T('Marcador personal en X:', 'Personal marker at X:') + ` ${Math.round(m.x)}, Y: ${Math.round(m.y)}.<br><br><button id="rm-mk" style="background:#f05a94;border:none;color:#fff;padding:5px 10px;border-radius:3px;cursor:pointer;font-weight:700">${T('Eliminar marcador', 'Delete marker')}</button>`,
-        m.x, m.y);
-      setTimeout(() => {
-        const b1 = document.getElementById('rm-wp');
-        if (b1) b1.onclick = () => { waypoint = null; wpGroup.visible = false; rebuildMarkerDOM(); hideInfoCard(); };
-        const b2 = document.getElementById('rm-mk');
-        if (b2) b2.onclick = () => { customMarkers.splice(m.idx, 1); saveMarkers(); rebuildMarkerDOM(); hideInfoCard(); };
-      }, 0);
-    };
+    const lbl = document.createElement('div');
+    lbl.className = 'pin-lbl';
+    lbl.textContent = m.name;
+    const dot = document.createElement('div');
+    dot.className = 'pin-dot' + (m.isWp ? ' waypoint' : '');
+    if (!m.isWp && MARKER_COLORS.includes(m.c)) dot.style.setProperty('--mk', m.c);
+    el.append(lbl, dot);
+    el.onclick = e => { e.stopPropagation(); openMarkerEditor(m.isWp ? { wp: true, x: m.x, y: m.y } : { idx: m.idx, x: m.x, y: m.y }); };
     markersLayer.appendChild(el);
     m._el = el;
   }
+  if (markerEditor) { markersLayer.appendChild(markerEditor._el); items.push(markerEditor); }
   markersLayer._items = items;
 }
+
+// LM-MARCADORES: un solo globo para marcador nuevo, marcador guardado y destino
+const MARKER_COLORS = ['#f05a94', '#ffcf56', '#49e2a8', '#5cc8ff', '#ff8a4c'];
+let markerEditor = null; // { x, y, _el }
+function closeMarkerEditor() {
+  if (!markerEditor) return false;
+  markerEditor._el.remove();
+  markerEditor = null;
+  document.body.classList.remove('lm-mk-open');
+  rebuildMarkerDOM();
+  return true;
+}
+function openMarkerEditor({ x, y, idx = -1, wp = false, focus = false }) {
+  hideInfoCard();
+  if (markerEditor) markerEditor._el.remove();
+  const saved = idx >= 0 ? customMarkers[idx] : null;
+  const street = nearestStreet(x, y, 70);
+  let color = saved && MARKER_COLORS.includes(saved.c) ? saved.c : MARKER_COLORS[0];
+  const isWpHere = () => !!(waypoint && Math.hypot(waypoint.x - x, waypoint.y - y) < 18);
+  const el = document.createElement('div');
+  el.className = 'lm-mk';
+  const title = wp ? T('Destino', 'Destination') : saved ? T('Editar marcador', 'Edit marker') : T('Nuevo marcador', 'New marker');
+  el.innerHTML = `<div class="lm-mk-top"><span><b>${title}</b><small>X: ${Math.round(x)} · Y: ${Math.round(y)}</small></span><button class="lm-mk-x" aria-label="${T('Cerrar', 'Close')}">✕</button></div>
+    ${wp ? '' : `<input type="text" maxlength="60" aria-label="${T('Nombre del marcador', 'Marker name')}">
+    <div class="lm-mk-cols">${MARKER_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>`}
+    <div class="lm-mk-row">
+      ${wp ? '' : `<button class="lm-mk-b main" data-a="save">${saved ? T('Guardar', 'Save') : T('Agregar', 'Add')}</button>`}
+      <button class="lm-mk-b" data-a="wp">${isWpHere() ? T('Quitar destino', 'Clear destination') : T('Fijar destino', 'Set destination')}</button>
+      ${saved ? `<button class="lm-mk-b del" data-a="del">${T('Borrar', 'Delete')}</button>` : ''}
+    </div>`;
+  const input = el.querySelector('input');
+  const save = () => {
+    const name = (input.value.trim() || street || T('Marcador', 'Marker')).slice(0, 60);
+    if (saved) Object.assign(saved, { name, c: color });
+    else customMarkers.push({ name, x, y, c: color });
+    saveMarkers();
+    closeMarkerEditor();
+    if (!showMarkers) btnMarkers.click(); // si estaban ocultos, mostrar el que se acaba de guardar
+  };
+  if (input) {
+    input.value = saved ? saved.name : (street || `${T('Marcador', 'Marker')} ${customMarkers.length + 1}`);
+    const paint = () => el.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === color));
+    el.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { color = b.dataset.c; paint(); }; });
+    paint();
+    el.querySelector('[data-a="save"]').onclick = save;
+  }
+  el.querySelector('.lm-mk-x').onclick = closeMarkerEditor;
+  el.querySelector('[data-a="wp"]').onclick = () => {
+    if (saved) { // no perder el nombre o color recien cambiado
+      Object.assign(saved, { name: input.value.trim().slice(0, 60) || saved.name, c: color });
+      saveMarkers();
+    }
+    if (isWpHere()) clearGameWaypoint();
+    else setGameWaypoint(x, y, 10, (input && input.value.trim()) || street || `X:${Math.round(x)} Y:${Math.round(y)}`);
+    closeMarkerEditor();
+  };
+  const del = el.querySelector('[data-a="del"]');
+  if (del) del.onclick = () => { customMarkers.splice(idx, 1); saveMarkers(); closeMarkerEditor(); };
+  // escribir el nombre no tiene que disparar los atajos del mapa
+  el.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') closeMarkerEditor();
+    else if (e.key === 'Enter' && e.target === input) save();
+  });
+  markerEditor = { x, y, h: idx >= 0 || wp ? 12 : 0, _el: el };
+  document.body.classList.add('lm-mk-open');
+  rebuildMarkerDOM();
+  // que no quede cortado por los bordes de la ventana
+  projV.set(x, 12, -y).project(camera);
+  const px = (projV.x * 0.5 + 0.5) * window.innerWidth, py = (-projV.y * 0.5 + 0.5) * window.innerHeight;
+  el.classList.toggle('below', py < 290);
+  const half = 132 + 4;
+  el.style.setProperty('--dx', Math.max(-122, Math.min(122, Math.max(half - px, Math.min(0, window.innerWidth - half - px)))) + 'px');
+  if (focus && input) setTimeout(() => { input.focus(); input.select(); }, 0);
+}
+// Punto del mapa debajo del mouse
+const clickRay = new THREE.Raycaster(), clickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), clickPos = new THREE.Vector3();
+function screenToMap(cx, cy) {
+  clickRay.setFromCamera(new THREE.Vector2((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1), camera);
+  return clickRay.ray.intersectPlane(clickPlane, clickPos) ? { x: clickPos.x, y: -clickPos.z } : null;
+}
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeMarkerEditor(); });
+window.LEONIDA_I18N.onChange(() => { closeMarkerEditor(); rebuildMarkerDOM(); });
 
 const infoCard = document.getElementById('info-card');
 const icTitle = document.getElementById('ic-title');
@@ -3217,12 +3422,16 @@ function showInfoCard(title, html, wx, wy) {
     };
   }
 }
-function hideInfoCard() { infoCard.style.display = 'none'; selectedPoi = null; }
+function hideInfoCard() {
+  infoCard.style.display = 'none';
+  selectedPoi = null;
+  if (window.LM_HOOKS && window.LM_HOOKS.onHide) window.LM_HOOKS.onHide();
+}
 function dropHiddenSelection() {
   const p = selectedPoi;
   if (!p) return;
   const sf = activeSubFilters.get(p.c);
-  const visible = enabledCats.has(p.c) && (!sf || sf === 'all' || p.sf === sf) && !(hideFound && foundSet.has(p.id));
+  const visible = enabledCats.has(p.c) && !offSf.has(p.c + '::' + p.sf) && (!sf || sf === 'all' || p.sf === sf) && !(hideFound && foundSet.has(p.id));
   if (!visible) hideInfoCard();
 }
 // Escape: suelta lo seleccionado (si no hay ninguna ventana abierta)
@@ -3252,6 +3461,13 @@ const chkHideFound = document.getElementById('chk-hide-found');
 let poiData = null;
 let poiItems = [];
 let portalItems = [];
+// Misterios con pasos (Portal y los de la categoria misterios): clave -> puntos en orden
+const chains = new Map();
+const chainKey = p => p && p.step ? (p.c === 'portal' ? 'portal' : p.c + '::' + p.sf) : '';
+const chainOf = p => chains.get(chainKey(p)) || [];
+const chainOn = list => list.length > 1 && enabledCats.has(list[0].c) && !offSf.has(chainKey(list[0]));
+// la linea: el Portal siempre; de los misterios, solo el que esta abierto (todas juntas tapan el mapa)
+const chainLine = list => chainOn(list) && (list[0].c === 'portal' || (!!selectedPoi && chainKey(selectedPoi) === chainKey(list[0])));
 const catById = new Map();
 const enabledCats = new Set();
 let hideFound = true;
@@ -3271,6 +3487,7 @@ try {
 // Authentic GTA VI pause-map pin pastel/accent palette (matches in-game pins!)
 const GTA_PIN_FILL = {
   portal:        '#ff5ca8',
+  misterios:     '#8fb8ff',
   perdibles:     '#ff7a8a',
   armas_unicas:  '#f7c948',
   saltos:        '#f7b955',
@@ -3302,6 +3519,17 @@ const GTA_PIN_FILL = {
   misiones:      '#f5cf47',
   lugares:       '#eef1f8',
   zonas_poi:     '#dde2f0',
+  cartas: '#ffcf56',
+  doblones: '#ffd34d',
+  listas: '#c79bff',
+  libros: '#9be38f',
+  revistas: '#7fd1ff',
+  estilo: '#ff9f6b',
+  relojes: '#e8c35a',
+  flamencos: '#ff6fb5',
+  ahol: '#ffcf56',
+  scoop_contenedor: '#facc15',
+  scoop_cajon: '#c98b4b',
 };
 function pinFillFor(catId, fallback) {
   return GTA_PIN_FILL[catId] || fallback || '#f5f6fa';
@@ -3342,6 +3570,7 @@ function pinFillForItem(it, fallback) {
 // Official GTA VI blip PNG + custom GTA-style SVG icon cache
 // Auto-detects pure-white silhouettes and converts them to crisp GTA VI dark charcoal ink (#161822)
 // while keeping native white+black-outlined blips untouched!
+const lmIsCard = p => !!(p && p.img && p.img.startsWith('cartas/')); // carta coleccionable: imagen entera, frente y dorso
 const ICON_BASE = DATA_BASE + 'icons/';
 const REF_BASE = DATA_BASE + 'refs/';
 const iconCache = new Map(); // file -> { ok, canvas, hasDarkOutline }
@@ -3385,6 +3614,7 @@ function getIconEntry(file) {
       rec.canvas = res.canvas;
       rec.hasDarkOutline = res.hasDarkOutline;
       rec.ok = true;
+      lmThumbsSoon();
       if (!res.hasDarkOutline) {
         document.querySelectorAll(`img[data-ico="${file}"]`).forEach(el => {
           el.classList.add('dark-ink');
@@ -3398,7 +3628,9 @@ function getIconEntry(file) {
   return rec.ok ? rec : null;
 }
 function preloadIcons(categories, items) {
-  const set = new Set();
+  const set = new Set(LM_ROWS.map(x => x.icon));
+  for (const k in LM_BG) { set.add(LM_BG[k] + '.png'); }
+  for (const g of LM_GROUPS) set.add(g[0] === 'mysteries' ? 'blip_secret.png' : 'blip_index_' + g[0] + '.png');
   for (const c of categories) if (c.icon) set.add(c.icon);
   for (const it of items) {
     if (it.ic) set.add(it.ic);
@@ -3432,6 +3664,184 @@ function traceGtaPin(ctx, sx, tipY, w, h, ptrH, rad) {
   ctx.closePath();
 }
 
+// LM-ICONOS: grupos, filas e iconos como en el mapa del juego.
+// forma: sq = lugar (cuadrado), ro = mision (circulo), oc = banda (octogono), li = figura suelta con borde
+const LM_GROUPS = [
+  ['story', 'Historia', 'Story'], ['activities', 'Actividades', 'Activities'], ['mysteries', 'Misterios', 'Mysteries'], ['exploration', 'Exploración', 'Exploration'],
+  ['opportunities', 'Oportunidades', 'Opportunities'], ['vehicles', 'Vehículos', 'Vehicles'], ['weapons', 'Armas', 'Weapons'],
+  ['customization', 'Personalización', 'Customization'], ['food', 'Comida y tiendas', 'Food & Shops'], ['personal', 'Personal', 'Personal'],
+];
+// categoria[::subfiltro], grupo, forma, icono, nombre es, nombre en, (1 = usar siempre este icono)
+const LM_ROWS = [
+  ['misiones', 'story', 'ro', 'index_story', 'Misiones e historia', 'Missions & story'],
+  ['perdibles', 'story', 'ro', 'mission_unknown', 'Perdibles por capítulo', 'Missables by chapter'],
+  ['saltos', 'activities', 'li', 'activity_stunt_jump', 'Saltos acrobáticos', 'Stunt jumps'],
+  ['vuelo', 'activities', 'li', 'ambient_bridge_flight', 'Acrobacias aéreas', 'Aerial stunts'],
+  ['saltos_base', 'activities', 'li', 'ambient_base_jump', 'Saltos BASE', 'Base jumps'],
+  ['pesca_caza::pesca', 'activities', 'sq', 'activity_fishing', 'Pesca', 'Fishing', 1],
+  ['pesca_caza::caza', 'activities', 'sq', 'activity_hunting', 'Caza', 'Hunting', 1],
+  ['pesca_caza::legendario', 'activities', 'sq', 'activity_hunting_big', 'Animales legendarios', 'Legendary animals', 1],
+  ['gimnasios', 'activities', 'sq', 'activity_gym', 'Gimnasios', 'Gyms'],
+  ['arcades', 'activities', 'li', 'ambient_arcade', 'Máquinas arcade', 'Arcade machines'],
+  ['clubes', 'activities', 'sq', 'location_nightclub', 'Clubes y vida nocturna', 'Clubs & nightlife'],
+  ['portal', 'mysteries', 'sq', 'custom_portal.svg', 'Portal de Vice City', 'Vice City Portal'],
+  ['misterios::desaparecidos', 'mysteries', 'sq', 'secret', 'Turistas desaparecidos', 'Missing tourists', 1],
+  ['misterios::aliens', 'mysteries', 'sq', 'custom_ufo.svg', 'Abducción alienígena', 'Alien abduction', 1],
+  ['misterios::karen', 'mysteries', 'sq', 'location_police_station', 'Killer Karen', 'Killer Karen', 1],
+  ['misterios::skunkape', 'mysteries', 'sq', 'activity_hunting', 'Skunk Ape', 'Skunk Ape', 1],
+  ['misterios::cabana', 'mysteries', 'sq', 'ambient_house', 'Cabaña del lago Tallaloko', 'Lake Tallaloko cabin', 1],
+  ['misterios::barco', 'mysteries', 'sq', 'location_dock', 'Barco fantasma', 'Ghost ship', 1],
+  ['misterios::volador', 'mysteries', 'sq', 'location_monument', 'El hombre volador', 'The Gliding Man', 1],
+  ['misterios::llorona', 'mysteries', 'sq', 'car', 'La Llorona y el auto embrujado', 'La Llorona and the haunted car', 1],
+  ['misterios::flush', 'mysteries', 'sq', 'store_food', 'The Final Flush', 'The Final Flush', 1],
+  ['misterios::infierno', 'mysteries', 'sq', 'location_gang_hideout', 'Círculos del Infierno', 'Circles of Hell', 1],
+  ['misterios::hyde', 'mysteries', 'sq', 'activity_hunting_big', 'La cacería de la isla Hyde', 'The Hyde Island hunt', 1],
+  ['misterios::pentagrama', 'mysteries', 'sq', 'marker_diamond', 'El pentagrama de Capri', 'The Capri pentagram', 1],
+  ['cartas', 'exploration', 'li', 'ambient_collectible_card', 'Cartas coleccionables', 'Trading cards', 1],
+  ['doblones', 'exploration', 'li', 'ambient_collectible_doubloons', 'Doblones de oro', 'Gold doubloons', 1],
+  ['listas', 'exploration', 'li', 'ambient_collectible_playlist', 'Listas de reproducción únicas', 'Unique playlists', 1],
+  ['libros', 'exploration', 'li', 'ambient_collectible', 'Intercambios de libros', 'Book swaps', 1],
+  ['revistas', 'exploration', 'li', 'ambient_collectible_magazine', 'Revistas', 'Magazines', 1],
+  ['estilo', 'exploration', 'li', 'ambient_collectible_magazine', 'Revistas de estilo', 'Style magazines', 1],
+  ['relojes', 'exploration', 'li', 'ambient_watch', 'Relojes de lujo', 'Luxury watches', 1],
+  ['flamencos', 'exploration', 'li', 'custom_flamingo.svg', 'Flamencos con cocaína', 'Cocaine flamingos', 1],
+  ['ahol', 'exploration', 'li', 'ambient_ahol', 'Grafitis de Ahol', 'Ahol street art', 1],
+  ['pistas::snapmatic', 'exploration', 'li', 'ambient_1010', 'Murales de 1010', '1010 murals', 1],
+  ['pistas::meteoritos', 'exploration', 'li', 'ambient_collectible_meteorite', 'Meteoritos', 'Meteorites'],
+  ['submarino::kenton', 'exploration', 'li', 'ambient_collectible_kentons_treasure', 'Tesoros de Kenton', "Kenton's treasures", 1],
+  ['submarino::naufragios', 'exploration', 'li', 'ambient_collectible_underwater', 'Naufragios', 'Shipwrecks'],
+  ['submarino::criaturas', 'exploration', 'li', 'ambient_collectible_underwater', 'Criaturas marinas', 'Sea creatures'],
+  ['submarino::estaciones', 'exploration', 'li', 'ambient_collectible_underwater', 'Ruinas y estaciones', 'Ruins & stations'],
+  ['pistas::acertijos', 'exploration', 'li', 'ambient_collectible', 'Acertijos', 'Riddles'],
+  ['pistas::alijos', 'exploration', 'li', 'ambient_collectible', 'Alijos y carteles', 'Stashes & billboards'],
+  ['secretos', 'exploration', 'li', 'secret', 'Secretos y easter eggs', 'Secrets & easter eggs'],
+  ['lugares', 'exploration', 'sq', 'location_monument', 'Lugares y edificios', 'Landmarks & buildings'],
+  ['zonas_poi', 'exploration', 'sq', 'marker_diamond', 'Zonas y barrios', 'Areas & neighborhoods'],
+  ['atms', 'opportunities', 'li', 'ambient_atm', 'Cajeros automáticos', 'ATMs'],
+  ['bancos', 'opportunities', 'sq', 'location_bank', 'Bancos', 'Banks'],
+  ['empeno::joyeria', 'opportunities', 'sq', 'store_jewelry', 'Joyerías', 'Jewelry stores'],
+  ['empeno::empeno', 'opportunities', 'sq', 'store_pawn', 'Casas de empeño', 'Pawn shops'],
+  ['cajas_fuertes::claves', 'opportunities', 'li', 'ambient_safe', 'Cajas y puertas con clave', 'Coded safes & doors', 1],
+  ['cajas_fuertes::grandes', 'opportunities', 'li', 'ambient_safe', 'Cajas fuertes grandes', 'Large safes', 1],
+  ['cajas_fuertes::cofres', 'opportunities', 'li', 'ambient_treasure_chest', 'Cofres', 'Chests', 1],
+  ['scoop_contenedor', 'opportunities', 'li', 'custom_scoop.svg', 'Contenedores SCOOP', 'SCOOP containers', 1],
+  ['scoop_cajon', 'opportunities', 'li', 'custom_scoop.svg', 'Cajones SCOOP', 'SCOOP crates', 1],
+  ['guaridas', 'opportunities', 'oc', 'location_gang_hideout', 'Guaridas y bandas', 'Gang hideouts'],
+  ['veh_raros', 'vehicles', 'li', 'car', 'Vehículos únicos', 'Unique vehicles', 1],
+  ['talleres::modshop', 'vehicles', 'sq', 'store_mod_vehicle', 'Talleres de modificación', 'Mod shops'],
+  ['talleres::motos', 'vehicles', 'sq', 'store_mod_bike', 'Talleres de motos', 'Motorcycle shops'],
+  ['talleres::paynspray', 'vehicles', 'sq', 'store_paynspray', "Pay 'n' Spray", "Pay 'n' Spray"],
+  ['talleres::lavado', 'vehicles', 'sq', 'store_car_wash', 'Lavaderos', 'Car washes', 1],
+  ['combustible::nafta', 'vehicles', 'sq', 'store_gas_station', 'Estaciones de servicio', 'Gas stations'],
+  ['combustible::ev', 'vehicles', 'sq', 'location_charge_station', 'Cargadores eléctricos', 'EV chargers'],
+  ['botes::muelle', 'vehicles', 'sq', 'location_dock', 'Muelles', 'Docks'],
+  ['botes::deposito', 'vehicles', 'sq', 'impounded', 'Depósitos policiales', 'Police impounds'],
+  ['armas_unicas', 'weapons', 'li', 'ambient_store_gun', 'Armas únicas', 'Unique weapons', 1],
+  ['armerias', 'weapons', 'sq', 'store_gun', 'Armerías', 'Gun shops'],
+  ['ropa::ropa', 'customization', 'sq', 'store_clothes', 'Tiendas de ropa', 'Clothing stores'],
+  ['ropa::zapatos', 'customization', 'sq', 'store_shoe', 'Zapaterías', 'Shoe stores'],
+  ['barberias', 'customization', 'sq', 'store_barber', 'Peluquerías', 'Barber shops'],
+  ['tatuajes', 'customization', 'sq', 'store_tattoo', 'Tatuajes', 'Tattoo parlors'],
+  ['bares_comida::restaurante', 'food', 'sq', 'store_food', 'Restaurantes', 'Restaurants'],
+  ['bares_comida::rapida', 'food', 'sq', 'store_food_takeaway', 'Comida rápida', 'Fast food'],
+  ['bares_comida::cafe', 'food', 'sq', 'store_snack', 'Cafés y dulces', 'Cafés & sweets'],
+  ['bares_comida::bar', 'food', 'sq', 'store_bar', 'Bares', 'Bars'],
+  ['bares_comida::licoreria', 'food', 'sq', 'store_liquor', 'Licorerías', 'Liquor stores'],
+  ['comercios', 'food', 'sq', 'store_convenience', 'Comercios y minisúpers', 'Shops & convenience stores'],
+  ['propiedades', 'personal', 'sq', 'house', 'Propiedades y refugios', 'Properties & safehouses'],
+].map(([key, group, shape, icon, es, en, force]) => {
+  const [cat, sf] = key.split('::');
+  return { key, cat, sf, group, shape, icon: icon.endsWith('.svg') ? icon : 'blip_' + icon + '.png', es, en, force: !!force };
+});
+const lmRowByKey = new Map(LM_ROWS.map(x => [x.key, x]));
+const lmSplitCats = new Set(LM_ROWS.filter(x => x.sf).map(x => x.cat)); // sus subfiltros son filas del menu
+const offSf = new Set(); // filas apagadas de una categoria prendida
+try { for (const k of JSON.parse(localStorage.getItem('gtavi_sf_off_v1') || '[]')) offSf.add(k); } catch {}
+function lmRowOf(it) { return lmRowByKey.get(it.c + '::' + it.sf) || lmRowByKey.get(it.c) || null; }
+function lmIconOf(it, cat) {
+  const row = lmRowOf(it), own = it.ic;
+  if (own && !(row && row.force) && !(cat && own === cat.icon)) return own;
+  return row ? row.icon : (own || (cat ? cat.icon : null));
+}
+function lmShapeOf(it) { const row = lmRowOf(it); return row ? row.shape : 'li'; }
+function lmRowOn(row) { return enabledCats.has(row.cat) && !(row.sf && offSf.has(row.key)); }
+function lmSetRow(row, on) {
+  const sib = row.sf ? LM_ROWS.filter(x => x.cat === row.cat) : [];
+  if (on) {
+    if (!enabledCats.has(row.cat)) { for (const x of sib) offSf.add(x.key); enabledCats.add(row.cat); }
+    offSf.delete(row.key);
+  } else if (row.sf) {
+    offSf.add(row.key);
+    if (sib.every(x => offSf.has(x.key))) { enabledCats.delete(row.cat); for (const x of sib) offSf.delete(x.key); }
+  } else enabledCats.delete(row.cat);
+}
+function lmShowPoi(p) { const row = lmRowOf(p); if (row) { if (!lmRowOn(row)) lmSetRow(row, true); } else enabledCats.add(p.c); }
+// Filas del menu con cantidades; las categorias que no estan en la tabla van a Exploracion
+function lmMenuRows() {
+  const n = new Map(), f = new Map();
+  for (const it of poiItems) {
+    const row = lmRowOf(it), k = row ? row.key : it.c;
+    n.set(k, (n.get(k) || 0) + 1);
+    if (foundSet.has(it.id)) f.set(k, (f.get(k) || 0) + 1);
+  }
+  const rows = LM_ROWS.slice();
+  for (const c of poiData.categories) {
+    if (!lmSplitCats.has(c.id) && !lmRowByKey.has(c.id)) rows.push({ key: c.id, cat: c.id, group: 'exploration', shape: 'li', icon: c.icon, es: c.name, en: c.name });
+  }
+  return rows.filter(x => n.get(x.key) && catById.has(x.cat)).map(x => ({ ...x, count: n.get(x.key), found: f.get(x.key) || 0 }));
+}
+
+// Fondos del juego (blip_location_bg...) e iconos teñidos
+const LM_BG = { sq: 'blip_location_bg', ro: 'blip_mission_bg', oc: 'blip_gang_bg' };
+const lmTintCache = new Map();
+function lmTint(file, color, mode) { // mode: bg | li
+  const e = getIconEntry(file);
+  if (!e) return null;
+  const key = file + '|' + color + '|' + mode;
+  let c = lmTintCache.get(key);
+  if (c) return c;
+  const S = mode === 'bg' ? 128 : 64;
+  const mk = () => { const k = document.createElement('canvas'); k.width = k.height = S; return k; };
+  c = mk();
+  const x = c.getContext('2d'), img = iconCache.get(file).img;
+  if (mode === 'li' && !e.hasDarkOutline) {
+    // silueta sin borde: se le agrega el borde negro grueso de los iconos sueltos del juego
+    const sil = mk(), a = sil.getContext('2d');
+    a.drawImage(img, 5, 5, S - 10, S - 10);
+    a.globalCompositeOperation = 'source-in'; a.fillStyle = '#000'; a.fillRect(0, 0, S, S);
+    for (let i = 0; i < 16; i++) x.drawImage(sil, Math.cos(i * Math.PI / 8) * 4.2, Math.sin(i * Math.PI / 8) * 4.2);
+    a.fillStyle = color; a.fillRect(0, 0, S, S);
+    x.drawImage(sil, 0, 0);
+  } else {
+    x.drawImage(img, 0, 0, S, S);
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = color; x.fillRect(0, 0, S, S);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0, S, S);
+  }
+  if (lmTintCache.size > 400) lmTintCache.clear();
+  lmTintCache.set(key, c);
+  return c;
+}
+// Icono chico para menu y tarjetas
+function pinThumb(file, fill, shape, px) {
+  lmThumbsSoon();
+  return `<canvas class="lm-pin" data-f="${file || ''}" data-c="${fill}" data-s="${shape}" width="${px * 2}" height="${px * 2}" style="width:${px}px;height:${px}px"></canvas>`;
+}
+let lmThumbsT = 0;
+function lmThumbsSoon() { if (!lmThumbsT) lmThumbsT = setTimeout(() => { lmThumbsT = 0; lmPaintThumbs(); }, 0); }
+function lmPaintThumbs() {
+  document.querySelectorAll('canvas.lm-pin:not([data-ok])').forEach(c => {
+    const { f, c: col, s: shape } = c.dataset;
+    if (!f) return;
+    const x = c.getContext('2d'), W = c.width, ico = getIconEntry(f);
+    const base = shape === 'li' ? lmTint(f, col, 'li') : lmTint(LM_BG[shape] + '.png', col, 'bg');
+    if (!ico || !base) return; // al terminar de cargar el icono se vuelve a intentar
+    x.clearRect(0, 0, W, W);
+    x.drawImage(base, 0, 0, W, W);
+    if (shape !== 'li') x.drawImage(ico.canvas, 0, 0, W, W);
+    c.dataset.ok = '1';
+  });
+}
+
 let hoveredPoi = null;
 let selectedPoi = null;
 let visibleScreenPois = []; // [{ poi, sx, sy, r }] for instant hit-testing
@@ -3449,19 +3859,18 @@ function saveFound() {
 }
 function saveCats() {
   try { localStorage.setItem('gtavi_cats_v2', JSON.stringify([...enabledCats])); } catch {}
+  try { localStorage.setItem('gtavi_sf_off_v1', JSON.stringify([...offSf])); } catch {}
 }
 
 function updateProgressUI() {
   if (!poiData) return;
   let trackTotal = 0, trackFound = 0;
-  const catFoundCounts = {};
   for (const it of poiItems) {
     const cat = catById.get(it.c);
     if (cat && cat.trackable) {
       trackTotal++;
       if (foundSet.has(it.id)) {
         trackFound++;
-        catFoundCounts[it.c] = (catFoundCounts[it.c] || 0) + 1;
       }
     }
   }
@@ -3473,30 +3882,20 @@ function updateProgressUI() {
   }
 
   let activeCount = 0;
-  for (const cat of poiData.categories) {
-    const row = fdList.querySelector(`.fd-cat[data-cat="${cat.id}"]`);
-    const on = enabledCats.has(cat.id);
-    const activeSf = activeSubFilters.get(cat.id) || 'all';
-    let shownCatTotal = cat.count;
-    if (cat.subfilters && activeSf !== 'all') {
-      const def = cat.subfilters.find(s => s.id === activeSf);
-      if (def) shownCatTotal = def.count;
-    }
-    if (on) activeCount += shownCatTotal;
-    if (row) {
-      row.classList.toggle('on', on);
-      const cntEl = row.querySelector('.fd-cnt');
-      if (cntEl) {
-        if (cat.subfilters && activeSf !== 'all') {
-          cntEl.textContent = `${shownCatTotal}/${cat.count}`;
-        } else {
-          cntEl.textContent = cat.trackable ? `${catFoundCounts[cat.id] || 0}/${cat.count}` : `${cat.count}`;
-        }
-      }
-    }
+  for (const m of lmMenuRows()) {
+    const cat = catById.get(m.cat), on = lmRowOn(m);
+    const activeSf = m.sf ? 'all' : (activeSubFilters.get(m.cat) || 'all');
+    const def = cat.subfilters && activeSf !== 'all' ? cat.subfilters.find(s => s.id === activeSf) : null;
+    if (on) activeCount += def ? def.count : m.count;
+    const row = fdList.querySelector(`.fd-cat[data-key="${m.key}"]`);
+    if (!row) continue;
+    row.classList.toggle('on', on);
+    row.querySelector('.fd-cnt').textContent = def ? `${def.count}/${m.count}` : (cat.trackable ? `${m.found}/${m.count}` : `${m.count}`);
   }
   filtersBadge.textContent = activeCount > 999 ? (activeCount / 1000).toFixed(1) + 'k' : String(activeCount);
   renderActiveSubfilterTray();
+  syncPortalBtn();
+  syncHideAllBtn();
 }
 
 const activeSubFilters = new Map(); // catId -> sfId | 'all'
@@ -3505,7 +3904,7 @@ const fdSubTray = document.getElementById('fd-sub-tray');
 function renderActiveSubfilterTray() {
   if (!fdSubTray || !poiData) return;
   const activeWithSf = poiData.categories.filter(
-    c => enabledCats.has(c.id) && Array.isArray(c.subfilters) && c.subfilters.length > 0 && c.count > 0
+    c => !lmSplitCats.has(c.id) && enabledCats.has(c.id) && Array.isArray(c.subfilters) && c.subfilters.length > 0 && c.count > 0
   );
   fdSubTray.innerHTML = '';
   fdSubTray.classList.toggle('has-cards', activeWithSf.length > 0);
@@ -3602,61 +4001,57 @@ function renderActiveSubfilterTray() {
 function buildFilterDrawer() {
   if (!poiData) return;
   fdList.innerHTML = '';
-  for (const g of poiData.groups) {
-    const cats = poiData.categories.filter(c => c.group === g.id && c.count > 0);
-    if (!cats.length) continue;
+  const rows = lmMenuRows();
+  const en = window.LEONIDA_I18N.lang === 'en';
+  let closed = [];
+  try { closed = JSON.parse(localStorage.getItem('gtavi_grp_closed_v1') || '[]'); } catch {}
+  for (const [gid, gEs, gEn] of LM_GROUPS) {
+    const mine = rows.filter(x => x.group === gid);
+    if (!mine.length) continue;
     const gDiv = document.createElement('div');
-    gDiv.className = 'fd-group';
+    gDiv.className = 'fd-group' + (closed.includes(gid) ? ' closed' : '');
     gDiv.innerHTML = `
       <div class="fd-group-head">
-        <span class="fd-group-name">${window.LEONIDA_I18N.groupName(g)}</span>
+        <button class="fd-group-name" aria-expanded="${!closed.includes(gid)}"><img src="${ICON_BASE}${gid === 'mysteries' ? 'blip_secret' : 'blip_index_' + gid}.png" alt="">${en ? gEn : gEs}<i></i></button>
         <div class="fd-group-acts">
-          <button class="fd-gact" data-g="${g.id}" data-mode="all">${T('Todos', 'All')}</button>
-          <button class="fd-gact" data-g="${g.id}" data-mode="none">${T('Ninguno', 'None')}</button>
+          <button class="fd-gact" data-mode="all">${T('Todos', 'All')}</button>
+          <button class="fd-gact" data-mode="none">${T('Ninguno', 'None')}</button>
         </div>
       </div>
     `;
-    for (const c of cats) {
-      const isOn = enabledCats.has(c.id);
-      const hasSf = Array.isArray(c.subfilters) && c.subfilters.length > 0;
+    const nameBtn = gDiv.querySelector('.fd-group-name');
+    nameBtn.onclick = () => {
+      const isClosed = gDiv.classList.toggle('closed');
+      nameBtn.setAttribute('aria-expanded', String(!isClosed));
+      closed = closed.filter(x => x !== gid);
+      if (isClosed) closed.push(gid);
+      try { localStorage.setItem('gtavi_grp_closed_v1', JSON.stringify(closed)); } catch {}
+    };
+    const commit = () => { saveCats(); updateProgressUI(); dropHiddenSelection(); };
+    gDiv.querySelectorAll('.fd-gact').forEach(btn => {
+      btn.onclick = () => { for (const m of mine) lmSetRow(m, btn.dataset.mode === 'all'); commit(); };
+    });
+    for (const m of mine) {
+      const cat = catById.get(m.cat);
       const row = document.createElement('div');
-      row.className = 'fd-cat' + (isOn ? ' on' : '');
-      row.dataset.cat = c.id;
-      const fill = pinFillFor(c.id, c.color);
-      const ent = getIconEntry(c.icon);
-      const inkCls = ent && !ent.hasDarkOutline ? ' dark-ink' : '';
+      row.className = 'fd-cat';
+      row.dataset.cat = m.cat;
+      row.dataset.key = m.key;
+      const hasSf = !m.sf && Array.isArray(cat.subfilters) && cat.subfilters.length > 0;
       row.innerHTML = `
-        <span class="fd-ico-wrap${inkCls}" style="background:${fill}"><img data-ico="${c.icon}" src="${ICON_BASE}${c.icon}" alt=""></span>
-        <span class="fd-cname">${window.LEONIDA_I18N.catName(c)}</span>
-        ${hasSf ? `<span class="fd-has-sf" title="${T('Tiene subfiltros al activar', 'Has subfilters when enabled')}">${c.subfilters.length}</span>` : ''}
-        <span class="fd-cnt">${c.count}</span>
+        <span class="fd-ico-wrap">${pinThumb(m.icon, pinFillForItem({ c: m.cat, sf: m.sf }, cat.color), m.shape, 26)}</span>
+        <span class="fd-cname">${en ? m.en : m.es}</span>
+        ${hasSf ? `<span class="fd-has-sf" title="${T('Tiene subfiltros al activar', 'Has subfilters when enabled')}">${cat.subfilters.length}</span>` : ''}
+        ${cat.trackable ? `<button class="fd-near" title="${T('Ir al más cercano sin encontrar', 'Go to nearest unfound')}" aria-label="${T('Ir al más cercano sin encontrar', 'Go to nearest unfound')}">⌖</button>` : ''}
+        <span class="fd-cnt">${m.count}</span>
       `;
-      row.onclick = () => {
-        if (enabledCats.has(c.id)) enabledCats.delete(c.id);
-        else enabledCats.add(c.id);
-        saveCats();
-        updateProgressUI();
-        dropHiddenSelection();
-      };
+      const near = row.querySelector('.fd-near');
+      if (near) near.onclick = e => { e.stopPropagation(); goToNearestUnfound(m.cat, m.sf || 'all', true); };
+      row.onclick = () => { lmSetRow(m, !lmRowOn(m)); commit(); };
       gDiv.appendChild(row);
     }
     fdList.appendChild(gDiv);
   }
-  fdList.querySelectorAll('.fd-gact').forEach(btn => {
-    btn.onclick = e => {
-      e.stopPropagation();
-      const gid = btn.dataset.g, on = btn.dataset.mode === 'all';
-      for (const c of poiData.categories) {
-        if (c.group === gid) {
-          if (on) enabledCats.add(c.id);
-          else enabledCats.delete(c.id);
-        }
-      }
-      saveCats();
-      updateProgressUI();
-      dropHiddenSelection();
-    };
-  });
   updateProgressUI();
 }
 
@@ -3666,6 +4061,8 @@ function toggleFilterDrawer() {
 }
 btnFilters.onclick = toggleFilterDrawer;
 document.getElementById('fd-close').onclick = toggleFilterDrawer;
+// en el celular el menu tapa la ficha: se cierra al elegir un recorrido
+function closeDrawerOnPhone() { if (innerWidth < 700 && !fdDrawer.classList.contains('collapsed')) toggleFilterDrawer(); }
 
 function setHideFound(on, notify = false) {
   hideFound = !!on;
@@ -3714,7 +4111,7 @@ if (inpImportProg) {
         for (const m of data.markers) {
           if (m && Number.isFinite(m.x) && Number.isFinite(m.y)) {
             const exists = customMarkers.some(q => Math.hypot(q.x - m.x, q.y - m.y) < 3 && q.name === m.name);
-            if (!exists) { customMarkers.push({ name: m.name || 'Marcador', x: m.x, y: m.y }); addedMarkers++; }
+            if (!exists) { customMarkers.push({ name: String(m.name || 'Marcador').slice(0, 60), x: m.x, y: m.y, c: MARKER_COLORS.includes(m.c) ? m.c : MARKER_COLORS[0] }); addedMarkers++; }
           }
         }
         saveMarkers();
@@ -3786,7 +4183,9 @@ async function loadPhotoIndex() {
     };
   } catch {}
 }
+const photoAlias = new Map(); // merged pin id -> ids it replaced
 async function getPoiPhoto(poiId) {
+  if (!photoMetaSet.has(poiId)) poiId = (photoAlias.get(poiId) || []).find(id => photoMetaSet.has(id)) || poiId;
   if (photoCache.has(poiId)) return photoCache.get(poiId);
   if (window.__TAURI__ && window.__TAURI__.core) {
     if (photoMetaSet.has(poiId)) {
@@ -3928,7 +4327,7 @@ function goToNearestUnfound(onlyCat = null, onlySf = 'all', autoWp = false) {
       if (it.c !== onlyCat) continue;
       if (onlySf && onlySf !== 'all' && it.sf !== onlySf) continue;
     } else {
-      if (!enabledCats.has(it.c)) continue;
+      if (!enabledCats.has(it.c) || offSf.has(it.c + '::' + it.sf)) continue;
       const cat = catById.get(it.c);
       if (!cat || !cat.trackable) continue;
       const sfActive = activeSubFilters.get(it.c);
@@ -3942,7 +4341,7 @@ function goToNearestUnfound(onlyCat = null, onlySf = 'all', autoWp = false) {
     showWpToast(T('¡Ya encontraste todos los elementos activos!', 'You already found every active item!'), 'ok');
     return;
   }
-  enabledCats.add(best.c);
+  lmShowPoi(best);
   saveCats();
   updateProgressUI();
   force2D = false;
@@ -3967,32 +4366,69 @@ document.getElementById('btn-reset-prog').onclick = () => {
   if (selectedPoi) openPoiCard(selectedPoi);
 };
 
-function nextUnfoundPortal(fromIdx = -1) {
-  const n = portalItems.length;
+function nextUnfoundPortal(fromIdx = -1, list = portalItems) {
+  const n = list.length;
   for (let k = 1; k <= n; k++) {
-    const p = portalItems[(fromIdx + k + n) % n];
+    const p = list[(fromIdx + k + n) % n];
     if (!foundSet.has(p.id)) return p;
   }
   return null;
 }
+// Ocultar todas las categorias de una; el segundo toque vuelve a mostrar las que estaban
+function syncHideAllBtn() {
+  const b = document.getElementById('btn-hide-all');
+  if (!b) return;
+  const off = !enabledCats.size;
+  b.textContent = off ? T('Mostrar', 'Show') : T('Ocultar todo', 'Hide all');
+  b.title = off ? T('Volver a mostrar las categorías que tenías prendidas', 'Show the categories you had on') : T('Ocultar todas las categorías del mapa', 'Hide every category on the map');
+}
+document.getElementById('btn-hide-all').onclick = () => {
+  if (enabledCats.size) {
+    try { localStorage.setItem('gtavi_cats_prev_v1', JSON.stringify({ c: [...enabledCats], s: [...offSf] })); } catch {}
+    enabledCats.clear(); offSf.clear();
+  } else {
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem('gtavi_cats_prev_v1') || 'null'); } catch {}
+    const cats = prev && Array.isArray(prev.c) ? prev.c.filter(c => catById.has(c)) : [];
+    for (const c of cats.length ? cats : catById.keys()) enabledCats.add(c);
+    if (prev && Array.isArray(prev.s)) for (const k of prev.s) offSf.add(k);
+  }
+  saveCats(); updateProgressUI(); dropHiddenSelection();
+};
 function syncPortalBtn() {
   const b = document.getElementById('btn-portal-tour');
-  if (b) b.classList.toggle('on', enabledCats.has('portal'));
+  if (b) b.hidden = !enabledCats.has('portal');
+  drawMistList();
 }
+// Lista de misterios: cada uno sigue desde el primer paso que falta
+let mistOpen = false, mistSig = '';
+const mistRows = () => LM_ROWS.filter(r => r.cat === 'misterios' && (chains.get(r.key) || []).length > 1);
+function drawMistList() {
+  const box = document.getElementById('mist-list'), btn = document.getElementById('btn-mist-tour');
+  if (!box || !btn) return;
+  const rows = mistRows().map(r => ({ r, l: chains.get(r.key) }));
+  btn.hidden = !rows.length;
+  box.hidden = !rows.length || !mistOpen;
+  btn.setAttribute('aria-expanded', String(mistOpen));
+  document.getElementById('mist-arrow').textContent = mistOpen ? '▴' : '▾';
+  const sig = LEONIDA_I18N.isEn() + rows.map(({ l }) => l.filter(p => foundSet.has(p.id)).length).join();
+  if (!mistOpen || sig === mistSig) return;
+  mistSig = sig;
+  box.innerHTML = rows.map(({ r, l }) => `<button data-mist="${r.key}">${pinThumb(r.icon, GTA_PIN_FILL.misterios, r.shape, 22)}<span>${T(r.es, r.en)}</span><b>${l.filter(p => foundSet.has(p.id)).length}/${l.length}</b></button>`).join('');
+}
+document.getElementById('mist-list').onclick = e => {
+  const b = e.target.closest('[data-mist]'), list = b && chains.get(b.dataset.mist);
+  if (!list) return;
+  const p = nextUnfoundPortal(-1, list) || list[0];
+  closeDrawerOnPhone();
+  if (!chainOn(list)) { lmShowPoi(p); saveCats(); updateProgressUI(); buildFilterDrawer(); }
+  force2D = false;
+  flyTo(p.x, p.y, 1350, null, 0, 800);
+  openPoiCard(p);
+};
 document.getElementById('btn-portal-tour').onclick = () => {
-  if (enabledCats.has('portal')) {
-    enabledCats.delete('portal');
-    saveCats();
-    updateProgressUI();
-    dropHiddenSelection();
-    syncPortalBtn();
-    return;
-  }
-  enabledCats.add('portal');
-  saveCats();
-  updateProgressUI();
-  syncPortalBtn();
   if (portalItems.length) {
+    closeDrawerOnPhone();
     const first = nextUnfoundPortal(-1) || portalItems[0];
     selectedPoi = first;
     force2D = false;
@@ -4000,32 +4436,45 @@ document.getElementById('btn-portal-tour').onclick = () => {
     openPoiCard(first);
   }
 };
+document.getElementById('btn-mist-tour').onclick = () => { mistOpen = !mistOpen; drawMistList(); };
 setInterval(syncPortalBtn, 800);
 
+function poiDistText(poi) {
+  const refX = player.hasPos ? player.x : controls.target.x;
+  const refY = player.hasPos ? player.y : (-controls.target.z);
+  const dist = Math.hypot(poi.x - refX, poi.y - refY);
+  return (dist >= 1000 ? (dist / 1000).toFixed(2) + ' km' : Math.round(dist) + ' m') + (player.hasPos ? T(' de vos', ' away') : '');
+}
+// Keep the open card's distance in step with the player
+setInterval(() => {
+  const el = selectedPoi && player.live && document.getElementById('ic-dist-txt');
+  if (!el) return;
+  const t = poiDistText(selectedPoi);
+  if (el.textContent !== t) el.textContent = t;
+}, 500);
 function openPoiCard(poi) {
   selectedPoi = poi;
   const cat = catById.get(poi.c) || { name: poi.c, color: '#f05a94', trackable: false };
   const isFound = foundSet.has(poi.id);
-  const refX = player.hasPos ? player.x : controls.target.x;
-  const refY = player.hasPos ? player.y : (-controls.target.z);
-  const dist = Math.hypot(poi.x - refX, poi.y - refY);
-  const dStr = (dist >= 1000 ? (dist / 1000).toFixed(2) + ' km' : Math.round(dist) + ' m') + (player.hasPos ? ' de vos' : '');
+  const dStr = poiDistText(poi);
 
   let portalNav = '';
-  if (poi.c === 'portal' && portalItems.length > 1) {
-    const idx = portalItems.findIndex(p => p.id === poi.id);
-    const prev = idx > 0 ? portalItems[idx - 1] : null;
-    const next = idx < portalItems.length - 1 ? portalItems[idx + 1] : null;
+  const chain = chainOf(poi);
+  let chainHead = '';
+  if (chain.length > 1) {
+    const idx = chain.findIndex(p => p.id === poi.id);
+    const prev = idx > 0 ? chain[idx - 1] : null;
+    const next = idx < chain.length - 1 ? chain[idx + 1] : null;
+    const done = chain.filter(p => foundSet.has(p.id)).length;
+    chainHead = `<div class="ic-chain"><div><b>${T('Paso', 'Step')} ${poi.step} ${T('de', 'of')} ${chain.length}</b><span>${done} ${done === 1 ? T('hecho', 'done') : T('hechos', 'done')}</span></div><i>${chain.map(p => `<u class="${foundSet.has(p.id) ? 'ok' : ''}${p.id === poi.id ? ' on' : ''}"></u>`).join('')}</i></div>`;
     portalNav = `<div class="ic-portal-nav">
-      <button class="ic-btn" id="ic-prev-step" ${prev ? '' : 'disabled style="opacity:0.35;cursor:default"'}>← Paso ${prev ? prev.step : '-'}</button>
-      <button class="ic-btn primary" id="ic-next-step" ${next ? '' : 'disabled style="opacity:0.35;cursor:default"'}>Paso ${next ? next.step : '-'} →</button>
+      <button class="ic-btn" id="ic-prev-step" ${prev ? '' : 'disabled style="display:none"'}>← ${T('Paso', 'Step')} ${prev ? prev.step : ''}</button>
+      <button class="ic-btn primary" id="ic-next-step" ${next ? '' : 'disabled style="display:none"'}>${T('Paso', 'Step')} ${next ? next.step : ''} →</button>
     </div>`;
   }
 
-  const icoFile = poi.ic || cat.icon;
+  const icoFile = lmIconOf(poi, cat);
   const fill = pinFillForItem(poi, cat.color);
-  const ent = getIconEntry(icoFile);
-  const inkCls = ent && !ent.hasDarkOutline ? ' dark-ink' : '';
   const howTxt = T_POI(poi.h || cat.guide || '');
   const howLabel = poi.miss
     ? `${T('Cómo no perderlo', 'How not to miss it')} (${T_POI(poi.ch) || T('Historia', 'Story')})`
@@ -4061,15 +4510,16 @@ function openPoiCard(poi) {
   icTitle.textContent = poiNameLoc;
   icBody.innerHTML = `
     <div class="ic-cat-row">
-      <span class="ic-badge" style="border-color:#161822;background:${fill};color:#161822">${icoFile ? `<img class="ic-badge-ico${inkCls}" data-ico="${icoFile}" src="${ICON_BASE}${icoFile}" alt="">` : ''}${badgeLbl}</span>
-      <span class="ic-district">${poi.r || 'Leonida'}</span>
+      <span class="ic-badge lm-game">${icoFile ? pinThumb(icoFile, fill, lmShapeOf(poi), 26) : ''}${badgeLbl}</span>
+      <span class="ic-district">${window.LEONIDA_I18N.isEn() ? (poi.r || 'Leonida').replace(/^Condado de (.+)$/, '$1 County') : (poi.r || 'Leonida')}</span>
     </div>
+    ${chainHead}
     ${missBanner}
     ${vmBanner}
     ${codeBanner}
     ${poiDescLoc ? `<p class="ic-desc">${poiDescLoc}</p>` : ''}
     ${gtaviRowsHtml}
-    ${howTxt ? `<div class="ic-how${poi.miss ? ' miss-warn' : ''}"><span class="ic-how-lbl">${howLabel}</span>${howTxt}</div>` : ''}
+    ${howTxt ? `<div class="ic-how${poi.miss ? ' miss-warn' : ''}"><span class="ic-how-lbl">${howLabel}</span>${poi.spo && !isFound ? `<button class="ic-btn ic-spo" id="ic-spo">${T('Mostrar (tiene spoilers)', 'Show (has spoilers)')}</button><span id="ic-spo-txt" hidden>${howTxt}</span>` : howTxt}</div>` : ''}
     <div class="ic-actions">
       <button class="ic-btn ${isFound ? 'found-on' : 'primary'}" id="ic-toggle-found">${isFound ? T('✓ Encontrado', '✓ Found') : T('✓ Marcar encontrado', '✓ Mark as found')}</button>
       <button class="ic-btn wp${wpHere ? ' wp-active' : ''}" id="ic-set-wp">${wpHere ? T('✕ Quitar destino', '✕ Clear waypoint') : T('⌖ Fijar en GTA VI', '⌖ Set in GTA VI')}</button>
@@ -4081,14 +4531,14 @@ function openPoiCard(poi) {
         <span>${poi.img ? T('Referencia y captura propia', 'Reference & my screenshot') : T('Foto de referencia y nota', 'Reference photo & note')}</span>
         <button class="ic-photo-btn" id="ic-add-photo">${hasPhotoNow ? T('↻ Cambiar captura', '↻ Change photo') : (poi.img ? T('+ Mi captura', '+ My photo') : T('Adjuntar', 'Attach'))}</button>
       </div>
-      <div class="ic-photo-zone${poi.img ? ' has-img' : ''}" id="ic-photo-zone">
+      <div class="ic-photo-zone${poi.img ? ' has-img' : ''}${lmIsCard(poi) ? ' is-card' : ''}" id="ic-photo-zone">
         ${poi.img
-          ? `<img class="ic-photo-img" id="ic-photo-preview" src="${REF_BASE}${poi.img}" alt="${escHtml(poi.n)}"><span class="ic-photo-tag is-official">${T('Foto de referencia', 'Reference photo')}</span>`
+          ? `<img class="ic-photo-img" id="ic-photo-preview" src="${REF_BASE}${poi.img}" alt="${escHtml(poi.n)}">${lmIsCard(poi) ? '' : `<span class="ic-photo-tag is-official">${poi.img.startsWith('mod_') ? T('Así se ve en el juego', 'What it looks like in game') : T('Referencia del juego', 'In-game reference')}</span>`}`
           : `<span class="ic-photo-hint">${T('Tocá <b>Adjuntar captura</b> para recordar qué buscar acá.', 'Attach a screenshot or paste with <b>Ctrl+V</b> to remember what to look for here.')}</span>`}
       </div>
       <textarea class="ic-note-input" id="ic-note-input" placeholder="${T('Anotá un recordatorio propio (ej. código 5270, entrar por el techo, de noche)...', 'Write a personal note (e.g. code 5270, roof entrance, at night)...')}">${escHtml(noteVal)}</textarea>
     </div>
-    <div class="ic-meta"><span>X: ${Math.round(poi.x)} · Y: ${Math.round(poi.y)} · Z: ${Math.round(poi.z || 0)}</span><span>${dStr}</span></div>
+    <div class="ic-meta"><span id="ic-coords-txt">X: ${Math.round(poi.x)} · Y: ${Math.round(poi.y)} · Z: ${Math.round(poi.z || 0)}</span><span id="ic-dist-txt">${dStr}</span></div>
   `;
   infoCard.style.display = 'block';
   const copyCodeBtn = document.getElementById('ic-copy-code');
@@ -4118,6 +4568,7 @@ function openPoiCard(poi) {
       return;
     }
     photoZone.classList.add('has-img');
+    photoZone.classList.toggle('is-card', !showUser && lmIsCard(poi));
     const tabsHtml = (userUrl && officialUrl)
       ? `<div class="ic-photo-tabs">
            <button class="ic-photo-tab${showUser ? ' active' : ''}" id="ic-tab-user">Mi captura</button>
@@ -4129,7 +4580,7 @@ function openPoiCard(poi) {
       : '';
     const tagHtml = showUser
       ? `<span class="ic-photo-tag">Mi captura in-game</span>`
-      : `<span class="ic-photo-tag is-official">${T('Foto de referencia', 'Reference photo')}</span>`;
+      : lmIsCard(poi) ? '' : `<span class="ic-photo-tag is-official">${poi.img.startsWith('mod_') ? T('Así se ve en el juego', 'What it looks like in game') : T('Referencia del juego', 'In-game reference')}</span>`;
     photoZone.innerHTML = `
       ${tabsHtml}
       <img class="ic-photo-img" id="ic-photo-preview" src="${activeUrl}" alt="${escHtml(poi.n)}">
@@ -4141,7 +4592,7 @@ function openPoiCard(poi) {
       prevEl.onclick = () => {
         if (plbImg && photoLightbox) {
           plbImg.src = activeUrl;
-          plbCap.textContent = `${poi.n} · ${poi.r || 'Leonida'} ${showUser ? T('(Mi captura)', '(My screenshot)') : T('(Foto de referencia)', '(Reference photo)')}`;
+          plbCap.textContent = `${poi.n} · ${poi.r || 'Leonida'} ${showUser ? T('(Mi captura)', '(My screenshot)') : lmIsCard(poi) ? '' : T('(Referencia del juego)', '(In-game reference)')}`;
           photoLightbox.classList.add('open');
         }
       };
@@ -4180,21 +4631,23 @@ function openPoiCard(poi) {
     noteEl.onblur = commitNote;
   }
 
+  const spoBtn = document.getElementById('ic-spo');
+  if (spoBtn) spoBtn.onclick = () => { spoBtn.remove(); document.getElementById('ic-spo-txt').hidden = false; };
   document.getElementById('ic-toggle-found').onclick = () => {
     const markingFound = !foundSet.has(poi.id);
     if (markingFound) foundSet.add(poi.id);
     else foundSet.delete(poi.id);
     saveFound();
     updateProgressUI();
-    if (markingFound && poi.c === 'portal' && portalItems.length > 1) {
-      const nx = nextUnfoundPortal(portalItems.findIndex(p => p.id === poi.id));
+    if (markingFound && chain.length > 1) {
+      const nx = nextUnfoundPortal(chain.findIndex(p => p.id === poi.id), chain);
       if (nx) {
         force2D = false;
         flyTo(nx.x, nx.y, 1350, null, 0, 750);
         openPoiCard(nx);
         return;
       }
-      showWpToast(T('¡Completaste los 12 portales!', 'You completed all 12 portals!'), 'ok');
+      showWpToast(T('¡Completaste todos los pasos!', 'You completed every step!'), 'ok');
     }
     if (markingFound && hideFound) {
       hideInfoCard();
@@ -4217,11 +4670,12 @@ function openPoiCard(poi) {
     force2D = false;
     flyTo(poi.x, poi.y, 460, MAX_AUTO_PITCH, 0, 750);
   };
+  if (window.LM_HOOKS && window.LM_HOOKS.onCard) window.LM_HOOKS.onCard(poi);
   const bPrev = document.getElementById('ic-prev-step');
   if (bPrev && !bPrev.disabled) {
-    const idx = portalItems.findIndex(p => p.id === poi.id);
+    const idx = chain.findIndex(p => p.id === poi.id);
     bPrev.onclick = () => {
-      const p = portalItems[idx - 1];
+      const p = chain[idx - 1];
       force2D = false;
       flyTo(p.x, p.y, 1350, null, 0, 750);
       openPoiCard(p);
@@ -4229,9 +4683,9 @@ function openPoiCard(poi) {
   }
   const bNext = document.getElementById('ic-next-step');
   if (bNext && !bNext.disabled) {
-    const idx = portalItems.findIndex(p => p.id === poi.id);
+    const idx = chain.findIndex(p => p.id === poi.id);
     bNext.onclick = () => {
-      const p = portalItems[idx + 1];
+      const p = chain[idx + 1];
       force2D = false;
       flyTo(p.x, p.y, 1350, null, 0, 750);
       openPoiCard(p);
@@ -4361,6 +4815,89 @@ function renderCountyBorders(W, H, dist) {
   poiCtx.restore();
 }
 
+// LM-FPS: pines ya dibujados, por color + tamaño + icono + marcado
+const PIN_PAD = 10;
+const pinSprites = new Map();
+function paintGtaPin(ctx, sx, tipY, p) {
+  const { it, cat, fill, sz, boxW, boxH, ptrH, isSel, isHov, isPortal, isFound, shape, icon } = p;
+  const cy = tipY - ptrH - boxH * 0.5;
+  // LM-ICONOS: misma caja e icono que en el menu (64 px los dos)
+  const art = shape === 'li' ? lmTint(icon, fill, 'li') : lmTint(LM_BG[shape] + '.png', fill, 'bg');
+  const k = boxH / 64;
+  if (art) {
+    ctx.drawImage(art, sx - boxW * 0.5, cy - boxH * 0.5, boxW, boxH);
+  } else {
+  // Authentic GTA VI rounded-square speech-bubble map pin!
+  traceGtaPin(ctx, sx, tipY, boxW, boxH, ptrH, Math.max(4, sz * 0.24));
+  ctx.fillStyle = fill;
+  ctx.shadowColor = IS_MOBILE_UI ? 'transparent' : 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = isPortal ? 10 : 4;
+  ctx.shadowOffsetY = 1.5;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  ctx.lineWidth = isSel || isHov ? 2.1 : 1.5;
+  ctx.strokeStyle = isSel ? '#ffffff' : '#161822';
+  ctx.stroke();
+  }
+
+  // Official GTA VI dark-ink blip icon inside pin (or crisp bold step number for Portal 1..12)
+  if (isPortal && it.step) {
+    ctx.fillStyle = '#161822';
+    ctx.font = `900 ${Math.round(sz * 0.56)}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(it.step), sx, cy + 0.5);
+  } else if (!(art && shape === 'li')) {
+    const icoEntry = getIconEntry(icon);
+    if (icoEntry && icoEntry.canvas) {
+      const isz = 64 * k;
+      ctx.drawImage(icoEntry.canvas, sx - isz * 0.5, cy - isz * 0.5, isz, isz);
+    }
+  }
+
+  // Authentic GTA VI tiny top-right checkmark circle when marked as found (matches in-game screenshot!)
+  if (isFound) {
+    const cx = sx + boxW * 0.44, cy2 = cy - boxH * 0.44, cr = Math.max(4.6, sz * 0.22);
+    ctx.beginPath();
+    ctx.arc(cx, cy2, cr, 0, Math.PI * 2);
+    ctx.fillStyle = '#161822';
+    ctx.fill();
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.strokeStyle = '#49e2a8';
+    ctx.lineWidth = 1.6;
+    ctx.moveTo(cx - cr * 0.42, cy2);
+    ctx.lineTo(cx - cr * 0.08, cy2 + cr * 0.34);
+    ctx.lineTo(cx + cr * 0.45, cy2 - cr * 0.34);
+    ctx.stroke();
+  }
+}
+function drawPinSprite(sx, tipY, p) {
+  const icon = p.icon;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const key = p.shape + '|' + p.fill + '|' + p.sz + '|' + icon + '|' + (p.isFound ? 1 : 0) + '|' + dpr;
+  let sp = pinSprites.get(key);
+  if (!sp) {
+    const w = p.boxW + PIN_PAD * 2, h = p.boxH + p.ptrH + PIN_PAD * 2;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.scale(dpr, dpr);
+    paintGtaPin(ctx, w * 0.5, h - PIN_PAD, p);
+    sp = { c, w: c.width / dpr, h: c.height / dpr, ax: w * 0.5, ay: h - PIN_PAD };
+    // el icono se carga despues: hasta entonces no se guarda la copia
+    const ico = icon ? getIconEntry(icon) : null;
+    if (!icon || (ico && ico.canvas && (p.shape === 'li' || getIconEntry(LM_BG[p.shape] + '.png')))) {
+      if (pinSprites.size > 600) pinSprites.clear();
+      pinSprites.set(key, sp);
+    }
+  }
+  poiCtx.drawImage(sp.c, sx - sp.ax, tipY - sp.ay, sp.w, sp.h);
+}
+
 function renderPoiCanvas(W, H, dist, now) {
   poiCtx.clearRect(0, 0, W, H);
   visibleScreenPois = [];
@@ -4373,9 +4910,10 @@ function renderPoiCanvas(W, H, dist, now) {
   const tilt3D = Math.max(0, Math.min(1, (curPitch - 0.14) / 0.45));
 
   // 1) Draw glowing neon-pink Vice City Portal circuit line hugging the terrain
-  if (enabledCats.has('portal') && portalItems.length > 1) {
-    const pts = [];
-    for (const p of portalItems) {
+  for (const list of chains.values()) {
+    if (!chainLine(list)) continue;
+    const pts = [], lineCol = list[0].c === 'portal' ? '#ff4da6' : GTA_PIN_FILL[list[0].c];
+    for (const p of list) {
       projV.set(p.x, Math.max(2, p.z || 2) + 1.5, -p.y).project(camera);
       if (projV.z >= -1 && projV.z <= 1) {
         pts.push([(projV.x * 0.5 + 0.5) * W, (-projV.y * 0.5 + 0.5) * H]);
@@ -4386,11 +4924,13 @@ function renderPoiCanvas(W, H, dist, now) {
       poiCtx.beginPath();
       poiCtx.moveTo(pts[0][0], pts[0][1]);
       for (let i = 1; i < pts.length; i++) poiCtx.lineTo(pts[i][0], pts[i][1]);
-      poiCtx.strokeStyle = 'rgba(255, 59, 154, 0.32)';
+      poiCtx.globalAlpha = 0.32;
+      poiCtx.strokeStyle = lineCol;
       poiCtx.lineWidth = 7;
       poiCtx.lineCap = 'round'; poiCtx.lineJoin = 'round';
       poiCtx.stroke();
-      poiCtx.strokeStyle = '#ff4da6';
+      poiCtx.globalAlpha = 1;
+      poiCtx.strokeStyle = lineCol;
       poiCtx.lineWidth = 2.4;
       poiCtx.setLineDash([10, 6]);
       poiCtx.lineDashOffset = -(now * 0.025) % 16;
@@ -4410,6 +4950,7 @@ function renderPoiCanvas(W, H, dist, now) {
   for (let i = 0; i < poiItems.length; i++) {
     const it = poiItems[i];
     if (!enabledCats.has(it.c)) continue;
+    if (offSf.size && offSf.has(it.c + '::' + it.sf) && !(selectedPoi && selectedPoi.id === it.id)) continue;
     const sfActive = activeSubFilters.get(it.c);
     if (sfActive && sfActive !== 'all' && it.sf !== sfActive && !(selectedPoi && selectedPoi.id === it.id)) continue;
     const isFound = foundSet.has(it.id);
@@ -4448,7 +4989,7 @@ function renderPoiCanvas(W, H, dist, now) {
     const cat = catById.get(it.c);
     const isSel = selectedPoi && selectedPoi.id === it.id;
     const isHov = hoveredPoi && hoveredPoi.id === it.id;
-    const isPortal = it.c === 'portal';
+    const isPortal = !!it.step && (it.c === 'portal' || (!!selectedPoi && chainKey(selectedPoi) === chainKey(it))); // los misterios muestran su icono; los numeros, solo el abierto
     const isDense = it.c === 'cajas_fuertes' || it.c === 'lugares' || it.c === 'bares_comida' || it.c === 'atms';
 
     let sz;
@@ -4460,10 +5001,11 @@ function renderPoiCanvas(W, H, dist, now) {
 
     const fill = pinFillForItem(it, cat ? cat.color : '#f5f6fa');
     const isFullPin = sz >= 14;
-    const ptrH = isFullPin ? Math.round(sz * 0.24) : 0;
-    const boxH = sz;
-    const boxW = sz + 2;
-    const tipY = sy;
+    const shape = lmShapeOf(it), icon = lmIconOf(it, cat), isFree = shape === 'li';
+    const boxH = isFree ? Math.round(sz * 1.36) : sz + 5;
+    const boxW = boxH;
+    const ptrH = 0;
+    const tipY = isFullPin || isFree ? sy + boxH * 0.5 : sy; // centrado en el punto
     const cy = isFullPin ? (tipY - ptrH - boxH * 0.5) : sy;
 
     visibleScreenPois.push({ poi: it, sx, sy: cy, r: Math.max(sz * 0.62, 11) });
@@ -4477,7 +5019,7 @@ function renderPoiCanvas(W, H, dist, now) {
       poiCtx.strokeStyle = fill;
       poiCtx.lineWidth = 1.6;
       poiCtx.setLineDash([4, 3]);
-      poiCtx.moveTo(sx, tipY);
+      poiCtx.moveTo(sx, sy);
       poiCtx.lineTo(gx, gy);
       poiCtx.stroke();
       poiCtx.setLineDash([]);
@@ -4488,7 +5030,7 @@ function renderPoiCanvas(W, H, dist, now) {
       poiCtx.strokeStyle = '#161822';
       poiCtx.lineWidth = 1.2;
       poiCtx.stroke();
-    } else if (isFullPin && tilt3D > 0.12) {
+    } else if (isFullPin && !isFree && tilt3D > 0.12) {
       // Subtle dark ground contact shadow right under pin pointer tip
       poiCtx.beginPath();
       poiCtx.ellipse(sx, tipY + 0.5, boxW * 0.30, boxW * 0.12, 0, 0, Math.PI * 2);
@@ -4509,62 +5051,17 @@ function renderPoiCanvas(W, H, dist, now) {
       // Selection / hover glow behind pin
       if (isSel || isHov) {
         poiCtx.save();
-        traceGtaPin(poiCtx, sx, tipY + 2, boxW + 6, boxH + 6, ptrH + 1, 7);
+        if (isFree || shape === 'ro') { poiCtx.beginPath(); poiCtx.arc(sx, cy, boxH * 0.5 + 4, 0, Math.PI * 2); }
+        else traceGtaPin(poiCtx, sx, tipY + 2, boxW + 6, boxH + 6, ptrH + 1, 7);
         poiCtx.fillStyle = isSel ? 'rgba(240, 90, 148, 0.45)' : 'rgba(255, 255, 255, 0.32)';
         poiCtx.fill();
         poiCtx.restore();
       }
 
-      // Authentic GTA VI rounded-square speech-bubble map pin!
-      traceGtaPin(poiCtx, sx, tipY, boxW, boxH, ptrH, Math.max(4, sz * 0.24));
-      poiCtx.fillStyle = fill;
-      if (!IS_MOBILE_UI) {
-        poiCtx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-        poiCtx.shadowBlur = isPortal ? 10 : 4;
-        poiCtx.shadowOffsetY = 1.5;
-        poiCtx.fill();
-        poiCtx.shadowBlur = 0;
-        poiCtx.shadowOffsetY = 0;
-      } else {
-        poiCtx.fill();
-      }
-
-      poiCtx.lineWidth = isSel || isHov ? 2.1 : 1.5;
-      poiCtx.strokeStyle = isSel ? '#ffffff' : '#161822';
-      poiCtx.stroke();
-
-      // Official GTA VI dark-ink blip icon inside pin (or crisp bold step number for Portal 1..12)
-      if (isPortal && it.step) {
-        poiCtx.fillStyle = '#161822';
-        poiCtx.font = `900 ${Math.round(sz * 0.56)}px "Segoe UI", system-ui, sans-serif`;
-        poiCtx.textAlign = 'center'; poiCtx.textBaseline = 'middle';
-        poiCtx.fillText(String(it.step), sx, cy + 0.5);
-      } else {
-        const icoEntry = getIconEntry(it.ic || (cat ? cat.icon : null));
-        if (icoEntry && icoEntry.canvas) {
-          const isz = sz * 0.74;
-          poiCtx.drawImage(icoEntry.canvas, sx - isz * 0.5, cy - isz * 0.5, isz, isz);
-        }
-      }
-
-      // Authentic GTA VI tiny top-right checkmark circle when marked as found (matches in-game screenshot!)
-      if (isFound) {
-        const cx = sx + boxW * 0.44, cy2 = cy - boxH * 0.44, cr = Math.max(4.6, sz * 0.22);
-        poiCtx.beginPath();
-        poiCtx.arc(cx, cy2, cr, 0, Math.PI * 2);
-        poiCtx.fillStyle = '#161822';
-        poiCtx.fill();
-        poiCtx.lineWidth = 1.3;
-        poiCtx.strokeStyle = '#ffffff';
-        poiCtx.stroke();
-        poiCtx.beginPath();
-        poiCtx.strokeStyle = '#49e2a8';
-        poiCtx.lineWidth = 1.6;
-        poiCtx.moveTo(cx - cr * 0.42, cy2);
-        poiCtx.lineTo(cx - cr * 0.08, cy2 + cr * 0.34);
-        poiCtx.lineTo(cx + cr * 0.45, cy2 - cr * 0.34);
-        poiCtx.stroke();
-      }
+      // LM-FPS: el pin comun se dibuja una vez y despues se copia (la sombra es lo mas caro del mapa)
+      const pinP = { it, cat, fill, sz, boxW, boxH, ptrH, isSel, isHov, isPortal, isFound, shape, icon };
+      if (isSel || isHov || isPortal) paintGtaPin(poiCtx, sx, tipY, pinP);
+      else drawPinSprite(sx, tipY, pinP);
     }
     poiCtx.restore();
   }
@@ -4589,9 +5086,11 @@ function hitTestPoi(mx, my) {
 
 let downPos = null;
 renderer.domElement.addEventListener('pointerdown', e => {
+  if (window.LM_HOOKS && window.LM_HOOKS.pointer && window.LM_HOOKS.pointer('down', e)) return;
   if (e.button === 0) downPos = [e.clientX, e.clientY];
 });
 renderer.domElement.addEventListener('pointermove', e => {
+  if (window.LM_HOOKS && window.LM_HOOKS.pointer && window.LM_HOOKS.pointer('move', e)) return;
   if (e.buttons !== 0) {
     hoveredPoi = null;
     poiTooltip.style.display = 'none';
@@ -4603,10 +5102,8 @@ renderer.domElement.addEventListener('pointermove', e => {
     hoveredPoi = poi;
     renderer.domElement.style.cursor = 'pointer';
     const cat = catById.get(poi.c);
-    const icoF = poi.ic || (cat ? cat.icon : '');
+    const icoF = lmIconOf(poi, cat) || '';
     const fillT = pinFillForItem(poi, cat ? cat.color : '#f5f6fa');
-    const entT = getIconEntry(icoF);
-    const inkT = entT && !entT.hasDarkOutline ? 'filter:brightness(0) saturate(100%);' : '';
     const refX = player.hasPos ? player.x : controls.target.x;
     const refY = player.hasPos ? player.y : (-controls.target.z);
     const distM = Math.hypot(poi.x - refX, poi.y - refY);
@@ -4636,7 +5133,7 @@ renderer.domElement.addEventListener('pointermove', e => {
       ` : ''}
       <div class="tt-sub">
         <span class="tt-cat">
-          <span style="width:16px;height:16px;border-radius:4px;border:1px solid #161822;background:${fillT};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${icoF ? `<img src="${ICON_BASE}${icoF}" style="width:11px;height:11px;object-fit:contain;${inkT}">` : ''}</span>
+          ${icoF ? pinThumb(icoF, fillT, lmShapeOf(poi), 20) : ''}
           <span>${T_POI(poi.sub) || window.LEONIDA_I18N.catName(cat || { id: poi.c, name: poi.c })}</span>
         </span>
         ${foundBadge}
@@ -4661,14 +5158,21 @@ renderer.domElement.addEventListener('pointermove', e => {
   }
 });
 renderer.domElement.addEventListener('pointerup', e => {
+  if (window.LM_HOOKS && window.LM_HOOKS.pointer && window.LM_HOOKS.pointer('up', e)) return;
   if (e.button !== 0 || !downPos) return;
   const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]);
   downPos = null;
   if (moved > 5) return; // was a pan drag, not a click
   const hit = hitTestPoi(e.clientX, e.clientY);
   if (hit) {
+    closeMarkerEditor();
     openPoiCard(hit.poi);
+    return;
   }
+  if (closeMarkerEditor()) return; // el primer click afuera solo cierra el globo
+  if (typeof IS_MOBILE_UI !== 'undefined' && IS_MOBILE_UI) return; // en el celular se usa el boton
+  const p = screenToMap(e.clientX, e.clientY);
+  if (p) openMarkerEditor(p);
 });
 
 // =========================================================================
@@ -4764,7 +5268,7 @@ let lastRadarPoiId = null;
 let dismissedRadarIds = new Set();
 const RADAR_RADIUS_M = 220;
 const RADAR_PRIORITY_CATS = new Set([
-  'portal', 'perdibles', 'armas_unicas', 'veh_raros',
+  'portal', 'misterios', 'perdibles', 'armas_unicas', 'veh_raros',
   'saltos', 'saltos_base', 'secretos', 'submarino', 'pistas', 'pesca_caza', 'guaridas'
 ]);
 
@@ -4795,16 +5299,14 @@ function renderProxRadar(poi, distM) {
     return;
   }
   const cat = catById.get(poi.c) || { name: poi.c, color: '#49d1a0' };
-  const icoF = poi.ic || cat.icon;
+  const icoF = lmIconOf(poi, cat);
   const fill = pinFillForItem(poi, cat.color);
-  const ent = getIconEntry(icoF);
-  const inkCls = ent && !ent.hasDarkOutline ? ' dark-ink' : '';
   if (poi.id !== lastRadarPoiId) {
     lastRadarPoiId = poi.id;
     playSoftPing();
   }
   proxRadarEl.innerHTML = `
-    <div class="pr-ico${inkCls}" style="background:${fill}">${icoF ? `<img src="${ICON_BASE}${icoF}" alt="">` : ''}</div>
+    <div class="pr-ico">${icoF ? pinThumb(icoF, fill, lmShapeOf(poi), 34) : ''}</div>
     <div class="pr-info">
       <div class="pr-top"><span>${T('CERCA TUYO', 'NEARBY')} · ${Math.round(distM)} m</span><span>· ${window.LEONIDA_I18N.catName(cat)}</span></div>
       <div class="pr-name">${T_POI(poi.n)}</div>
@@ -4827,7 +5329,7 @@ function renderProxRadar(poi, distM) {
   };
   document.getElementById('pr-wp').onclick = () => setGameWaypoint(poi.x, poi.y, poi.z || 10, poi.n);
   document.getElementById('pr-view').onclick = () => {
-    enabledCats.add(poi.c); saveCats(); updateProgressUI();
+    lmShowPoi(poi); saveCats(); updateProgressUI();
     force2D = false;
     flyTo(poi.x, poi.y, 900, null, 0, 650);
     openPoiCard(poi);
@@ -5123,12 +5625,12 @@ function renderLivePlayer(W, H, dist, now) {
   if (!player.hasPos) return;
 
   // Smooth 60 FPS interpolation between 100ms VISE ticks
-  const lerpK = 0.24;
+  const lerpK = smoothK(0.24);
   player.dispX += (player.x - player.dispX) * lerpK;
   player.dispY += (player.y - player.dispY) * lerpK;
   player.dispZ += (player.z - player.dispZ) * lerpK;
   let dh = ((player.heading - player.dispHeading + 540) % 360) - 180;
-  player.dispHeading = (player.dispHeading + dh * 0.26 + 360) % 360;
+  player.dispHeading = (player.dispHeading + dh * smoothK(0.26) + 360) % 360;
 
   // 1) Draw glowing GPS breadcrumb trail across the 3D map
   if (showTrail && trailSegments.length) {
@@ -5442,13 +5944,7 @@ document.getElementById('act-center').onclick = () => {
   }
 };
 document.getElementById('act-marker').onclick = () => {
-  const wx = controls.target.x, wy = -controls.target.z;
-  const st = nearestStreet(wx, wy, 70);
-  const name = prompt('Nombre del marcador:', st || `Marcador ${customMarkers.length + 1}`);
-  if (!name) return;
-  customMarkers.push({ name, x: wx, y: wy });
-  saveMarkers();
-  rebuildMarkerDOM();
+  openMarkerEditor({ x: controls.target.x, y: -controls.target.z, focus: true });
 };
 document.getElementById('act-waypoint').onclick = e => {
   const wx = controls.target.x, wy = -controls.target.z;
@@ -5519,12 +6015,14 @@ searchEl.addEventListener('input', () => {
   for (const p of poiItems) {
     if (matches.length >= 24) break;
     const pN = T_POI(p.n);
-    const pD = p.d ? T_POI(p.d) : '';
+    // la descripcion de cajas y cajeros nombra locales vecinos: no cuenta para buscar
+    const pd = p.c === 'atms' || (p.c === 'cajas_fuertes' && !p.code) ? '' : (p.d || '');
+    const pD = pd ? T_POI(pd) : '';
     const pH = p.h ? T_POI(p.h) : '';
     if (
       p.n.toLowerCase().includes(q) || pN.toLowerCase().includes(q) ||
       (p.code && p.code.toLowerCase().includes(q)) ||
-      (p.d && (p.d.toLowerCase().includes(q) || pD.toLowerCase().includes(q))) ||
+      (pd && (pd.toLowerCase().includes(q) || pD.toLowerCase().includes(q))) ||
       (p.h && (p.h.toLowerCase().includes(q) || pH.toLowerCase().includes(q))) ||
       (p.r && p.r.toLowerCase().includes(q) && p.c === 'portal')
     ) {
@@ -5550,11 +6048,9 @@ searchEl.addEventListener('input', () => {
       searchRes.style.display = 'none';
       searchEl.value = m.name;
       if (m.poi) {
-        if (!enabledCats.has(m.poi.c)) {
-          enabledCats.add(m.poi.c);
-          saveCats();
-          updateProgressUI();
-        }
+        lmShowPoi(m.poi);
+        saveCats();
+        updateProgressUI();
         force2D = false;
         flyTo(m.x, m.y, m.dist, null, 0, 750);
         openPoiCard(m.poi);
@@ -5682,6 +6178,55 @@ window.addEventListener('resize', () => {
   resizePoiCanvas();
 });
 
+// =========================================================================
+// LM-FPS: dibujar solo cuando hace falta (la placa de video queda libre para el juego)
+// =========================================================================
+let perfMode = false;
+try { perfMode = localStorage.getItem('leonida_perf') === 'on'; } catch {}
+const basePixelRatio = renderer.getPixelRatio();
+function applyPerfMode() {
+  document.body.classList.toggle('lm-perf', perfMode);
+  renderer.setPixelRatio(perfMode ? Math.min(basePixelRatio, 1) * 0.8 : basePixelRatio);
+  const tg = document.getElementById('set-perf-toggle');
+  if (tg) tg.classList.toggle('on', perfMode);
+  wakeMap(400);
+}
+let awakeUntil = 0, lastDrawAt = 0, frameSteps = 1;
+const lastCamPos = new THREE.Vector3(), lastCamTarget = new THREE.Vector3();
+function wakeMap(ms) { awakeUntil = Math.max(awakeUntil, performance.now() + ms); }
+for (const ev of ['pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup', 'click', 'input', 'resize', 'focus', 'touchmove']) {
+  window.addEventListener(ev, () => wakeMap(1200), { passive: true, capture: true });
+}
+window.addEventListener('pointermove', e => wakeMap(e.buttons ? 1200 : 600), { passive: true, capture: true });
+if (IS_MOBILE_UI) { perfMode = false; document.querySelectorAll('.lm-perf-row').forEach(el => { el.style.display = 'none'; }); }
+const setPerfBtn = document.getElementById('set-perf-toggle');
+if (setPerfBtn) setPerfBtn.onclick = () => {
+  perfMode = !perfMode;
+  try { localStorage.setItem('leonida_perf', perfMode ? 'on' : 'off'); } catch {}
+  applyPerfMode();
+};
+applyPerfMode();
+
+// Suavizado igual a cualquier velocidad de cuadros (k pensado para 60 por segundo)
+const smoothK = k => 1 - Math.pow(1 - k, frameSteps);
+
+function shouldDraw(now) {
+  const focused = document.hasFocus();
+  const moving = anim || keysDown.size || now < awakeUntil || !manifest || activeFetches > 0
+    || Math.abs(targetDay - curDay) > 0.004 || Math.abs(targetDusk - curDusk) > 0.004;
+  const live = player.hasPos && player.live;
+  const decor = wpGroup.visible || [...chains.values()].some(chainLine); // adornos: solo con la ventana en uso
+  let fps;
+  if (moving) fps = focused ? (perfMode ? 60 : 0) : 30;
+  else if (live) fps = focused ? (perfMode ? 20 : 30) : (perfMode ? 10 : 20);
+  else if (decor && focused) fps = perfMode ? 10 : 20;
+  else fps = perfMode ? 2 : 4; // por si cambio algo sin avisar
+  if (fps && now - lastDrawAt < 1000 / fps - 2) return false;
+  frameSteps = Math.max(0.2, Math.min(6, (now - lastDrawAt) / 16.67));
+  lastDrawAt = now;
+  return true;
+}
+
 const _actViewBtn = document.getElementById('act-view');
 const _actViewTxt = document.getElementById('act-view-txt');
 let _lastDayCls = null;
@@ -5690,6 +6235,7 @@ let _lastCamKey = '';
 let _idleFrames = 0;
 renderer.setAnimationLoop(now => {
   if (document.hidden) return;
+  if (!IS_MOBILE_UI && !shouldDraw(now)) return;
   // Smooth flyTo animation
   if (anim) {
     const t = Math.min(1, (now - anim.t0) / anim.dur);
@@ -5722,8 +6268,8 @@ renderer.setAnimationLoop(now => {
   // Smooth live follow camera tracking when SEGUIR [G] is active
   if (followPlayer && player.hasPos && !anim) {
     const tx = player.dispX, tz = -player.dispY;
-    const dx = (tx - controls.target.x) * 0.14;
-    const dz = (tz - controls.target.z) * 0.14;
+    const dx = (tx - controls.target.x) * smoothK(0.14);
+    const dz = (tz - controls.target.z) * smoothK(0.14);
     if (Math.abs(dx) > 0.01 || Math.abs(dz) > 0.01) {
       controls.target.x += dx;
       controls.target.z += dz;
@@ -5810,8 +6356,8 @@ renderer.setAnimationLoop(now => {
   }
 
   // Smoothly animate Day / Night / Sunset map palette transition
-  curDay += (targetDay - curDay) * 0.08;
-  curDusk += (targetDusk - curDusk) * 0.08;
+  curDay += (targetDay - curDay) * smoothK(0.08);
+  curDusk += (targetDusk - curDusk) * smoothK(0.08);
   uniforms.uDay.value = curDay;
   uniforms.uDusk.value = curDusk;
   tmpOceanCol.copy(OCEAN_NIGHT).lerp(OCEAN_DAY, curDay);
@@ -5821,6 +6367,13 @@ renderer.setAnimationLoop(now => {
   uniforms.uFogColor.value.copy(tmpOceanCol);
   const isDayCls = curDay > 0.55;
   if (isDayCls !== _lastDayCls) { document.body.classList.toggle('day-mode', isDayCls); _lastDayCls = isDayCls; }
+
+  // si la camara se sigue moviendo sola (inercia, inclinacion) hay que seguir dibujando
+  if (!followPlayer) {
+    const eps = Math.max(0.01, dist * 0.00002);
+    if (lastCamPos.distanceTo(camera.position) > eps || lastCamTarget.distanceTo(controls.target) > eps) wakeMap(250);
+  }
+  lastCamPos.copy(camera.position); lastCamTarget.copy(controls.target);
 
   renderer.render(scene, camera);
 
@@ -5858,7 +6411,7 @@ renderer.setAnimationLoop(now => {
   // Project custom markers & waypoint
   if (showMarkers && markersLayer._items) {
     for (const m of markersLayer._items) {
-      projV.set(m.x, 12, -m.y).project(camera);
+      projV.set(m.x, m.h ?? 12, -m.y).project(camera);
       if (projV.z > 1 || projV.x < -1.1 || projV.x > 1.1 || projV.y < -1.1 || projV.y > 1.1) {
         m._el.style.display = 'none';
       } else {
@@ -5894,6 +6447,17 @@ renderer.setAnimationLoop(now => {
 // =========================================================================
 // 9. BOOTSTRAP DATA
 // =========================================================================
+// Merged pins keep the ids they replaced in `alias`: carry over found marks, notes and own photos
+function adoptAliases(items) {
+  let found = false, notes = false;
+  for (const p of items) for (const old of p.alias || []) {
+    photoAlias.set(p.id, [...(photoAlias.get(p.id) || []), old]);
+    if (foundSet.has(old)) { foundSet.delete(old); foundSet.add(p.id); found = true; }
+    if (userNotes[old]) { userNotes[p.id] = userNotes[p.id] || userNotes[old]; delete userNotes[old]; notes = true; }
+  }
+  if (found) saveFound();
+  if (notes) saveNotes();
+}
 async function boot() {
   const [mRes, lRes, sRes, pRes, cRes, enRes] = await Promise.all([
     fetch(DATA_BASE + 'manifest.json').then(r => r.json()),
@@ -5915,10 +6479,18 @@ async function boot() {
     poiData = pRes;
     poiItems = pRes.items;
     for (const c of pRes.categories) catById.set(c.id, c);
+    adoptAliases(poiItems);
     if (enabledCats.size === 0 && !localStorage.getItem('gtavi_cats_v2')) {
       for (const c of pRes.categories) if (c.defaultOn) enabledCats.add(c.id);
     }
     portalItems = poiItems.filter(p => p.c === 'portal').sort((a, b) => (a.step || 0) - (b.step || 0));
+    for (const p of poiItems) if (p.step) { const k = chainKey(p); if (!chains.has(k)) chains.set(k, []); chains.get(k).push(p); }
+    for (const l of chains.values()) l.sort((a, b) => a.step - b.step);
+    // quien ya usaba el mapa tiene su lista guardada: la categoria nueva se prende una sola vez
+    if (!localStorage.getItem('gtavi_mist_v1')) {
+      try { localStorage.setItem('gtavi_mist_v1', '1'); } catch {}
+      if (enabledCats.size && catById.has('misterios')) { enabledCats.add('misterios'); saveCats(); }
+    }
     preloadIcons(pRes.categories, poiItems);
     buildFilterDrawer();
   }
@@ -6116,6 +6688,8 @@ boot();
     setTimeout(() => smCheck && smCheck.click(), 120);
   };
   if (mutClose) mutClose.onclick = () => mobUpdToast && mobUpdToast.classList.remove('show');
+  const mutLater = document.getElementById('mut-later');
+  if (mutLater) mutLater.onclick = () => mobUpdToast && mobUpdToast.classList.remove('show');
 
   setTimeout(async () => {
     try {
@@ -6133,10 +6707,10 @@ boot();
       if (dataNew || apkNew) {
         syncPill && syncPill.classList.add('has-upd');
         if (mobUpdToast && mutTitle && mutDesc) {
-          mutTitle.textContent = apkNew ? T('¡Nueva versión del APK lista!', 'New APK version ready!') : T('¡Actualización disponible en GitHub!', 'Update available on GitHub!');
+          mutTitle.textContent = apkNew ? T('Nueva versión de Leonida Map', 'New Leonida Map version') : T('Actualización del mapa', 'Map update');
           mutDesc.textContent = apkNew
-            ? 'Hay un nuevo APK y datos actualizados (' + (m.pois_count || 0) + ' POIs) disponibles.'
-            : 'Hay nuevos datos, claves o mejoras de interfaz (' + (m.pois_count || 0) + ' POIs).';
+            ? T('Hay una versión nueva de la app y datos actualizados', 'A new app version and updated data are ready') + ' (' + (m.pois_count || 0) + ' POIs).'
+            : T('Hay datos, claves y fotos nuevas', 'New data, codes and photos are available') + ' (' + (m.pois_count || 0) + ' POIs).';
           mobUpdToast.classList.add('show');
         }
       }
@@ -6416,7 +6990,9 @@ boot();
     ['#sm-sync-prog', 'text', 'Sync progress PC ↔ Phone'],
     ['#set-tab-host .sm-check:nth-of-type(1) span', 'text', 'Live GTA VI GPS over Wi-Fi'],
     ['#set-tab-host .sm-check:nth-of-type(2) span', 'text', 'Ultra-Smooth Mode (saves battery / less 3D)'],
-    ['#mut-title', 'text', 'Update available!'],
+    ['#mut-title', 'text', 'Update available'],
+    ['#mut-desc', 'text', 'New data or a new version is ready to download.'],
+    ['#mut-later', 'text', 'Later'],
     ['#mut-open', 'text', 'Update'],
   ];
   const applyAndroidI18n = () => {

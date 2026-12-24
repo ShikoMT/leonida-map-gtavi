@@ -1,6 +1,6 @@
 // Arma instalador.html a partir de plantilla.html y del logo animado de la intro v2 de la página.
 const fs = require('fs'), path = require('path');
-const intro = fs.readFileSync(path.join(__dirname, '../../Leonida Map - Presentacion/intro-v2.html'), 'utf8');
+const intro = fs.readFileSync(path.join(__dirname, '../../Pagina web/intro-v2.html'), 'utf8');
 const css = intro.match(/<style>([\s\S]*?)<\/style>/)[1];
 const lockStart = intro.indexOf('<div class="lockup">');
 const lockEnd = intro.indexOf('<div class="hud-controls');

@@ -1,7 +1,7 @@
 // Aplica el rediseño (configuración, guía y logo animado al iniciar) a visor_gtavi.html.
 // Se puede correr las veces que haga falta: la primera vez reemplaza las partes viejas
 // y después solo actualiza lo que está entre las marcas LM-*.
-//   node "Extraer mapa 3D/rediseno/aplicar_rediseno.cjs"
+//   node "Datos y visor/rediseno/aplicar_rediseno.cjs"
 // Después hay que regenerar las apps (generar_ui_tauri.js y generar_ui_android.js).
 const fs = require('fs');
 const path = require('path');
@@ -9,8 +9,8 @@ const path = require('path');
 const AQUI = __dirname;
 const MODS = path.resolve(AQUI, '..', '..');
 const VISOR = path.join(AQUI, '..', 'visor_gtavi.html');
-const INTRO = path.join(MODS, 'Leonida Map - Presentacion', 'intro-v2.html');
-const ICONO_SVG = path.join(MODS, 'Leonida Map - Extras', 'marca', 'icono.svg');
+const INTRO = path.join(MODS, 'Pagina web', 'intro-v2.html');
+const ICONO_SVG = path.join(MODS, 'Extras', 'marca', 'icono.svg');
 const leer = f => fs.readFileSync(path.join(AQUI, f), 'utf8');
 
 let html = fs.readFileSync(VISOR, 'utf8');

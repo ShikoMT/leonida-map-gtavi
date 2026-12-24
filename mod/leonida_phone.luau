@@ -1,5 +1,5 @@
 -- leonida_phone.luau: app "Leonida Map" para el iFruit de GTA VI (VISE).
--- Generado por "Leonida Phone App/generar_app_telefono.js" (no editar a mano).
+-- Generado por "App Telefono/generar_app_telefono.js" (no editar a mano).
 --
 -- * Agrega el icono de Leonida Map a la pantalla de inicio del telefono.
 -- * Al tocarlo abre la app: puntos cercanos, minimapa, GPS, progreso y ajustes.
@@ -48,12 +48,24 @@ function Dg.text(str, x, y, o)
     return Draw.text(str, x, y, oo)
 end
 
-local DATA_VERSION = "5edf2ce24e2df486"
+local DATA_VERSION = "84884f0b7b007b78"
 local ICON_PATH = "leonida_map/icon.png"
 
 -- { id, es, en, r, g, b, rare }
 local CATS = {
     { "portal", "Portal de Vice City (Subestaciones)", "Vice City Portal (Substations)", 1.000, 0.361, 0.659, true, "Recorré las 12 subestaciones LPL en orden siguiendo la línea rosa. En cada una buscá el tablero eléctrico, cartel o pista del acertijo para avanzar en el misterio del Portal de Vice City.", "I went through the 12 LPL substations in order following the pink line. In each one, look for the electrical panel, sign or puzzle clue to advance in the mystery of the Vice City Portal." },
+    { "misterios", "Misterios paso a paso", "Step-by-step Mysteries", 0.561, 0.722, 1.000, true, "Misterios que se resuelven por pasos: tocá un icono para ver sus pasos numerados y la línea.", "Mysteries solved in steps: tap an icon to see its numbered steps and the line." },
+    { "cartas", "Cartas coleccionables", "Trading Cards", 1.000, 0.812, 0.337, true, "Son 480 cartas. Algunas pueden salir en más de un lugar, y 13 están dentro de cajas fuertes.", "There are 480 cards. Some can show up in more than one place, and 13 are inside safes." },
+    { "doblones", "Doblones de oro", "Gold Doubloons", 1.000, 0.827, 0.302, true, "Están bajo el agua: llevá equipo de buceo para los más profundos.", "They are underwater: bring diving gear for the deepest ones." },
+    { "listas", "Listas de reproducción únicas", "Unique Playlists", 0.780, 0.608, 1.000, true, "Listas de reproducción únicas para la radio.", "Unique playlists for the radio." },
+    { "libros", "Intercambios de libros", "Book Swaps", 0.608, 0.890, 0.561, true, "Bibliotecas de calle: se puede sacar un libro.", "Street libraries: you can take a book." },
+    { "revistas", "Revistas", "Magazines", 0.498, 0.820, 1.000, true, "Cada revista puede aparecer en 2 o 3 lugares.", "Each magazine can show up in 2 or 3 places." },
+    { "estilo", "Revistas de estilo", "Style Magazines", 1.000, 0.624, 0.420, true, "Escanealas con WAiNK para desbloquear peinados, barbas, maquillajes y tatuajes.", "Scan them with WAiNK to unlock hairstyles, beards, makeup and tattoos." },
+    { "relojes", "Relojes de lujo", "Luxury Watches", 0.910, 0.765, 0.353, true, "Están dentro de su estuche.", "They are inside their case." },
+    { "flamencos", "Flamencos con cocaína", "Cocaine Flamingos", 1.000, 0.435, 0.710, true, "Rompelos con un golpe para sacar el paquete. Hay 125: se piden 100 para el 100 % del juego.", "Break them with a hit to get the package. There are 125: you need 100 for 100% completion." },
+    { "ahol", "Grafitis de Ahol", "Ahol Street Art", 1.000, 0.812, 0.337, true, "Buscá el objeto pintado en la calle y escanealo con el teléfono. Son 112.", "Find the painted object on the street and scan it with your phone. There are 112." },
+    { "scoop_contenedor", "Contenedores SCOOP", "SCOOP Containers", 0.980, 0.800, 0.082, false, "Se abren con la Herramienta de Corte: cortá el candado. Lo que hay adentro puede cambiar.", "Open them with the Cutting Tool: cut the padlock. What is inside can change." },
+    { "scoop_cajon", "Cajones SCOOP", "SCOOP Crates", 0.788, 0.545, 0.294, false, "Son de madera: se rompen a golpes, sin herramienta.", "They are made of wood: break them with a few hits, no tool needed." },
     { "perdibles", "Perdibles por Capítulo", "Missables by Chapter", 1.000, 0.478, 0.541, true, "Ítem, arma o misión que podés perder si avanzás al siguiente capítulo o terminás la misión sin recogerlo.", "Item, weapon or mission that you can lose if you advance to the next chapter or finish the mission without collecting it." },
     { "armas_unicas", "Armas Únicas", "Unique Weapons", 0.969, 0.788, 0.282, true, "Variante de arma única del compendio de GTA VI. Guardala en tu vehículo o refugio para que no se sobrescriba.", "Single weapon variant from the GTA VI compendium. Keep it in your vehicle or shelter so it doesn't get overwritten." },
     { "saltos", "Saltos Acrobáticos", "Stunt Jumps", 0.969, 0.725, 0.333, false, "Tomá carrera con un auto rápido o moto hacia la rampa marcada y aterrizá prolijo en la zona de caída para completar el Salto Acrobático.", "Race a fast car or motorcycle towards the marked ramp and land neatly in the drop zone to complete the Stunt Jump." },
@@ -62,7 +74,7 @@ local CATS = {
     { "secretos", "Secretos y Easter Eggs", "Secrets & Easter Eggs", 0.894, 0.761, 1.000, true, "Ubicación de Easter Egg o escena oculta (ExCon). Acercate a pie y explorá bien los alrededores en busca de pistas, tallados, códigos o encuentros especiales.", "Easter Egg or hidden scene location (ExCon). Approach on foot and explore the surrounding area for clues, carvings, codes, or special encounters." },
     { "submarino", "Misterios Submarinos y Naufragios", "Underwater Mysteries & Shipwrecks", 0.486, 0.878, 0.957, true, "Llevá equipo de buceo o un sumergible para explorar estos restos bajo el mar. Revisá el fondo y el interior del naufragio buscando botín, tesoros o pistas.", "Bring scuba gear or a submersible to explore these remains under the sea. Search the bottom and interior of the shipwreck looking for loot, treasure or clues." },
     { "pistas", "Pistas, Meteoritos y Eventos", "Clues, Meteorites & Events", 0.847, 0.722, 1.000, true, "Inspeccioná la escena de cerca: según el evento podés sacar foto con Snapmatic, recoger fragmentos de meteorito (vendibles en casas de empeño) o abrir escondites.", "Inspect the scene closely: depending on the event, you can take a photo with Snapmatic, collect meteorite fragments (saleable at pawn shops) or open caches." },
-    { "cajas_fuertes", "Cajas Fuertes, Claves y Puertas", "Safes, Codes & Doors", 0.961, 0.820, 0.361, false, "Activá \" Con Clave\" para ver todas las cajas fuertes, puertas, garajes y almacenes con su código exacto. Otros códigos de notas/encargos: 3101 (Yasmani) · 6823 (nota de Jay Norris) · 4124 (casa al otro lado del callejón, arriba 3ra puerta der.) · 7869 (Tyson Kowalski) · 120113 (garaje La Vieja) · 2727 (garaje) · 0420 (código oculto).", "Activate \" With Code\" to see all safes, doors, garages and warehouses with their exact code. Other notes/order codes: 3101 (Yasmani) · 6823 (note from Jay Norris) · 4124 (house across the alley, up 3rd door on the right) · 7869 (Tyson Kowalski) · 120113 (La Vieja garage) · 2727 (garage) · 0420 (hidden code)." },
+    { "cajas_fuertes", "Cajas Fuertes, Claves y Puertas", "Safes, Codes & Doors", 0.961, 0.820, 0.361, false, "Activá \" Con Clave\" para ver las cajas fuertes, puertas y garajes con su código. Códigos del juego sin lugar exacto todavía: 3101 (encargo de Yasmani) · 2727 (garaje del Vamos, en Grayson) · 120113 (garaje de La Vieja, al oeste de Ambrosia) · 1578, 8120 y 7654 (nota de Javon y Kade).", "Turn on \" With Code\" to see safes, doors and garages with their code. Codes from the game with no exact place yet: 3101 (Yasmani's job) · 2727 (Vamos garage, in Grayson) · 120113 (La Vieja's garage, west of Ambrosia) · 1578, 8120 and 7654 (Javon and Kade's note)." },
     { "guaridas", "Guaridas y Bases Criminales", "Hideouts & Criminal Bases", 0.961, 0.545, 0.580, true, "Base controlada por una banda rival. Despejá a los enemigos o infiltrate para saquear el botín de la guarida y desbloquear su vehículo único.", "Base controlled by a rival gang. Clear out enemies or infiltrate to loot the lair's loot and unlock its unique vehicle." },
     { "veh_raros", "Vehículos Únicos (Por Método)", "Unique Vehicles (By Method)", 0.961, 0.835, 0.392, true, "Vehículo único de colección. Verificá la condición abajo: muchos requieren despejar la guarida, activar el evento ExCon/callejero o pasar en determinado horario.", "Unique collector's vehicle. Check the condition below: many require clearing the hideout, activating the ExCon/street event, or passing at a certain time." },
     { "pesca_caza", "Pesca, Caza y Legendarios", "Fishing, Hunting & Legendary", 0.596, 0.894, 0.816, true, "Llevá caña de pescar (en puntos de pesca) o rifle de caza (en reservas) para capturar especies de la zona y completar el registro de fauna.", "Bring a fishing rod (in fishing spots) or a hunting rifle (in reserves) to capture species in the area and complete the fauna record." },
@@ -74,7 +86,7 @@ local CATS = {
 -- { id, categoria, x, y, z, nombre_es, nombre_en? }
 -- Los puntos viven en scripts/lib/leonida_phone_data_N.luau (VISE limita cada archivo a 256 KB).
 local POIS = {}
-for _, part in ipairs({ require("leonida_phone_data_1"), require("leonida_phone_data_2"), require("leonida_phone_data_3"), require("leonida_phone_data_4") }) do
+for _, part in ipairs({ require("leonida_phone_data_1"), require("leonida_phone_data_2"), require("leonida_phone_data_3"), require("leonida_phone_data_4"), require("leonida_phone_data_5"), require("leonida_phone_data_6"), require("leonida_phone_data_7") }) do
     for i = 1, #part do
         POIS[#POIS + 1] = part[i]
     end
@@ -538,9 +550,12 @@ end
 -- ---------------------------------------------------------------------------
 
 local PORTAL_CI = nil
+local MIST_CI = nil
 for ci = 1, #CATS do
     if CATS[ci][1] == "portal" then
         PORTAL_CI = ci
+    elseif CATS[ci][1] == "misterios" then
+        MIST_CI = ci
     end
 end
 
@@ -569,15 +584,30 @@ local function d2_from(p, x, y)
     return dx * dx + dy * dy
 end
 
--- Paso del Portal más bajo que falta.
-local function next_portal()
-    if PORTAL_CI == nil then
+-- Lo que va por pasos: el Portal (una categoría) y cada misterio (p[12]). STEPS dice cuántos pasos tiene cada uno.
+local function chain_key(p)
+    if p[12] ~= nil then
+        return 1000 + p[12]
+    end
+    return p[2]
+end
+local STEPS = {}
+for i = 1, #POIS do
+    local p = POIS[i]
+    if p[11] ~= nil then
+        STEPS[chain_key(p)] = math.max(STEPS[chain_key(p)] or 0, p[11])
+    end
+end
+
+-- Paso más bajo que falta del Portal o de un misterio.
+local function next_step(key)
+    if key == nil then
         return nil
     end
     local best = nil
     for i = 1, #POIS do
         local p = POIS[i]
-        if p[2] == PORTAL_CI and not S.found[p[1]] and p[11] ~= nil then
+        if p[11] ~= nil and chain_key(p) == key and not S.found[p[1]] then
             if best == nil or p[11] < best[11] then
                 best = p
             end
@@ -586,16 +616,22 @@ local function next_portal()
     return best
 end
 
--- Los más cercanos sin encontrar de una categoría (el Portal, en orden de pasos).
+-- Los más cercanos sin encontrar de una categoría (el Portal, en orden; de cada misterio, el paso que sigue).
 local function nearest_in_category(ci, n)
     local list = {}
+    local nxt = {}
     for i = 1, #POIS do
         local p = POIS[i]
-        if p[2] == ci and not S.found[p[1]] then
+        if p[2] == ci and not S.found[p[1]] and p[12] ~= nil then
+            if p[11] ~= nil and nxt[p[12]] == nil then
+                nxt[p[12]] = next_step(chain_key(p))
+                list[#list + 1] = nxt[p[12]]
+            end
+        elseif p[2] == ci and not S.found[p[1]] then
             list[#list + 1] = p
         end
     end
-    if ci == PORTAL_CI then
+    if STEPS[ci] ~= nil then
         table.sort(list, function(a, b)
             return (a[11] or 99) < (b[11] or 99)
         end)
@@ -610,11 +646,14 @@ local function nearest_in_category(ci, n)
     return list
 end
 
--- El que sigue después de encontrar p: el próximo paso del Portal, o el más
+-- El que sigue después de encontrar p: el próximo paso, o el más
 -- cercano a p de su misma categoría.
 local function next_in_category(p)
-    if p[2] == PORTAL_CI then
-        return next_portal()
+    if p[12] ~= nil and p[11] == nil then
+        return nil -- lugar opcional de un misterio
+    end
+    if STEPS[chain_key(p)] ~= nil then
+        return next_step(chain_key(p))
     end
     local best, bd = nil, math.huge
     for i = 1, #POIS do
@@ -876,20 +915,46 @@ local function home_rows()
         rows[#rows + 1] = poi_row(nearest[k][1])
     end
     rows[#rows + 1] = { kind = "header", label = T("Acciones", "Actions") }
-    local portal = next_portal()
-    rows[#rows + 1] = {
-        kind = "action",
-        label = T("Ruta del Portal", "Portal route"),
-        detail = portal ~= nil and (T("Paso ", "Step ") .. tostring(portal[11] or "?") .. "/12") or T("Completa", "Done"),
-        ci = PORTAL_CI,
-        on_select = function()
-            if portal ~= nil then
-                open_detail(portal)
-            else
-                toast(T("Ya hiciste los 12 pasos del Portal", "You finished all 12 Portal steps"))
+    local function step_action(ci, label)
+        if ci == nil or STEPS[ci] == nil then
+            return
+        end
+        local nxt = next_step(ci)
+        rows[#rows + 1] = {
+            kind = "action",
+            label = label,
+            detail = nxt ~= nil and (T("Paso ", "Step ") .. tostring(nxt[11]) .. "/" .. tostring(STEPS[ci])) or T("Completa", "Done"),
+            ci = ci,
+            on_select = function()
+                if nxt ~= nil then
+                    open_detail(nxt)
+                else
+                    toast(T("Ya hiciste todos los pasos", "You finished every step"))
+                end
+            end,
+        }
+    end
+    step_action(PORTAL_CI, T("Ruta del Portal", "Portal route"))
+    if MIST_CI ~= nil then
+        local total, done = 0, 0
+        for key in pairs(STEPS) do
+            if key > 1000 then
+                total = total + 1
+                if next_step(key) == nil then
+                    done = done + 1
+                end
             end
-        end,
-    }
+        end
+        rows[#rows + 1] = {
+            kind = "action",
+            label = T("Misterios", "Mysteries"),
+            detail = tostring(done) .. "/" .. tostring(total),
+            ci = MIST_CI,
+            on_select = function()
+                open_category(MIST_CI)
+            end,
+        }
+    end
     rows[#rows + 1] = {
         kind = "action",
         label = T("Categorías", "Categories"),
@@ -1406,6 +1471,7 @@ local BLOCK = {
     0xD596CFB0, 0x771D6E13, 0x7C0162C0, 0x4CF871D0,
 }
 local CATS_PATH = "leonida_map/cats.png"
+local CATS2_PATH = "leonida_map/cats2.png" -- categorías 17 a 32
 -- ui.png: tarjeta blanca redondeada (0,0 a 512,96) e ícono de la app (0,128 a 256,384).
 -- Una tarjeta es un solo sprite (el juego muestra 360 por cuadro entre todos los scripts).
 local UI_PATH = "leonida_map/ui.png"
@@ -1509,7 +1575,8 @@ local function load_pics()
         return
     end
     pics.tried = true
-    pics.cats = Draw.picture(CATS_PATH, "leonida_cats_v2")
+    pics.cats = Draw.picture(CATS_PATH, "leonida_cats_v3")
+    pics.cats2 = Draw.picture(CATS2_PATH, "leonida_cats2_v3")
     pics.ui = Draw.picture(UI_PATH, "leonida_ui_v2")
 end
 
@@ -1522,13 +1589,20 @@ local function card(x, y, w, h, c)
     end
 end
 
--- Ícono de la categoría (del atlas de 4x4); sin atlas, un cuadrado del color del pin.
+-- Ícono de la categoría (dos hojas de 4x4); sin la hoja, un cuadrado del color del pin.
 local function cat_icon(ci, x, y, size)
-    if pics.cats ~= nil and ci ~= nil and ci >= 1 and ci <= 16 then
-        local i = ci - 1
+    local sheet = nil
+    if ci ~= nil and ci >= 1 and ci <= 32 then
+        sheet = ci <= 16 and pics.cats or pics.cats2
+        if ci > 16 and pics.cats2 == nil then
+            sheet = nil
+        end
+    end
+    if sheet ~= nil then
+        local i = (ci - 1) % 16
         local u = (i % 4) * 0.25
         local v = math.floor(i / 4) * 0.25
-        Dg.image(pics.cats, x, y, size, size, nil, { u, v, u + 0.25, v + 0.25 })
+        Dg.image(sheet, x, y, size, size, nil, { u, v, u + 0.25, v + 0.25 })
     else
         Dg.round_rect(x, y, size, size, size * 0.22, cat_rgb(ci))
     end
@@ -1883,7 +1957,7 @@ local function draw_detail_screen(W)
     local _, nh = txt(poi_name(p), cx, 356, 38, K_TEXT, { face = "bold", align = "center", wrap = W - 80 })
     local sub = {}
     if p[11] ~= nil then
-        sub[#sub + 1] = T("Paso ", "Step ") .. tostring(p[11]) .. "/12"
+        sub[#sub + 1] = T("Paso ", "Step ") .. tostring(p[11]) .. "/" .. tostring(STEPS[chain_key(p)] or "?")
     end
     if p[10] ~= nil then
         sub[#sub + 1] = p[10]

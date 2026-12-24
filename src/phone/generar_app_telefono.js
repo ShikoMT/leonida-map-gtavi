@@ -4,19 +4,20 @@ const fs = require('fs');
 const path = require('path');
 
 const RAIZ = __dirname;
-const DATA = path.join(RAIZ, '..', 'Mapa Leonida App', 'release', 'data');
+const DATA = path.join(RAIZ, '..', 'App PC', 'release', 'data');
 const SALIDA = path.join(RAIZ, 'salida');
 
-// Categorías "raras" que avisan por defecto (sin cajas fuertes, cajeros ni saltos, que son cientos).
+// Categorías "raras" que avisan por defecto (sin cajas fuertes, cajeros, SCOOP ni saltos, que son cientos).
 const RARAS = new Set([
-  'portal', 'perdibles', 'armas_unicas', 'vuelo', 'saltos_base', 'secretos', 'submarino',
+  'portal', 'misterios', 'perdibles', 'armas_unicas', 'vuelo', 'saltos_base', 'secretos', 'submarino',
   'pistas', 'guaridas', 'veh_raros', 'pesca_caza', 'arcades',
+  'cartas', 'doblones', 'listas', 'libros', 'revistas', 'estilo', 'relojes', 'flamencos', 'ahol',
 ]);
 
 const pois = JSON.parse(fs.readFileSync(path.join(DATA, 'pois.json'), 'utf8'));
 const en = JSON.parse(fs.readFileSync(path.join(DATA, 'i18n_en.json'), 'utf8'));
 // Nombres de categoría en inglés y colores de pin: se toman del visor (fuente común de las apps).
-const VISOR = fs.readFileSync(path.join(RAIZ, '..', 'Extraer mapa 3D', 'visor_gtavi.html'), 'utf8');
+const VISOR = fs.readFileSync(path.join(RAIZ, '..', 'Datos y visor', 'visor_gtavi.html'), 'utf8');
 function leerObjeto(nombre) {
   const m = new RegExp('const ' + nombre + ' = \\{([\\s\\S]*?)\\n\\};').exec(VISOR);
   const out = {};
@@ -66,12 +67,15 @@ const catLines = cats.map(c => {
 });
 
 const items = pois.items.filter(p => catIndex.has(p.c) && Number.isFinite(p.x) && Number.isFinite(p.y));
+const MIST = (pois.categories.find(c => c.id === 'misterios') || { subfilters: [] }).subfilters.map(s => s.id); // cada misterio lleva sus propios pasos
 const poiLines = items.map(p => {
-  // { id, categoria, x, y, z, nombre_es, nombre_en, descripcion_es, descripcion_en, zona, paso }
-  const nameEn = en[p.n] && en[p.n] !== p.n ? luaStr(en[p.n]) : 'nil';
+  // { id, categoria, x, y, z, nombre_es, nombre_en, descripcion_es, descripcion_en, zona, paso, misterio }
+  // en el telefono el nombre largo de los turistas se acorta, para que no se corte
+  const corto = t => p.c === 'misterios' ? t.replace(/^Turistas desaparecidos: /, 'Turistas: ').replace(/^Missing tourists: /, 'Tourists: ') : t;
+  const nameEn = en[p.n] && en[p.n] !== p.n ? luaStr(corto(en[p.n])) : 'nil';
   const dEn = p.d && en[p.d] && en[p.d] !== p.d ? luaOpt(en[p.d]) : 'nil';
   const paso = Number.isFinite(p.step) ? String(p.step) : 'nil';
-  return `    { ${luaStr(p.id)}, ${catIndex.get(p.c)}, ${num(p.x)}, ${num(p.y)}, ${num(p.z ?? 10)}, ${luaStr(p.n)}, ${nameEn}, ${luaOpt(p.d)}, ${dEn}, ${luaOpt(p.r)}, ${paso} },`;
+  return `    { ${luaStr(p.id)}, ${catIndex.get(p.c)}, ${num(p.x)}, ${num(p.y)}, ${num(p.z ?? 10)}, ${luaStr(corto(p.n))}, ${nameEn}, ${luaOpt(p.d)}, ${dEn}, ${luaOpt(p.r)}, ${paso}${p.c === 'misterios' ? ', ' + (MIST.indexOf(p.sf) + 1) : ''} },`;
 });
 
 const plantilla = fs.readFileSync(path.join(RAIZ, 'plantilla_telefono.luau'), 'utf8');

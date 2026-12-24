@@ -1,4 +1,4 @@
-// Leonida Local Server — Mini servidor local de actualizaciones, sincronización y GPS LAN
+// Servidor local — Mini servidor local de actualizaciones, sincronización y GPS LAN
 // Sirve actualizaciones locales para:
 //   - App Android (Leonida Map - Mapa Interactivo.apk + actualización rápida OTA de UI/datos/fotos)
 //   - App Escritorio Rust (Leonida Map - Mapa Interactivo.exe + actualización rápida de datos/fotos)
@@ -14,9 +14,9 @@ const crypto = require('crypto');
 const PORT = Number(process.argv[2] || process.env.LEONIDA_PORT || 8787);
 
 const ROOT_MODS = path.resolve(__dirname, '..');
-const DATA_DIR = path.join(ROOT_MODS, 'Extraer mapa 3D', 'salida', 'mapa_3d_oficial');
-const DESKTOP_EXE_RELEASE = path.join(ROOT_MODS, 'Mapa Leonida App', 'release', 'Leonida Map - Mapa Interactivo.exe');
-const DESKTOP_EXE_BUILT = path.join(ROOT_MODS, 'Mapa Leonida App', 'src-tauri', 'target', 'release', 'mapa-leonida-gtavi.exe');
+const DATA_DIR = path.join(ROOT_MODS, 'Datos y visor', 'salida', 'mapa_3d_oficial');
+const DESKTOP_EXE_RELEASE = path.join(ROOT_MODS, 'App PC', 'release', 'Leonida Map - Mapa Interactivo.exe');
+const DESKTOP_EXE_BUILT = path.join(ROOT_MODS, 'App PC', 'src-tauri', 'target', 'release', 'mapa-leonida-gtavi.exe');
 function getLatestDesktopExe() {
   const rOk = fs.existsSync(DESKTOP_EXE_RELEASE);
   const bOk = fs.existsSync(DESKTOP_EXE_BUILT);
@@ -26,9 +26,9 @@ function getLatestDesktopExe() {
   }
   return bOk ? DESKTOP_EXE_BUILT : DESKTOP_EXE_RELEASE;
 }
-const ANDROID_APK = path.join(ROOT_MODS, 'Mapa Leonida Android', 'release', 'Leonida Map - Mapa Interactivo.apk');
-const MOBILE_UI_DIR = path.join(ROOT_MODS, 'Mapa Leonida Android', 'app', 'src', 'main', 'assets', 'ui');
-const SHOWCASE_DIR = path.join(ROOT_MODS, 'Leonida Map - Presentacion');
+const ANDROID_APK = path.join(ROOT_MODS, 'App Android', 'release', 'Leonida Map - Mapa Interactivo.apk');
+const MOBILE_UI_DIR = path.join(ROOT_MODS, 'App Android', 'app', 'src', 'main', 'assets', 'ui');
+const SHOWCASE_DIR = path.join(ROOT_MODS, 'Pagina web');
 const SYNC_FILE = path.join(__dirname, 'sync_progress.json');
 const VISE_DIR = 'C:\\Games\\GTA\\vodka-win64';
 const VISE_LOG = path.join(VISE_DIR, 'vise.log');
@@ -727,7 +727,7 @@ const server = http.createServer((req, res) => {
 
   if (p === '/api/ping') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Private-Network': 'true' });
-    res.end(JSON.stringify({ ok: true, app: 'Leonida Local Server', server_url: `http://${getLanIp()}:${PORT}`, live: liveState.live, hasPos: liveState.hasPos }));
+    res.end(JSON.stringify({ ok: true, app: 'Servidor local', server_url: `http://${getLanIp()}:${PORT}`, live: liveState.live, hasPos: liveState.hasPos }));
     return;
   }
 

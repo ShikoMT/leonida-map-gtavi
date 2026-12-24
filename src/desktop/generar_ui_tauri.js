@@ -1,11 +1,14 @@
-// generar_ui_tauri.js — Toma visor_gtavi.html 1:1 y genera Mapa Leonida App/ui/index.html
+// generar_ui_tauri.js — Toma visor_gtavi.html 1:1 y genera App PC/ui/index.html
 // con Three.js offline, protocolo mapdata://, IPC nativo de Rust, persistencia en %APPDATA%
 // y el botón + modal nativo para instalar/actualizar/desinstalar el mod de VISE.
 const fs = require('fs');
 const path = require('path');
 
-const SRC = path.resolve(__dirname, '..', 'Extraer mapa 3D', 'visor_gtavi.html');
-const DST = path.join(__dirname, 'ui', 'index.html');
+const SRC = path.resolve(__dirname, '..', 'Datos y visor', 'visor_gtavi.html');
+// LEONIDA_DEV=1 genera la version DEV (con el modo desarrollador de Datos y visor/modo_dev/modo_dev.js).
+// LEONIDA_UI_OUT cambia el archivo de salida. Sin esas variables sale la interfaz publica, sin nada DEV.
+const DEV = process.env.LEONIDA_DEV === '1';
+const DST = process.env.LEONIDA_UI_OUT ? path.resolve(process.env.LEONIDA_UI_OUT) : path.join(__dirname, 'ui', 'index.html');
 
 let html = fs.readFileSync(SRC, 'utf8');
 html = html.replace('href="salida/mapa_3d_oficial/icons/leonida_logo.png"', 'href="http://mapdata.localhost/icons/leonida_logo.png"');
@@ -19,7 +22,7 @@ function mustReplace(target, replacement, label) {
 
 // Íconos de la ventana del mod y del botón Jugar
 const LM_ICONO = (() => {
-  const src = fs.readFileSync(path.resolve(__dirname, '..', 'Leonida Map - Extras', 'marca', 'icono.svg'), 'utf8').replace(/<\?xml[^>]*>\s*/, '');
+  const src = fs.readFileSync(path.resolve(__dirname, '..', 'Extras', 'marca', 'icono.svg'), 'utf8').replace(/<\?xml[^>]*>\s*/, '');
   const pre = 'lmmod-';
   return src
     .replace(/id="([^"]+)"/g, (m, id) => `id="${pre}${id}"`)
@@ -229,21 +232,6 @@ mustReplace(
     background: #ff4b91; border: 1.5px solid #120f24;
   }
   @keyframes updPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,90,148,0.5); } 50% { box-shadow: 0 0 0 6px rgba(240,90,148,0); } }
-  #upd-toast {
-    position: fixed; top: 64px; right: 16px; z-index: 88; display: none;
-    align-items: center; gap: 10px; max-width: 390px; padding: 10px 13px;
-    background: rgba(16, 13, 34, 0.97); border: 1px solid rgba(240, 90, 148, 0.72);
-    border-radius: 9px; box-shadow: 0 14px 36px rgba(0,0,0,0.68);
-  }
-  #upd-toast.show { display: flex; }
-  .ut-txt { font-size: 12px; line-height: 1.35; color: #eef2ff; flex: 1; }
-  .ut-txt b { color: #ff8dc0; display: block; font-size: 12.5px; margin-bottom: 1px; }
-  .ut-btn {
-    padding: 6px 10px; border-radius: 6px; border: 1px solid var(--accent-pink);
-    background: linear-gradient(90deg, rgba(240,90,148,0.65), rgba(73,209,160,0.45));
-    color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-  }
-  .ut-close { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 18px; cursor: pointer; padding: 0 2px; }
   #upd-modal-bg {
     position: fixed; inset: 0; z-index: 92; display: none;
     align-items: center; justify-content: center;
@@ -494,6 +482,8 @@ mustReplace(
     border-radius: 99px !important; background: rgba(14, 12, 28, .72) !important; border: 1px solid rgba(255, 255, 255, .08) !important;
     box-shadow: none !important; font-size: 10.5px !important; color: rgba(232, 224, 255, .72) !important; white-space: nowrap;
   }
+  /* Cartel de la calle: arriba a la derecha, debajo de los botones de la ventana */
+  body:not(.is-floating) #street-sign { position: fixed; right: 24px; top: 44px; font-size: 12px; padding: 4px 12px; }
   /* Botón Jugar en la barra lateral (ya no se usa) */
   #btn-play {
     color: #34d399; background: rgba(52, 211, 153, .13);
@@ -769,9 +759,13 @@ mustReplace(
       <div class="hm-url-box">
         <div>
           <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#86efac">Dirección en tu Wi-Fi</div>
-          <div class="hm-url-txt" id="hm-url">http://127.0.0.1:8787</div>
+          <div class="hm-url-txt" id="hm-url">—</div>
+          <div id="hm-url-alt" style="display:none;margin-top:4px;font-size:11px;color:rgba(215,224,248,0.75);user-select:text"></div>
         </div>
-        <button class="mm-btn-sm" id="hm-copy">Copiar</button>
+        <div style="display:flex;gap:8px;margin-left:auto;flex:none">
+          <button class="mm-btn-sm" id="hm-open" disabled>Abrir</button>
+          <button class="mm-btn-sm" id="hm-copy">Copiar</button>
+        </div>
       </div>
       <div class="mm-checks">
         <div class="mm-row"><span class="mm-row-lbl">Estado del Host Wi-Fi</span><span class="mm-badge warn" id="hm-st-run">Detenido</span></div>
@@ -787,20 +781,20 @@ mustReplace(
         <button class="mm-btn" id="hm-firewall" style="border-color:rgba(250,204,21,0.55);color:#fde68a">🛡️ Abrir puerto en Firewall</button>
       </div>
       <div class="hm-tip">
-        <b>Cómo conectar tu teléfono:</b> asegurate de estar en el mismo Wi-Fi, tocá <b>🛡️ Abrir puerto en Firewall</b> una vez, activá <b>▶ Iniciar Host Wi-Fi</b> y en el celular abrí la app Android (<b>🔄 PC → Buscar PC en Wi-Fi</b>) o entrá a la dirección de arriba desde el navegador.
+        <b>Cómo conectar tu teléfono:</b> asegurate de estar en el mismo Wi-Fi, tocá <b>🛡️ Abrir puerto en Firewall</b> una vez, activá <b>▶ Iniciar Host Wi-Fi</b> y en el celular abrí la app Android y tocá <b>🔄 PC → Buscar PC en Wi-Fi</b>.
       </div>
     </div>
   </div>
 </div>
 
 <!-- Automatic Update Notification Banner -->
-<div id="upd-toast">
-  <div class="ut-txt">
-    <b id="ut-title">🔔 ¡Actualización disponible!</b>
-    <span id="ut-desc">Hay nuevos datos o una nueva versión lista en el servidor local.</span>
+<div id="upd-toast" class="lm-upd" role="status">
+  <div class="lm-upd-h">
+    <span class="lm-upd-ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg></span>
+    <div class="lm-upd-t"><b id="ut-title">Actualización disponible</b><span id="ut-desc">Hay datos nuevos o una versión nueva lista para bajar.</span></div>
+    <button class="lm-x" id="ut-close" aria-label="Cerrar">×</button>
   </div>
-  <button class="ut-btn" id="ut-open">Actualizar</button>
-  <button class="ut-close" id="ut-close">×</button>
+  <div class="lm-upd-a"><button id="ut-later">Después</button><button class="pri" id="ut-open">Actualizar</button></div>
 </div>
 
 <!-- Loader -->`,
@@ -869,6 +863,7 @@ mustReplace(
 }
 function saveCats() {
   try { localStorage.setItem('gtavi_cats_v2', JSON.stringify([...enabledCats])); } catch {}
+  try { localStorage.setItem('gtavi_sf_off_v1', JSON.stringify([...offSf])); } catch {}
 }`,
 `let _diskSaveTimer = null;
 function scheduleDiskProgressSave() {
@@ -879,6 +874,7 @@ function scheduleDiskProgressSave() {
       const payload = JSON.stringify({
         found: [...foundSet],
         cats: [...enabledCats],
+        sfOff: [...offSf],
         markers: customMarkers,
         notes: userNotes,
         hideFound,
@@ -895,6 +891,7 @@ function saveFound() {
 }
 function saveCats() {
   try { localStorage.setItem('gtavi_cats_v2', JSON.stringify([...enabledCats])); } catch {}
+  try { localStorage.setItem('gtavi_sf_off_v1', JSON.stringify([...offSf])); } catch {}
   scheduleDiskProgressSave();
 }`,
   'appdata persistence save'
@@ -1357,8 +1354,6 @@ if (ovPill) {
   const setTabHost = document.getElementById('set-tab-host');
   const hostBody = document.querySelector('#host-modal .mm-body');
   if (setTabHost && hostBody) { setTabHost.innerHTML = ''; setTabHost.appendChild(hostBody); }
-  const setHostBtn = document.getElementById('set-tab-btn-host');
-  if (setHostBtn) setHostBtn.addEventListener('click', () => setTimeout(() => { if (typeof refreshHostStatus === 'function') refreshHostStatus(); }, 40));
 
   // Windows-specific ES / EN i18n
   const _winEsCache = new Map();
@@ -1388,13 +1383,16 @@ if (ovPill) {
     ['#set-tab-host .mm-desc', 'html', 'Enable the <b>built-in local server</b> in this app (no Node.js or extra scripts needed) to use the map, <b>live GTA VI GPS</b>, set waypoints, and sync progress from your phone on the same Wi-Fi.'],
     ['#set-tab-host .mm-path-box span', 'text', 'TCP Port:'],
     ['#hm-copy', 'text', 'Copy'],
+    ['#hm-open', 'text', 'Open'],
     ['#set-tab-host .mm-row:nth-child(1) .mm-row-lbl', 'text', 'Wi-Fi Host status'],
     ['#set-tab-host .mm-row:nth-child(2) .mm-row-lbl', 'text', 'Windows Firewall (TCP)'],
     ['#set-tab-host .mm-row:nth-child(3) .mm-row-lbl', 'text', 'Android App (.apk)'],
     ['#set-tab-host .ov-row span', 'text', 'Start Wi-Fi Host automatically on app launch'],
     ['#hm-firewall', 'text', '🛡️ Open Firewall port'],
     ['#set-tab-host .hm-tip', 'html', '<b>How to connect your phone:</b> make sure you are on the same Wi-Fi, click <b>🛡️ Open Firewall port</b> once, enable <b>▶ Start Wi-Fi Host</b>, and in the Android app tap <b>🔄 PC → Find PC on Wi-Fi</b>.'],
-    ['#ut-title', 'text', '🔔 Update available!'],
+    ['#ut-title', 'text', 'Update available'],
+    ['#ut-desc', 'text', 'New data or a new version is ready to download.'],
+    ['#ut-later', 'text', 'Later'],
     ['#ut-open', 'text', 'Update'],
   ];
   const applyTauriI18n = () => {
@@ -1584,6 +1582,8 @@ if (updPill) {
   const utClose = document.getElementById('ut-close');
   if (utOpen) utOpen.onclick = () => { updToast && updToast.classList.remove('show'); openUpdModal(); setTimeout(() => umCheck.click(), 120); };
   if (utClose) utClose.onclick = () => updToast && updToast.classList.remove('show');
+  const utLater = document.getElementById('ut-later');
+  if (utLater) utLater.onclick = () => updToast && updToast.classList.remove('show');
 
   setTimeout(async () => {
     if (!IS_TAURI) return;
@@ -1601,10 +1601,10 @@ if (updPill) {
       if (dataNew || exeNew || (m.data_version && locVer === 'Local')) {
         updPill.classList.add('has-upd');
         if (updToast && utTitle && utDesc) {
-          utTitle.textContent = exeNew ? '🔔 ¡Nueva versión de Leonida Map!' : '🔔 ¡Actualización de mapa disponible!';
+          utTitle.textContent = exeNew ? T('Nueva versión de Leonida Map', 'New Leonida Map version') : T('Actualización del mapa', 'Map update');
           utDesc.textContent = exeNew
-            ? 'Hay un nuevo .exe y datos actualizados (' + (m.pois_count || 0) + ' POIs) listos para descargar.'
-            : 'Hay nuevos datos/claves/fotos disponibles (' + (m.pois_count || 0) + ' POIs · v' + String(m.data_version).slice(0, 8) + ').';
+            ? T('Hay una versión nueva del programa y datos actualizados', 'A new app version and updated data are ready') + ' (' + (m.pois_count || 0) + ' POIs).'
+            : T('Hay datos, claves y fotos nuevas', 'New data, codes and photos are available') + ' (' + (m.pois_count || 0) + ' POIs).';
           updToast.classList.add('show');
         }
       }
@@ -1622,6 +1622,7 @@ const hmHostClose = document.getElementById('hm-host-close');
 const hmPort = document.getElementById('hm-port');
 const hmToggle = document.getElementById('hm-toggle');
 const hmUrl = document.getElementById('hm-url');
+const hmUrlAlt = document.getElementById('hm-url-alt');
 const hmCopy = document.getElementById('hm-copy');
 const hmStRun = document.getElementById('hm-st-run');
 const hmStFw = document.getElementById('hm-st-fw');
@@ -1630,7 +1631,9 @@ const hmAutostart = document.getElementById('hm-autostart');
 const hmFirewall = document.getElementById('hm-firewall');
 const hmMsg = document.getElementById('hm-msg');
 
-if (hostPill && hostModalBg) {
+// El boton de la barra (#host-pill) ya no existe: el panel vive en Configuracion y no puede depender de el.
+if (hmToggle) {
+  const HT = (es, en) => (window.LEONIDA_I18N && window.LEONIDA_I18N.isEn() ? en : es);
   let curHost = null;
   const setHmMsg = (txt, isErr = false) => {
     if (!hmMsg) return;
@@ -1639,38 +1642,64 @@ if (hostPill && hostModalBg) {
     hmMsg.textContent = txt;
     hmMsg.classList.toggle('err', isErr);
   };
+  // Los mensajes de la app vienen en espanol: aca van en el idioma elegido
+  const hostErr = e => {
+    const t = String(e), pt = (t.match(/puerto (\\d+)/) || [])[1] || '';
+    if (/No se pudo abrir el puerto/.test(t)) return HT(t, 'Could not open port ' + pt + '. Another program may be using it: try another port, such as 8790. ' + ((t.match(/\\(os error \\d+\\)/) || [''])[0]));
+    if (/Cancelaste el permiso/.test(t)) return HT(t, 'Administrator permission was cancelled, or Windows could not add the rule.');
+    if (/Elegí un puerto/.test(t)) return HT(t, 'Choose a port between 1024 and 65535 (recommended: 8787).');
+    if (/diálogo de administrador/.test(t)) return HT(t, 'Could not open the Windows administrator prompt.');
+    return HT('No se pudo completar: ', 'Something went wrong: ') + t;
+  };
+  const hostMsg = st => {
+    if (/Firewall/.test(st.message)) return st.firewallOpen ? HT(st.message, 'TCP port ' + st.port + ' is open in Windows Firewall.') : HT(st.message, 'The firewall rule could not be confirmed. You can still start the host.');
+    return HT(st.message, st.running ? 'Wi-Fi host running on port ' + st.port + '. Ready to connect your phone.' : 'Wi-Fi host stopped.');
+  };
   const renderHostStatus = (st, err) => {
     if (st) {
       curHost = st;
-      hostPill.classList.toggle('is-on', !!st.running);
+      if (hostPill) hostPill.classList.toggle('is-on', !!st.running);
       if (hostPillTxt) hostPillTxt.textContent = st.running ? 'HOST ON' : 'CELU';
       if (hmPort && document.activeElement !== hmPort) hmPort.value = st.port || 8787;
+      const btnAbrir = document.getElementById('hm-open');
+      if (btnAbrir) btnAbrir.disabled = !st.running;
       if (hmUrl) hmUrl.textContent = st.serverUrl || ('http://' + st.lanIp + ':' + st.port);
+      const otras = (st.lanIps || []).filter(ip => ip !== st.lanIp);
+      if (hmUrlAlt) {
+        hmUrlAlt.style.display = st.lanIp === '127.0.0.1' || otras.length ? 'block' : 'none';
+        hmUrlAlt.textContent = st.lanIp === '127.0.0.1'
+          ? HT('No encontramos una red. Conectá la PC al router y volvé a abrir esta pestaña.', 'No network found. Connect the PC to your router and reopen this tab.')
+          : HT('Si esa no conecta, probá: ', 'If that one does not connect, try: ') + otras.map(ip => 'http://' + ip + ':' + st.port).join('  ·  ');
+      }
       if (hmAutostart) hmAutostart.checked = !!st.autoStart;
       if (hmToggle) {
-        hmToggle.textContent = st.running ? '⏹ Detener Host Wi-Fi' : '▶ Iniciar Host Wi-Fi';
+        hmToggle.textContent = st.running ? HT('⏹ Detener Host Wi-Fi', '⏹ Stop Wi-Fi Host') : HT('▶ Iniciar Host Wi-Fi', '▶ Start Wi-Fi Host');
         hmToggle.className = st.running ? 'mm-btn danger' : 'mm-btn install';
       }
       if (hmStRun) {
-        hmStRun.textContent = st.running ? ('✓ Activo (:' + st.port + ')') : 'Detenido';
+        hmStRun.textContent = st.running ? (HT('✓ Activo (:', '✓ Running (:') + st.port + ')') : HT('Detenido', 'Stopped');
         hmStRun.className = 'mm-badge ' + (st.running ? 'ok' : 'warn');
       }
       if (hmStFw) {
-        hmStFw.textContent = st.firewallOpen ? '✓ Puerto abierto' : '⚠ Pendiente (tocá abajo)';
+        hmStFw.textContent = st.firewallOpen ? HT('✓ Puerto abierto', '✓ Port open') : HT('⚠ Sin regla propia (tocá abajo)', '⚠ No app rule (click below)');
         hmStFw.className = 'mm-badge ' + (st.firewallOpen ? 'ok' : 'warn');
       }
       if (hmStApk) {
-        hmStApk.textContent = st.hasApk ? '✓ Lista en /download/android' : 'Opcional (usá /mobile en navegador)';
+        hmStApk.textContent = st.hasApk ? HT('✓ Lista en /download/android', '✓ Ready at /download/android') : HT('No está en esta PC', 'Not on this PC');
         hmStApk.className = 'mm-badge ' + (st.hasApk ? 'ok' : 'warn');
       }
     }
-    if (err) setHmMsg(err, true);
-    else if (st && st.message) setHmMsg(st.message, false);
+    if (err) setHmMsg(hostErr(err), true);
+    else if (st && st.message) setHmMsg(hostMsg(st), false);
   };
   const refreshHostStatus = async () => {
     if (!IS_TAURI) return;
-    try { renderHostStatus(await tauriInvoke('get_host_status')); } catch {}
+    try { renderHostStatus(await tauriInvoke('get_host_status')); } catch (e) { renderHostStatus(null, String(e)); }
   };
+  // al abrir la pestana de Configuracion, estado y direccion al dia
+  const hostTabBtn = document.getElementById('set-tab-btn-host');
+  if (hostTabBtn) hostTabBtn.addEventListener('click', () => { setHmMsg(''); refreshHostStatus(); });
+  if (window.LEONIDA_I18N) window.LEONIDA_I18N.onChange(() => { if (curHost) renderHostStatus({ ...curHost, message: null }); });
   if (hostPill) {
     hostPill.onclick = () => {
       setHmMsg('');
@@ -1680,10 +1709,15 @@ if (hostPill && hostModalBg) {
   }
   if (hmHostClose && hostModalBg) hmHostClose.onclick = () => hostModalBg.classList.remove('open');
   if (hostModalBg) hostModalBg.onclick = e => { if (e.target === hostModalBg) hostModalBg.classList.remove('open'); };
+  // Abre la página del host en el navegador de la PC
+  const hmOpen = document.getElementById('hm-open');
+  if (hmOpen) hmOpen.onclick = () => {
+    if (curHost && curHost.running) tauriInvoke('open_external_url', { url: hmUrl.textContent }).catch(e => setHmMsg(String(e), true));
+  };
   hmCopy.onclick = () => {
     const u = hmUrl ? hmUrl.textContent : '';
     try { navigator.clipboard && navigator.clipboard.writeText(u); } catch {}
-    showWpToast('📋 Dirección copiada: ' + u, 'ok');
+    showWpToast(HT('Dirección copiada: ', 'Address copied: ') + u, 'ok');
   };
   hmToggle.onclick = async () => {
     if (!IS_TAURI) return;
@@ -1707,7 +1741,7 @@ if (hostPill && hostModalBg) {
   hmFirewall.onclick = async () => {
     if (!IS_TAURI) return;
     const port = parseInt(hmPort.value || '8787', 10) || 8787;
-    setHmMsg('Abriendo permiso de administrador de Windows para permitir el puerto TCP ' + port + '...');
+    setHmMsg(HT('Aceptá el permiso de administrador de Windows para abrir el puerto TCP ', 'Accept the Windows administrator prompt to open TCP port ') + port + '...');
     try {
       const st = await tauriInvoke('open_firewall_port', { port });
       renderHostStatus(st);
@@ -1799,6 +1833,7 @@ mustReplace(
         const saved = JSON.parse(savedRaw);
         if (Array.isArray(saved.found)) { foundSet.clear(); for (const x of saved.found) foundSet.add(x); }
         if (Array.isArray(saved.cats) && saved.cats.length) { enabledCats.clear(); for (const x of saved.cats) enabledCats.add(x); }
+        if (Array.isArray(saved.sfOff)) { offSf.clear(); for (const x of saved.sfOff) offSf.add(x); }
         if (Array.isArray(saved.markers)) { customMarkers.length = 0; for (const m of saved.markers) customMarkers.push(m); }
         if (saved.notes && typeof saved.notes === 'object') { userNotes = { ...userNotes, ...saved.notes }; }
         if (typeof saved.hideFound === 'boolean') setHideFound(saved.hideFound, false);
@@ -1809,7 +1844,30 @@ mustReplace(
   'boot load_progress'
 );
 
-html = require(path.resolve(__dirname, '..', 'Extraer mapa 3D', 'rediseno', 'sin_emojis.cjs'))(html); // estilo minimalista sin emojis
+html = require(path.resolve(__dirname, '..', 'Datos y visor', 'rediseno', 'sin_emojis.cjs'))(html); // estilo minimalista sin emojis
 html = require('./barra_ventana.cjs')(html); // barra de título integrada (minimizar, maximizar, cerrar)
+const DEV_MARK = '<!--@@LEONIDA_DEV@@-->';
+if (DEV) {
+  const devJs = fs.readFileSync(path.resolve(__dirname, '..', 'Datos y visor', 'modo_dev', 'modo_dev.js'), 'utf8')
+    .replace('/*@@CAPAS_DEV@@*/null', () => { // capas que solo ve la version DEV
+      const f = path.resolve(__dirname, '..', 'Datos y visor', 'modo_dev', 'capas_dev.json');
+      return fs.existsSync(f) ? JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8'))).replace(/</g, '\\u003c') : 'null';
+    });
+  const mod = html.indexOf('<script type="module">');
+  const end = mod < 0 ? -1 : html.indexOf('</script>', mod);
+  if (end < 0) throw new Error('No se encontro el script principal para insertar el modo desarrollador');
+  html = html.slice(0, end) + '\n' + devJs + '\n' + html.slice(end);
+  html = html.replace(/<title>([^<]*)<\/title>/, '<title>$1 DEV</title>') ;
+  html = DEV_MARK + '\n' + html;
+} else if (html.includes(DEV_MARK) || /LM_HOOKS\s*=|dev_save_pin|modo_dev|dev_scoop_/.test(html)) {
+  throw new Error('La interfaz publica quedo con codigo del modo desarrollador. No se genera.');
+}
+if (DEV && path.resolve(DST) === path.join(__dirname, 'ui', 'index.html') && !process.env.LEONIDA_DEV_BUILD) {
+  throw new Error('La interfaz DEV no se escribe en ui/index.html salvo al compilar la version DEV (compilar_dev.js).');
+}
+fs.mkdirSync(path.dirname(DST), { recursive: true });
+// Número de versión al lado de las coordenadas (sale de tauri.conf.json)
+const VERSION_APP = JSON.parse(fs.readFileSync(path.join(__dirname, 'src-tauri', 'tauri.conf.json'), 'utf8')).version;
+mustReplace('</head>', `<style>#coords-bar::after { content: ' · v${VERSION_APP}'; }</style>\n</head>`, 'version junto a las coordenadas');
 fs.writeFileSync(DST, html, 'utf8');
 console.log('Generated 1:1 Tauri UI at:', DST, 'size:', html.length, 'bytes');

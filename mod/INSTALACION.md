@@ -54,7 +54,7 @@ Una app **Leonida Map** dentro del iFruit del personaje: secretos cerca tuyo, GP
 - **Manual:** copiá a `<Tu carpeta de GTA VI>\vodka-win64\scripts\`:
   - `leonida_phone.luau`
   - la carpeta `lib\` (los `leonida_phone_data_*.luau`)
-  - la carpeta `leonida_map\` (`icon.png`, `cats.png`, `ui.png`), y dentro de ella copiá `C:\Windows\Fonts\segoeui.ttf` como `fuente.ttf` y `segoeuib.ttf` como `fuente_bold.ttf`.
+  - la carpeta `leonida_map\` (`icon.png`, `cats.png`, `cats2.png`, `ui.png`), y dentro de ella copiá `C:\Windows\Fonts\segoeui.ttf` como `fuente.ttf` y `segoeuib.ttf` como `fuente_bold.ttf`.
 - **En el juego:** abrí el teléfono y buscá el ícono **Leonida Map**. Si no aparece, reiniciá el juego una vez.
 - **Avisos:** en **Ajustes** del teléfono, **Avisos** se puede poner en Sutiles, Del juego o Apagados.
 

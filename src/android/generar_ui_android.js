@@ -1,14 +1,14 @@
 // generar_ui_android.js — Genera la interfaz móvil 100% adaptada para Android
-// desde visor_gtavi.html -> Mapa Leonida Android/app/src/main/assets/ui/index.html
+// desde visor_gtavi.html -> App Android/app/src/main/assets/ui/index.html
 // Incluye: diseño responsive táctil, tarjeta bottom-sheet, gestos 3D, selector táctil de condados,
 // puente con LeonidaAndroid (actualizador local OTA + instalador APK + fotos offline) y sync LAN.
 const fs = require('fs');
 const path = require('path');
 
 const ROOT_MODS = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT_MODS, 'Extraer mapa 3D', 'visor_gtavi.html');
+const SRC = path.join(ROOT_MODS, 'Datos y visor', 'visor_gtavi.html');
 const OUT_DIR = path.join(__dirname, 'app', 'src', 'main', 'assets', 'ui');
-const VENDOR_SRC = path.join(ROOT_MODS, 'Mapa Leonida App', 'ui', 'vendor');
+const VENDOR_SRC = path.join(ROOT_MODS, 'App PC', 'ui', 'vendor');
 const DST = path.join(OUT_DIR, 'index.html');
 
 fs.mkdirSync(path.join(OUT_DIR, 'vendor'), { recursive: true });
@@ -16,7 +16,7 @@ for (const vf of ['three.module.js', 'MapControls.js', 'OrbitControls.js']) {
   const s = path.join(VENDOR_SRC, vf);
   if (fs.existsSync(s)) fs.copyFileSync(s, path.join(OUT_DIR, 'vendor', vf));
 }
-const DATA_VER_SRC = path.join(ROOT_MODS, 'Mapa Leonida App', 'release', 'data', 'data_version.txt');
+const DATA_VER_SRC = path.join(ROOT_MODS, 'App PC', 'release', 'data', 'data_version.txt');
 const DATA_VER_DST = path.join(__dirname, 'app', 'src', 'main', 'assets', 'data', 'data_version.txt');
 if (fs.existsSync(DATA_VER_SRC)) {
   fs.mkdirSync(path.dirname(DATA_VER_DST), { recursive: true });
@@ -81,22 +81,6 @@ mustReplace(
     background: #ff4b91; border: 1.5px solid #120f24;
   }
   @keyframes pulseUpd { 0%,100% { box-shadow: 0 0 0 0 rgba(240,90,148,0.45); } 50% { box-shadow: 0 0 0 6px rgba(240,90,148,0); } }
-  #mob-upd-toast {
-    position: fixed; left: 10px; right: 10px; top: calc(96px + env(safe-area-inset-top, 0px));
-    z-index: 82; display: none; align-items: center; gap: 9px;
-    padding: 10px 12px; border-radius: 10px;
-    background: rgba(16, 13, 34, 0.98); border: 1px solid rgba(240, 90, 148, 0.78);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.72);
-  }
-  #mob-upd-toast.show { display: flex; }
-  .mut-txt { flex: 1; font-size: 12px; line-height: 1.3; color: #eef2ff; }
-  .mut-txt b { display: block; color: #ff8dc0; font-size: 12.5px; margin-bottom: 1px; }
-  .mut-btn {
-    padding: 7px 10px; border-radius: 7px; border: 1px solid var(--accent-pink);
-    background: linear-gradient(90deg, rgba(240,90,148,0.65), rgba(73,209,160,0.45));
-    color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-  }
-  .mut-close { background: none; border: none; color: rgba(255,255,255,0.65); font-size: 20px; padding: 0 2px; cursor: pointer; }
 
   #mob-menu-btn {
     display: none; align-items: center; justify-content: center;
@@ -254,6 +238,7 @@ mustReplace(
     .hm-keys { grid-template-columns: 1fr !important; }
     .ic-body { padding: 9px 13px 12px !important; gap: 7px !important; display: flex; flex-direction: column; }
     .ic-user-box { order: -1; margin-top: 0 !important; }
+    .ic-chain ~ .ic-user-box { order: 0; } /* en los pasos, primero lo que hay que hacer */
     .ic-cat-row { order: -3; }
     .ic-miss-banner, .ic-vm-banner { order: -2; }
     .ic-photo-img { max-height: 138px !important; }
@@ -394,13 +379,13 @@ mustReplace(
   </div>
 </div>
 
-<div id="mob-upd-toast">
-  <div class="mut-txt">
-    <b id="mut-title">🔔 ¡Actualización disponible!</b>
-    <span id="mut-desc">Hay nuevos datos o una nueva versión lista en tu PC.</span>
+<div id="mob-upd-toast" class="lm-upd" role="status">
+  <div class="lm-upd-h">
+    <span class="lm-upd-ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg></span>
+    <div class="lm-upd-t"><b id="mut-title">Actualización disponible</b><span id="mut-desc">Hay datos nuevos o una versión nueva lista para bajar.</span></div>
+    <button class="lm-x" id="mut-close" aria-label="Cerrar">×</button>
   </div>
-  <button class="mut-btn" id="mut-open">Actualizar</button>
-  <button class="mut-close" id="mut-close">×</button>
+  <div class="lm-upd-a"><button id="mut-later">Después</button><button class="pri" id="mut-open">Actualizar</button></div>
 </div>
 
 <!-- Loader -->`,
@@ -521,25 +506,22 @@ mustReplace(
 );
 
 mustReplace(
-`      poiCtx.fillStyle = fill;
-      poiCtx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-      poiCtx.shadowBlur = isPortal ? 10 : 4;
-      poiCtx.shadowOffsetY = 1.5;
-      poiCtx.fill();
-      poiCtx.shadowBlur = 0;
-      poiCtx.shadowOffsetY = 0;`,
-`      poiCtx.fillStyle = fill;
-      if (!IS_MOBILE_UI) {
-        poiCtx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-        poiCtx.shadowBlur = isPortal ? 10 : 4;
-        poiCtx.shadowOffsetY = 1.5;
-        poiCtx.fill();
-        poiCtx.shadowBlur = 0;
-        poiCtx.shadowOffsetY = 0;
-      } else {
-        poiCtx.fill();
-      }`,
+`  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';`,
+`  ctx.shadowColor = IS_MOBILE_UI ? 'transparent' : 'rgba(0, 0, 0, 0.55)';`,
   'mobile disable per-pin shadowBlur'
+);
+
+// El celular ya tiene su propio ahorro de cuadros y su modo rapido: no se usan los de PC (LM-FPS)
+mustReplace(
+`  if (!shouldDraw(now)) return;`,
+`  if (!IS_MOBILE_UI && !shouldDraw(now)) return;`,
+  'mobile skips desktop frame limiter'
+);
+mustReplace(
+`const setPerfBtn = document.getElementById('set-perf-toggle');`,
+`if (IS_MOBILE_UI) { perfMode = false; document.querySelectorAll('.lm-perf-row').forEach(el => { el.style.display = 'none'; }); }
+const setPerfBtn = document.getElementById('set-perf-toggle');`,
+  'mobile hides desktop performance row'
 );
 
 // Mobile streaming budget (avoid stalling main thread decoding 10 chunks or rendering 16km of distant buildings!)
@@ -1028,6 +1010,8 @@ mustReplace(
     setTimeout(() => smCheck && smCheck.click(), 120);
   };
   if (mutClose) mutClose.onclick = () => mobUpdToast && mobUpdToast.classList.remove('show');
+  const mutLater = document.getElementById('mut-later');
+  if (mutLater) mutLater.onclick = () => mobUpdToast && mobUpdToast.classList.remove('show');
 
   setTimeout(async () => {
     try {
@@ -1045,10 +1029,10 @@ mustReplace(
       if (dataNew || apkNew) {
         syncPill && syncPill.classList.add('has-upd');
         if (mobUpdToast && mutTitle && mutDesc) {
-          mutTitle.textContent = apkNew ? '🔔 ¡Nueva versión del APK lista!' : '🔔 ¡Actualización disponible en GitHub!';
+          mutTitle.textContent = apkNew ? T('Nueva versión de Leonida Map', 'New Leonida Map version') : T('Actualización del mapa', 'Map update');
           mutDesc.textContent = apkNew
-            ? 'Hay un nuevo APK y datos actualizados (' + (m.pois_count || 0) + ' POIs) disponibles.'
-            : 'Hay nuevos datos, claves o mejoras de interfaz (' + (m.pois_count || 0) + ' POIs).';
+            ? T('Hay una versión nueva de la app y datos actualizados', 'A new app version and updated data are ready') + ' (' + (m.pois_count || 0) + ' POIs).'
+            : T('Hay datos, claves y fotos nuevas', 'New data, codes and photos are available') + ' (' + (m.pois_count || 0) + ' POIs).';
           mobUpdToast.classList.add('show');
         }
       }
@@ -1328,7 +1312,9 @@ mustReplace(
     ['#sm-sync-prog', 'text', '☁️ Sync progress PC ↔ Phone'],
     ['#set-tab-host .sm-check:nth-of-type(1) span', 'text', '📡 Live GTA VI GPS over Wi-Fi'],
     ['#set-tab-host .sm-check:nth-of-type(2) span', 'text', '⚡ Ultra-Smooth Mode (saves battery / less 3D)'],
-    ['#mut-title', 'text', '🔔 Update available!'],
+    ['#mut-title', 'text', 'Update available'],
+    ['#mut-desc', 'text', 'New data or a new version is ready to download.'],
+    ['#mut-later', 'text', 'Later'],
     ['#mut-open', 'text', 'Update'],
   ];
   const applyAndroidI18n = () => {
@@ -1355,6 +1341,6 @@ mustReplace(
   'mobile & sync script'
 );
 
-html = require(path.resolve(__dirname, '..', 'Extraer mapa 3D', 'rediseno', 'sin_emojis.cjs'))(html); // estilo minimalista sin emojis
+html = require(path.resolve(__dirname, '..', 'Datos y visor', 'rediseno', 'sin_emojis.cjs'))(html); // estilo minimalista sin emojis
 fs.writeFileSync(DST, html, 'utf8');
 console.log('Generated Android Mobile UI:', DST, 'size:', Buffer.byteLength(html, 'utf8'), 'bytes');

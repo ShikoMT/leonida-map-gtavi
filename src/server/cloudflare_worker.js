@@ -167,7 +167,7 @@ export default {
       return new Response(
         JSON.stringify({
           ok: true,
-          app: 'Leonida Cloud Updater (GitHub + Cloudflare)',
+          app: 'Publicacion (GitHub + Cloudflare)',
           cloud: true,
           server_url: url.origin,
         }),

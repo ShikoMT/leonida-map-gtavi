@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leonida Map · Host Wi-Fi</title>
+<link rel="icon" type="image/png" href="/data/icons/leonida_logo.png">
+<style>
+/* Mismo estilo que la ventana de Configuración (Datos y visor/rediseno/estilos.css) */
+:root{--pink:#ff4f9a;--violet:#a855f7;--muted:rgba(232,224,255,.66);--line:rgba(255,255,255,.09);--ui:'Montserrat','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;--sys:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:grid;place-items:center;padding:24px 16px;color:#fff;font-family:var(--ui);background:radial-gradient(60% 50% at 50% 0%,#2a1450,transparent 75%),#0b0618}
+.win{position:relative;width:min(560px,100%);border-radius:14px;overflow:hidden;background:rgba(16,10,34,.86);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.win::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 40% at 50% 0%,rgba(255,79,154,.16),transparent 70%),radial-gradient(35% 30% at 15% 5%,rgba(168,85,247,.14),transparent 70%)}
+.win>*{position:relative}
+.head{display:flex;align-items:center;gap:12px;padding:18px 20px 14px}
+.ico{flex:none;filter:drop-shadow(0 0 10px rgba(255,79,154,.45))}
+.ico svg{width:30px;height:auto;display:block}
+h1{font-size:17px;font-weight:900;line-height:1.2}
+.sub{display:block;font:600 11.5px var(--sys);color:var(--muted);margin-top:1px}
+.seg{margin-left:auto;display:flex;gap:4px;padding:4px;border-radius:11px;background:rgba(0,0,0,.28);box-shadow:0 0 0 1px var(--line) inset}
+.seg button{padding:7px 12px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.62);font:700 12px var(--ui);cursor:pointer}
+.seg button.on{color:#fff;background:linear-gradient(100deg,rgba(255,79,154,.9),rgba(217,70,239,.85) 60%,rgba(168,85,247,.9))}
+.body{padding:6px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.url{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 14px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.url small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#86efac}
+.url span{font:600 13.5px 'Cascadia Mono',Consolas,monospace;color:#c4f5df;word-break:break-all}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:10px 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:700 12.5px var(--ui);text-decoration:none}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.pri{border:0;background:linear-gradient(100deg,var(--pink),#d946ef 60%,var(--violet));box-shadow:0 8px 22px rgba(255,79,154,.32)}
+svg.i{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rows{border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:11px 14px;font:600 12.5px var(--sys);color:rgba(255,255,255,.9)}
+.row+.row{border-top:1px solid var(--line)}
+.row svg{color:#ff9cc8}
+.row b{margin-left:auto;text-align:right;font-weight:700;color:#fff}
+.row.t{background:rgba(255,255,255,.03);font:800 13px var(--ui)}
+.badge{margin-left:auto;padding:4px 10px;border-radius:99px;font:700 11px var(--sys);white-space:nowrap;background:rgba(255,255,255,.08);color:rgba(255,255,255,.78);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset}
+.badge.ok{background:rgba(52,211,153,.15);color:#6ee7b7;box-shadow:0 0 0 1px rgba(52,211,153,.35) inset}
+.tip{padding:12px 14px;border-radius:12px;border:1px solid rgba(255,120,190,.3);background:linear-gradient(135deg,rgba(255,79,154,.12),rgba(168,85,247,.10));font:500 12.5px/1.5 var(--sys);color:rgba(255,255,255,.85)}
+.tip ol{padding-left:18px;margin-top:4px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-top:1px solid var(--line);background:rgba(0,0,0,.15);font:600 11.5px var(--sys);color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="win">
+  <div class="head">
+    <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 175.45 229.93">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#Degradado_sin_nombre_70);
+      }
+
+      .cls-1, .cls-2 {
+        mix-blend-mode: multiply;
+        opacity: .4;
+      }
+
+      .cls-3 {
+        fill: url(#Degradado_sin_nombre_104);
+      }
+
+      .cls-4 {
+        isolation: isolate;
+      }
+
+      .cls-5 {
+        fill: #ffc950;
+      }
+
+      .cls-6 {
+        fill: url(#Degradado_sin_nombre_27);
+      }
+
+      .cls-2 {
+        fill: url(#Degradado_sin_nombre_70-2);
+      }
+    </style>
+    <radialGradient id="Degradado_sin_nombre_104" data-name="Degradado sin nombre 104" cx="87.72" cy="114.96" fx="87.72" fy="114.96" r="149.9" gradientTransform="translate(0 21.67) scale(1 .81)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#59217f"/>
+      <stop offset=".35" stop-color="#5d2483"/>
+      <stop offset=".72" stop-color="#692d90"/>
+      <stop offset="1" stop-color="#78389f"/>
+    </radialGradient>
+    <linearGradient id="Degradado_sin_nombre_27" data-name="Degradado sin nombre 27" x1="87.72" y1="220.4" x2="87.72" y2="8.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdb46d"/>
+      <stop offset=".1" stop-color="#fbb06d"/>
+      <stop offset=".18" stop-color="#f8a670"/>
+      <stop offset=".26" stop-color="#f39575"/>
+      <stop offset=".33" stop-color="#eb7d7c"/>
+      <stop offset=".38" stop-color="#e46583"/>
+      <stop offset=".66" stop-color="#935091"/>
+      <stop offset=".89" stop-color="#59419b"/>
+      <stop offset="1" stop-color="#433ca0"/>
+    </linearGradient>
+    <linearGradient id="Degradado_sin_nombre_70" data-name="Degradado sin nombre 70" x1="44.98" y1="86.81" x2="50.44" y2="223.79" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b378f"/>
+      <stop offset=".17" stop-color="#5f398d"/>
+      <stop offset=".36" stop-color="#6c428a"/>
+      <stop offset=".56" stop-color="#814f84"/>
+      <stop offset=".75" stop-color="#a0637b"/>
+      <stop offset=".95" stop-color="#c67b70"/>
+      <stop offset=".97" stop-color="#ca7e70"/>
+    </linearGradient>
+    <linearGradient id="Degradado_sin_nombre_70-2" data-name="Degradado sin nombre 70" x1="128.64" y1="83.47" x2="134.1" y2="220.45" xlink:href="#Degradado_sin_nombre_70"/>
+  </defs>
+  <g class="cls-4">
+    <g id="Capa_2" data-name="Capa 2">
+      <g id="Capa_3" data-name="Capa 3">
+        <path class="cls-3" d="M87.72,0C39.35,0,0,39.35,0,87.72c0,8.14,1.12,16.22,3.31,23.93.1.38.22.77.36,1.25,1.35,4.12,3.05,8.5,5.07,13.02,12.59,28.36,36.99,62.16,72.54,100.47l1.12,1.21c2.88,3.1,7.77,3.1,10.65,0l1.13-1.21c35.51-38.28,59.91-72.07,72.54-100.47l.02-.06c1.97-4.4,3.63-8.68,4.95-12.7l.07-.22c.14-.42.27-.84.38-1.27,2.2-7.75,3.31-15.81,3.31-23.95C175.45,39.35,136.09,0,87.72,0ZM163.66,109.33c-.09.32-.16.58-.25.83l-.04.11c-1.25,3.82-2.82,7.86-4.67,12l-.05.13c-12.21,27.46-36.07,60.43-70.92,98-34.88-37.59-58.75-70.57-70.95-98.05-1.9-4.25-3.49-8.35-4.74-12.18-.07-.24-.15-.51-.23-.79-2-7.06-3.01-14.33-3.01-21.66,0-43.52,35.4-78.92,78.92-78.92s78.93,35.4,78.93,78.92C166.65,95.07,165.64,102.34,163.66,109.33ZM87.72,51.87c-19.77,0-35.85,16.08-35.85,35.85s16.08,35.86,35.85,35.86c10.41,0,20.29-4.52,27.11-12.39.61-.71,1.13-1.36,1.62-2.01l.5-.68c.34-.48.67-.97.98-1.46.31-.47.61-.96.89-1.47.15-.26.27-.48.4-.71,1.05-1.93,1.92-3.94,2.61-6.06.2-.63.43-1.36.62-2.14.18-.66.34-1.38.49-2.16.42-2.21.64-4.49.64-6.78C123.57,67.95,107.48,51.87,87.72,51.87ZM114.29,92.87c-.11.57-.23,1.09-.38,1.66-.14.57-.31,1.13-.44,1.53-.52,1.57-1.17,3.11-1.91,4.47-.13.23-.26.47-.4.72-.2.34-.4.68-.67,1.09-.21.34-.43.66-.66.98l-.42.58q-.56.74-1.23,1.53c-5.15,5.94-12.61,9.35-20.46,9.35-14.92,0-27.05-12.14-27.05-27.06s12.13-27.05,27.05-27.05,27.05,12.14,27.06,27.05C114.78,89.45,114.62,91.17,114.29,92.87Z"/>
+        <path class="cls-6" d="M87.72,8.8c-43.52,0-78.92,35.4-78.92,78.92,0,7.33,1.01,14.6,3.01,21.66.08.28.16.55.23.79,1.25,3.83,2.84,7.93,4.74,12.18,12.2,27.48,36.07,60.46,70.95,98.05,34.85-37.57,58.71-70.54,70.92-98l.05-.13c1.85-4.14,3.42-8.18,4.67-12l.04-.11c.09-.25.16-.51.25-.83,1.98-6.99,2.99-14.26,2.99-21.61C166.65,44.2,131.24,8.8,87.72,8.8ZM122.94,94.5c-.15.78-.31,1.5-.49,2.16-.19.78-.42,1.51-.62,2.14-.69,2.12-1.56,4.13-2.61,6.06-.13.23-.25.45-.4.71-.28.51-.58,1-.89,1.47-.31.49-.64.98-.98,1.46l-.5.68c-.49.65-1.01,1.3-1.62,2.01-6.82,7.87-16.7,12.39-27.11,12.39-19.77,0-35.85-16.09-35.85-35.86s16.08-35.85,35.85-35.85,35.85,16.08,35.86,35.85C123.58,90.01,123.36,92.29,122.94,94.5Z"/>
+        <g>
+          <path class="cls-1" d="M29.18,34.84s6.06,3.58,7.81,6.7c0,0-3.07-2-5.51-1.51,0,0,4.78,2.83,6.78,6.78,0,0-2.15-1.8-4.54-1.32,0,0,4.83,3.13,6.78,6.88,0,0-1.8-1.17-3.51-1.36,0,0,4.15,3.75,5.42,7.8,0,0-6.54-11.08-22.05-12.17,0,0-5,6.93-6.17,11.27,0,0,2.24-1.61,8.68-1.61,0,0-2,1.17-4.34,4,0,0,4.54-2.05,11.51-1.71,0,0-2.15,1.22-4.1,3.12,0,0,8.2-.83,12.54,2.78,0,0-17.71-4.03-27.85,4.98,0,0-2.48,10.93-2.15,15.07,0,0,1.37-4.34,5.27-7.36,0,0-1.12,2.63-.83,6.92,0,0,2.54-5.12,6.15-9.02,0,0-.49,2.24-.64,5.61,0,0,3.22-5.42,7.71-8.34,0,0-1.37,2.68-1.32,5.95,0,0,2.05-4.44,6-6.25,0,0-1.07,1.71-1.46,3.47,0,0,2.34-3.37,7.8-3.47,0,0-27.09,14.09-16.39,45.76,0,0,.59-9.29,1.61-13.39,0,0,2.29,4.9,3.05,6.07l.46-11.56,3.37,6.73.73-13.39,2.71,6.95.59-12.29,2.92,5.71,1.68-11.78,1.47,4.24,4.32-9.07s-3.18,27.34,2.09,49.29,14.9,43.9,20.63,71.05l14.76,18.44s-.89-19.25-9.02-39.01-14.76-32.44-20.27-50.97-5.73-36.63-3.83-48.48l5.42,4.53s1.73-10.41,8.31-16.31,18.3-11.13,18.3-11.13c0,0-16-3.07-25.52,6.98,0,0,1.95-4.03,5.52-5.55,0,0-1.47-.28-2.39,0,0,0,2.92-3.13,7.46-4.99,0,0-2.88-.19-4.68.59,0,0,4.97-4.39,8.39-5.12,0,0-2.69-.69-4.69-.2,0,0,3.71-3.46,8.15-4.68,0,0-3.37-.59-5.02-.15,0,0,4.53-4,9.85-6.49,0,0-24.54,1.86-27.56,24.2,0,0-.53-21.23-12.34-27.49,0,0,1.42,2.97,1.79,4.36,0,0-2.2-3.63-5.89-5.05l-3,1.83q2.31,1.72,4.06,4.2S31.66,33.91,29.18,34.84Z"/>
+          <path class="cls-2" d="M128.65,104.05s-14.44,28.86-19.71,43.42-11.67,29.16-14.05,65.1l11.78-13.4s-2.8-12.96,6.08-40.86,19.51-52.96,19.51-52.96l.77,9.61,2.67-3.66s-1.35,7.28-2.34,9.66c0,0,2.85-2.02,3.84-4.06,0,0-.95,7.86-1.98,10.24,0,0,3-2.07,3.96-3.56,0,0-1.94,7.18-3.44,10.07,0,0,3.44-2.27,4.42-4.21,0,0-1.09,7.18-2.27,9.81,0,0,2.38-2.01,3.33-3.77,0,0-.06,7.96-1.47,11.28,0,0,20.85-23.12-1.32-42.71,0,0,5.57,2.07,6.96,5.39,0,0,.08-2.81-.29-4.2,0,0,3.08,4.39,3.37,7.61,0,0,1.1-3.08.88-5.09,0,0,3.03,6.15,4.02,9.95,0,0,.88-2.96.44-5.38,0,0,2.55,3.51,4.31,11.25l3.74-5.48s-1.36-3.7-1.87-4.73l1.54,1.41s1.61-2.4,1.79-2.54-2.19-11.6-22.64-14.31c0,0,9.06-1.17,13.52,1.79,0,0-1.5-2.81-2.82-3.76,0,0,6.59,2.34,8.86,4.64,0,0-1.25-3.58-3.04-5.38,0,0,7.46,3.09,9.26,5.38,0,0-.37-3.44-3.74-6.22l5.02,1.69v-7.58l-7.64-.76,1.6-.85s-14.38-.98-21.37,4.54c0,0,2.89-3.95,6.96-4.39,0,0-1.07-.8-4.43-.22,0,0,4.68-3.07,9.95-3.11,0,0-2.39-1.04-5.13-.67,0,0,3.54-2.63,8.96-3.44,0,0-1.87-.69-4.65-.4,0,0,3.62-2.97,8.97-3.04,0,0-2.21-1.44-5.28-1.03,0,0,3.4-3.59,10.06-3.81,0,0-8.93-2.23-13.91,1.46,0,0,1.28-2.19,2.46-3,0,0-13.61,3.7-19.14,17.49,0,0,3.32-21.52-15.71-28.55,0,0,4.44,4.15,5.76,8.88,0,0-1.75-1.71-3.93-1.61,0,0,3.73,3.85,4.56,6.78,0,0-2.09-2.13-7.14-3.09,0,0,6.95,4.7,8.41,9.09,0,0-3.33-3.27-6.52-4,0,0,6.4,5.34,7.6,7.83,0,0-2.57-2.38-4.37-2.77,0,0,4.63,4.95,5.32,7.49,0,0-3.91-4-5.78-5.85s.89,18.17-7.82,27.24-16.35,12.44-16.46,12.37.07,14.08.07,14.08l5.08-11.27.7,5.17,3.47-9.07.7,5.82,3.55-10.14,1.02,4.25,3.88-8.49.28,4.93,3.76-9.15.27,3.84L128.65,104.05Z"/>
+        </g>
+        <path class="cls-5" d="M87.72,5.8c-45.17,0-81.92,36.75-81.92,81.92,0,7.61,1.05,15.17,3.11,22.44.09.31.18.62.28.94,1.28,3.93,2.91,8.12,4.85,12.47,12.33,27.77,36.38,61.04,71.49,98.87l2.2,2.37,2.19-2.37c35.08-37.81,59.13-71.05,71.48-98.84l.04-.1c1.9-4.24,3.5-8.38,4.75-12.21l.07-.18c.1-.32.2-.63.28-.96,2.06-7.26,3.11-14.8,3.11-22.43C169.65,42.55,132.9,5.8,87.72,5.8ZM163.66,109.33c-.09.32-.16.58-.25.83l-.04.11c-1.25,3.82-2.82,7.86-4.67,12l-.05.13c-12.21,27.46-36.07,60.43-70.92,98-34.88-37.59-58.75-70.57-70.95-98.05-1.9-4.25-3.49-8.35-4.74-12.18-.07-.24-.15-.51-.23-.79-2-7.06-3.01-14.33-3.01-21.66,0-43.52,35.4-78.92,78.92-78.92s78.93,35.4,78.93,78.92C166.65,95.07,165.64,102.34,163.66,109.33ZM87.72,51.87c-19.77,0-35.85,16.08-35.85,35.85s16.08,35.86,35.85,35.86c10.41,0,20.29-4.52,27.11-12.39.61-.71,1.13-1.36,1.62-2.01l.5-.68c.34-.48.67-.97.98-1.46.31-.47.61-.96.89-1.47.15-.26.27-.48.4-.71,1.05-1.93,1.92-3.94,2.61-6.06.2-.63.43-1.36.62-2.14.18-.66.34-1.38.49-2.16.42-2.21.64-4.49.64-6.78C123.57,67.95,107.48,51.87,87.72,51.87ZM119.99,93.95c-.13.69-.28,1.35-.45,1.99-.18.7-.39,1.38-.56,1.93-.64,1.94-1.44,3.81-2.36,5.49-.13.23-.26.46-.4.72-.26.45-.53.9-.83,1.36q-.4.66-.87,1.29l-.47.65c-.45.6-.94,1.2-1.49,1.85-6.25,7.21-15.3,11.35-24.84,11.35-18.11,0-32.85-14.74-32.85-32.86s14.74-32.85,32.85-32.85,32.85,14.74,32.86,32.85C120.58,89.82,120.38,91.91,119.99,93.95Z"/>
+      </g>
+    </g>
+  </g>
+</svg></span>
+    <div><h1 data-en="Wi-Fi Host">Host Wi-Fi</h1><small class="sub" data-en="Leonida Map · Interactive Map">Leonida Map · Mapa Interactivo</small></div>
+    <div class="seg"><button id="es">ES</button><button id="en">EN</button></div>
+  </div>
+  <div class="body">
+    <div class="url">
+      <div><small data-en="Address on your Wi-Fi">Dirección en tu Wi-Fi</small><span id="url"></span></div>
+      <button class="btn" id="copiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg><span id="copiar-t" style="font:inherit;color:inherit"></span></button>
+    </div>
+    <div class="rows">
+      <div class="row t">GTA VI<span class="badge" id="vivo">—</span></div>
+      <div class="row"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-en="Position">Posición</span><b id="pos">—</b></div>
+      <div class="row"><svg class="i" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/></svg><span data-en="Speed">Velocidad</span><b id="vel">—</b></div>
+      <div class="row"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span data-en="Time in Leonida">Hora en Leonida</span><b id="hora">—</b></div>
+      <div class="row"><svg class="i" viewBox="0 0 24 24"><path d="M6 21V4h11l-2 4 2 4H6"/></svg><span data-en="Destination">Destino</span><b id="dest">—</b></div>
+    </div>
+    <div class="rows">
+      <div class="row t" ><span data-en="Map">Mapa</span></div>
+      <div class="row"><svg class="i" viewBox="0 0 24 24"><path d="m3 6.5 6-2.5 6 2.5 6-2.500v13.500L15 20l-6-2.500L3 20ZM9 4v13.500M15 6.500V20"/></svg><span data-en="Locations">Ubicaciones</span><b id="pois"></b></div>
+      <div class="row"><svg class="i" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span data-en="Saved progress">Progreso guardado</span><b id="prog"></b></div>
+      <div class="row"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg><span data-en="Data version">Versión de datos</span><b id="ver"></b></div>
+    </div>
+    <div class="tip"><b data-en="How to connect your phone">Cómo conectar tu celular</b><ol>
+      <li data-en="Connect it to the same Wi-Fi as this PC.">Conectalo al mismo Wi-Fi que esta PC.</li>
+      <li data-en="Open the Android app and tap <b>PC → Find PC on Wi-Fi</b>.">Abrí la app de Android y tocá <b>PC → Buscar PC en Wi-Fi</b>.</li>
+      <li data-en="If it does not find it, type the address above.">Si no la encuentra, escribí la dirección de arriba.</li></ol></div>
+    <a class="btn pri" id="apk" href="/download/android" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.500L12 15l4.5-4.500M5 20h14"/></svg><span data-en="Download the Android app">Descargar la app de Android</span></a>
+  </div>
+  <div class="foot"><span id="app"></span><span data-en="Free, with no paid features">Gratis y sin funciones pagas</span></div>
+</main>
+<script>
+const D=__DATOS__,$=i=>document.getElementById(i),TX=[...document.querySelectorAll('[data-en]')];let en=false,ult=null;
+TX.forEach(e=>e.dataset.es=e.innerHTML);
+const L=(a,b)=>en?b:a,num=n=>n.toLocaleString(en?'en-US':'es-AR');
+function pintar(){
+  const d=ult||{};$('vivo').className='badge'+(d.live?' ok':'');
+  $('vivo').textContent=d.live?L('En vivo','Live'):d.hasPos?L('Última posición','Last position'):L('Esperando el juego','Waiting for the game');
+  $('pos').textContent=d.hasPos?[d.x,d.y,d.z].map(Math.round).join(', '):'—';
+  $('vel').textContent=d.hasPos?Math.round(d.speedKmh||0)+' km/h':'—';
+  $('hora').textContent=typeof d.gameHour==='number'&&typeof d.gameMin==='number'?[d.gameHour,d.gameMin].map(n=>String(n).padStart(2,'0')).join(':'):'—';
+  $('dest').textContent=d.waypoint?Math.round(d.waypoint.x)+', '+Math.round(d.waypoint.y):L('Sin destino','None');
+}
+function idioma(v){en=v;document.documentElement.lang=en?'en':'es';TX.forEach(e=>e.innerHTML=en?e.dataset.en:e.dataset.es);$('es').classList.toggle('on',!en);$('en').classList.toggle('on',en);
+  $('url').textContent=D.url;$('ver').textContent=D.datos;$('pois').textContent=num(D.puntos);$('app').textContent='Leonida Map v'+D.version;$('copiar-t').textContent=L('Copiar','Copy');
+  $('prog').textContent=num(D.encontrados)+L(D.encontrados===1?' encontrado':' encontrados',' found')+' · '+num(D.notas)+L(D.notas===1?' nota':' notas',D.notas===1?' note':' notes');$('apk').hidden=!D.apk;pintar();}
+function elegir(v){try{localStorage.setItem('lm_host_en',v?'1':'0')}catch{}idioma(v)}
+$('es').onclick=()=>elegir(false);$('en').onclick=()=>elegir(true);
+// Sin https el navegador no da navigator.clipboard: se copia seleccionando el texto
+$('copiar').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(D.url);ok=true}catch{const r=document.createRange();r.selectNodeContents($('url'));const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy');if(ok)s.removeAllRanges()}
+  if(ok){$('copiar-t').textContent=L('Copiado','Copied');setTimeout(()=>$('copiar-t').textContent=L('Copiar','Copy'),1500)}};
+let g=null;try{g=localStorage.getItem('lm_host_en')}catch{}
+idioma(g===null?!(navigator.language||'es').toLowerCase().startsWith('es'):g==='1');
+async function mirar(){try{const r=await fetch('/api/pos',{cache:'no-store'});if(r.ok){ult=await r.json();pintar()}}catch{ult=ult&&{...ult,live:false};pintar()}}
+mirar();setInterval(mirar,1500);
+</script>
+</body>
+</html>
