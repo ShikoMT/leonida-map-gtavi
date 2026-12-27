@@ -134,9 +134,9 @@ The mods work through the VISE log and do not modify the game's files or your sa
 
 **To install them:**
 
-1. Have **VISE** installed in GTA VI.
+1. Install [**VISE**](https://github.com/letilav0/VISE/releases/latest) with the game closed. It goes in the same folder as the program that runs the game: the one with `vodka.exe` on VODKA, the one with `larp.exe` on Larp. Using something else? See the [VISE list](https://github.com/letilav0/VISE#install-30-seconds).
 2. In Leonida Map, hover the **Play** button (bottom left) and click the gear.
-3. In **Game**, check that the folder is the right one.
+3. In **Game**, check that the folder is that same one. If not, pick it with **Change**.
 4. In **Live map**, click **Install in GTA VI**. If you want the iFruit app, install it from **Phone app**.
 
 <p align="center">

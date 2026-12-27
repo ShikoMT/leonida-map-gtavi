@@ -32,7 +32,7 @@ Si usás la **App Nativa de Windows (`Leonida Map - Mapa Interactivo.exe`)**, no
 
 ## 🛠️ Opción 2 — Instalación Manual paso a paso
 
-1. **Requisitos:** Tener **VISE** instalado en tu carpeta de GTA VI (`vodka-win64`).
+1. **Requisitos:** Tener [**VISE**](https://github.com/letilav0/VISE/releases/latest) instalado en la misma carpeta que el programa que abre el juego: la de `vodka.exe` en VODKA (`vodka-win64`), la de `larp.exe` en Larp. Si usás otra, reemplazá `vodka-win64` por la tuya en esta guía.
 2. **Copiar el script:** Copiá [`leonida_tracker.luau`](leonida_tracker.luau) dentro de:
    ```text
    <Tu carpeta de GTA VI>\vodka-win64\scripts\leonida_tracker.luau
