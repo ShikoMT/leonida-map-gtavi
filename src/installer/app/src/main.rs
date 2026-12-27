@@ -296,11 +296,27 @@ fn start_menu_dir() -> Option<PathBuf> {
     dirs::data_dir().map(|d| d.join(r"Microsoft\Windows\Start Menu\Programs").join(SHORT_NAME))
 }
 
-fn kill_app() {
-    let _ = Command::new("taskkill")
-        .args(["/F", "/IM", APP_EXE])
+/// Cierra la app de la carpeta `dir` (con el nombre de siempre o el que le puso el usuario), no otras copias.
+fn kill_app(dir: &Path) {
+    let run_as = MODE.get().and_then(|m| m.run_as.clone()).unwrap_or_else(|| APP_EXE.to_string());
+    let full = |n: &str| ps_quote(&dir.join(n).to_string_lossy());
+    let script = format!(
+        "Get-Process | Where-Object {{ $_.Path -eq {} -or $_.Path -eq {} }} | Stop-Process -Force",
+        full(APP_EXE),
+        full(&run_as)
+    );
+    let _ = powershell(&script);
+}
+
+fn powershell(script: &str) -> io::Result<std::process::ExitStatus> {
+    // -EncodedCommand evita cualquier problema de comillas en las rutas
+    let utf16: Vec<u8> = script.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
+    use base64::Engine;
+    let enc = base64::engine::general_purpose::STANDARD.encode(utf16);
+    Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", &enc])
         .creation_flags(NO_WINDOW)
-        .status();
+        .status()
 }
 
 fn ps_quote(s: &str) -> String {
@@ -319,15 +335,7 @@ fn create_shortcut(lnk: &Path, target: &Path, workdir: &Path, desc: &str) -> Res
         i = ps_quote(&format!("{},0", target.to_string_lossy())),
         d = ps_quote(desc),
     );
-    // -EncodedCommand evita cualquier problema de comillas en las rutas
-    let utf16: Vec<u8> = script.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
-    use base64::Engine;
-    let enc = base64::engine::general_purpose::STANDARD.encode(utf16);
-    let st = Command::new("powershell")
-        .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", &enc])
-        .creation_flags(NO_WINDOW)
-        .status()
-        .map_err(|e| e.to_string())?;
+    let st = powershell(&script).map_err(|e| e.to_string())?;
     if st.success() { Ok(()) } else { Err(format!("no se pudo crear el acceso directo {}", lnk.display())) }
 }
 
@@ -464,7 +472,7 @@ fn copy_files(app: Option<&tauri::AppHandle>, dir: &Path) -> Result<(Vec<String>
         }
         let shown = rel.to_string_lossy().to_string();
         if shown == APP_EXE {
-            kill_app(); // por si lo abrieron mientras se copiaba
+            kill_app(dir); // por si lo abrieron mientras se copiaba
             std::thread::sleep(Duration::from_millis(300));
         }
         let mut f = File::create(&out).map_err(|e| format!("{}: {e}", out.display()))?;
@@ -489,7 +497,7 @@ fn do_install(app: Option<&tauri::AppHandle>, dir: PathBuf, desktop: bool, start
     let dir = ensure_own_folder(dir);
     ensure_payload(app)?;
     emit(app, 0.0, "", "prep");
-    kill_app();
+    kill_app(&dir);
     std::thread::sleep(Duration::from_millis(300));
     fs::create_dir_all(&dir).map_err(|e| format!("no se pudo crear la carpeta: {e}"))?;
     let had_app = dir.join(APP_EXE).exists();
@@ -599,7 +607,7 @@ fn do_uninstall(app: Option<&tauri::AppHandle>, dir: PathBuf) -> Result<(), Stri
         return Err(format!("{} no parece una instalación de Leonida Map", dir.display()));
     }
     emit(app, 0.0, "", "prep");
-    kill_app();
+    kill_app(&dir);
     std::thread::sleep(Duration::from_millis(300));
 
     let saved: Option<InstallList> = fs::read(dir.join(UNINST_LIST))

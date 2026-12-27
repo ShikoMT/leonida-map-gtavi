@@ -21,7 +21,7 @@
 ---
 
 <p align="center">
-  <img src="docs/img/3.0.1/es/mapa3d.jpg" alt="Vice Beach en 3D de noche, con un destino fijado" width="100%" />
+  <img src="docs/img/3.0.2/es/mapa3d.jpg" alt="Vice Beach en 3D de noche, con un destino fijado" width="100%" />
 </p>
 
 ## Hecho de nuevo, desde cero
@@ -41,7 +41,7 @@ La versión 3 es otra app. Las anteriores eran una página web metida adentro de
 | **Windows** | [`LeonidaMap-Windows-Portable.zip`](../../releases/latest/download/LeonidaMap-Windows-Portable.zip) | Se descomprime y se usa, sin instalar |
 | **Android** | [`LeonidaMap-Android.apk`](../../releases/latest/download/LeonidaMap-Android.apk) | Celulares y tabletas de 64 bits, Android 8 o más nuevo |
 
-Los tres traen el mapa, los lugares y las fotos adentro: andan **sin internet**. En la release también está `LeonidaMap-Desktop.exe`, que es solo para el botón de actualizar de la versión 2.0.0. Si bajás la app por primera vez, usá el instalador.
+Los tres traen el mapa, los lugares y las fotos adentro: andan **sin internet**. En la release también está `LeonidaMap-Desktop.exe`, que lo usa el botón de actualizar de la app. Si bajás la app por primera vez, usá el instalador.
 
 ## Qué hay en el mapa
 
@@ -59,7 +59,7 @@ Los tres traen el mapa, los lugares y las fotos adentro: andan **sin internet**.
 | **Locales** | Tiendas, talleres, armerías, bares, bancos, estaciones de servicio y más |
 
 <p align="center">
-  <img src="docs/img/3.0.1/es/filtros.jpg" alt="Mapa 2D de día con la lista de vehículos abierta" width="100%" />
+  <img src="docs/img/3.0.2/es/filtros.jpg" alt="Mapa 2D de día con la lista de vehículos abierta" width="100%" />
 </p>
 
 Prendé solo lo que buscás. La lista va contando cuánto encontraste de cada cosa, y con `H` escondés lo que ya tenés.
@@ -72,8 +72,8 @@ La ficha dice qué hay, cómo conseguirlo y cómo se ve en el juego. Podés marc
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/es/ficha.jpg" alt="Un helicóptero único" width="100%" /><br/><sub>Un helicóptero único</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/es/clave.jpg" alt="Una caja fuerte con su clave" width="100%" /><br/><sub>Una caja fuerte con su clave</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/es/ficha.jpg" alt="Un helicóptero único" width="100%" /><br/><sub>Un helicóptero único</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/es/clave.jpg" alt="Una caja fuerte con su clave" width="100%" /><br/><sub>Una caja fuerte con su clave</sub></td>
   </tr>
 </table>
 
@@ -82,7 +82,7 @@ La ficha dice qué hay, cómo conseguirlo y cómo se ve en el juego. Podés marc
 En **Resumen** están las misiones secretas y lo que podés perderte en cada capítulo. Cada misterio va por pasos: qué hacer, dónde, y cuál te toca ahora.
 
 <p align="center">
-  <img src="docs/img/3.0.1/es/misterio.jpg" alt="El Portal de Vice City, paso 4 de 14" width="100%" />
+  <img src="docs/img/3.0.2/es/misterio.jpg" alt="El Portal de Vice City, paso 4 de 14" width="100%" />
 </p>
 
 ### Cuánto te falta
@@ -91,8 +91,8 @@ En **Resumen** están las misiones secretas y lo que podés perderte en cada cap
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/es/progreso.jpg" alt="Progreso" width="100%" /><br/><sub>Progreso</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/es/condados.jpg" alt="Los 5 condados" width="100%" /><br/><sub>Los 5 condados</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/es/progreso.jpg" alt="Progreso" width="100%" /><br/><sub>Progreso</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/es/condados.jpg" alt="Los 5 condados" width="100%" /><br/><sub>Los 5 condados</sub></td>
   </tr>
 </table>
 
@@ -101,7 +101,7 @@ En **Resumen** están las misiones secretas y lo que podés perderte en cada cap
 Abrí una carta coleccionable en grande y girala con el mouse para verla de los dos lados.
 
 <p align="center">
-  <img src="docs/img/3.0.1/es/carta.jpg" alt="Carta de Otis Adams girada en 3D" width="100%" />
+  <img src="docs/img/3.0.2/es/carta.jpg" alt="Carta de Otis Adams girada en 3D" width="100%" />
 </p>
 
 ### Dos estilos
@@ -110,8 +110,8 @@ Abrí una carta coleccionable en grande y girala con el mouse para verla de los 
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/es/gta.jpg" alt="Estilo GTA: mapa" width="100%" /><br/><sub>Estilo GTA: mapa</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/es/resumen.jpg" alt="Estilo GTA: resumen" width="100%" /><br/><sub>Estilo GTA: resumen</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/es/gta.jpg" alt="Estilo GTA: mapa" width="100%" /><br/><sub>Estilo GTA: mapa</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/es/resumen.jpg" alt="Estilo GTA: resumen" width="100%" /><br/><sub>Estilo GTA: resumen</sub></td>
   </tr>
 </table>
 
@@ -120,7 +120,7 @@ Abrí una carta coleccionable en grande y girala con el mouse para verla de los 
 Con `Ctrl` + `Shift` + `M` la ventana se achica y queda por encima del juego. Gira con vos, muestra la calle y dibuja el camino al destino. Sirve para jugar con un solo monitor.
 
 <p align="center">
-  <img src="docs/img/3.0.1/es/mini.jpg" alt="Minimapa con el camino al destino y el nombre de la calle" width="60%" />
+  <img src="docs/img/3.0.2/es/mini.jpg" alt="Minimapa con el camino al destino y el nombre de la calle" width="60%" />
 </p>
 
 ## Conectarlo con el juego
@@ -140,7 +140,7 @@ Los mods leen el registro de VISE y no modifican los archivos del juego ni tu pa
 4. En **Mapa en vivo**, tocá **Instalar en GTA VI**. Si querés la app del iFruit, instalala desde **App del teléfono**.
 
 <p align="center">
-  <img src="docs/img/3.0.1/es/mods.jpg" alt="Ventana Juego y mods" width="100%" />
+  <img src="docs/img/3.0.2/es/mods.jpg" alt="Ventana Juego y mods" width="100%" />
 </p>
 
 ¿Preferís copiar los archivos a mano, o algo no anda? Está explicado en la [guía del mod](mod/INSTALACION.md).
@@ -151,17 +151,17 @@ El mismo mapa, los mismos lugares y los dos estilos, manejado con los dedos. And
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/img/3.0.1/es/cel_filtros.jpg" alt="Filtros" width="100%" /><br/><sub>Filtros</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.1/es/cel_ficha.jpg" alt="Ficha" width="100%" /><br/><sub>Ficha</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.1/es/cel_resumen.jpg" alt="Resumen" width="100%" /><br/><sub>Resumen</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.1/es/cel_progreso.jpg" alt="Progreso" width="100%" /><br/><sub>Progreso</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.2/es/cel_filtros.jpg" alt="Filtros" width="100%" /><br/><sub>Filtros</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.2/es/cel_ficha.jpg" alt="Ficha" width="100%" /><br/><sub>Ficha</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.2/es/cel_resumen.jpg" alt="Resumen" width="100%" /><br/><sub>Resumen</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.2/es/cel_progreso.jpg" alt="Progreso" width="100%" /><br/><sub>Progreso</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/es/cel_horizontal.jpg" alt="Celular en horizontal" width="100%" /><br/><sub>Celular en horizontal</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/es/tablet.jpg" alt="Tableta" width="100%" /><br/><sub>Tableta</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/es/cel_horizontal.jpg" alt="Celular en horizontal" width="100%" /><br/><sub>Celular en horizontal</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/es/tablet.jpg" alt="Tableta" width="100%" /><br/><sub>Tableta</sub></td>
   </tr>
 </table>
 

@@ -22,6 +22,20 @@ pub struct ScreenInsets {
     pub ime_visible: bool,
 }
 
+/// What `Updater.java` reports.
+#[derive(Debug, Clone, PartialEq)]
+pub enum UpdateEvent {
+    /// Latest published version
+    Version(String),
+    /// Percent downloaded
+    Progress(u8),
+    /// Android is asking whether to install it
+    Confirm,
+    Failed(String),
+    Cancelled,
+    Offline,
+}
+
 #[derive(Default)]
 struct BridgeState {
     insets: ScreenInsets,
@@ -39,6 +53,7 @@ struct BridgeState {
     pending_import_json: Option<String>,
     previous_json: Option<String>,
     pending_export_result: Option<bool>,
+    updates: Vec<UpdateEvent>,
     wake_cb: Option<Box<dyn Fn() + Send + Sync>>,
     #[cfg(target_os = "android")]
     java_vm: Option<jni::JavaVM>,
@@ -210,6 +225,28 @@ pub fn take_export_result() -> Option<bool> {
         .ok()
         .and_then(|mut s| s.pending_export_result.take())
 }
+
+pub fn take_updates() -> Vec<UpdateEvent> {
+    state().lock().map(|mut s| std::mem::take(&mut s.updates)).unwrap_or_default()
+}
+
+#[cfg(target_os = "android")]
+pub fn check_update() {
+    with_activity(|env, activity| {
+        let _ = env.call_method(activity, "checkUpdateFromNative", "()V", &[]);
+    });
+}
+#[cfg(not(target_os = "android"))]
+pub fn check_update() {}
+
+#[cfg(target_os = "android")]
+pub fn install_update() {
+    with_activity(|env, activity| {
+        let _ = env.call_method(activity, "installUpdateFromNative", "()V", &[]);
+    });
+}
+#[cfg(not(target_os = "android"))]
+pub fn install_update() {}
 
 /// Name the owner gave the phone ("Galaxy A52"), or its model. Only plain letters: it travels in a header.
 pub fn device_name() -> String {
@@ -644,6 +681,30 @@ pub extern "system" fn Java_com_leonidamap_gtavi_MainActivity_nativeOnPreviousPr
         }
         wake();
     }
+}
+
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_leonidamap_gtavi_MainActivity_nativeOnUpdate(
+    mut env: jni::JNIEnv<'_>,
+    _class: jni::objects::JObject<'_>,
+    kind: jni::sys::jint,
+    text: jni::objects::JString<'_>,
+    pct: jni::sys::jint,
+) {
+    let text = jstr_opt(&mut env, &text).unwrap_or_default();
+    let ev = match kind {
+        0 => UpdateEvent::Version(text),
+        1 => UpdateEvent::Progress(pct.clamp(0, 100) as u8),
+        2 => UpdateEvent::Confirm,
+        4 => UpdateEvent::Cancelled,
+        5 => UpdateEvent::Offline,
+        _ => UpdateEvent::Failed(text),
+    };
+    if let Ok(mut s) = state().lock() {
+        s.updates.push(ev);
+    }
+    wake();
 }
 
 #[cfg(target_os = "android")]

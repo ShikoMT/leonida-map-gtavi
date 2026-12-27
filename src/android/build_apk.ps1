@@ -51,6 +51,8 @@ Copy-Item "recursos\fuentes\Montserrat-SemiBold.ttf", "recursos\fuentes\Montserr
 Write-Host "=== 3. Compilando recursos con aapt2 ==="
 $manifest = Join-Path $buildDir "AndroidManifest.xml"
 $xml = (Get-Content "android\AndroidManifest.xml" -Raw -Encoding UTF8).Replace('android:label="Leonida Map"', "android:label=`"$label`"")
+# Las pruebas de actualizacion usan un servidor en la PC, sin https
+if (-not $Final) { $xml = $xml.Replace('<application', '<application android:usesCleartextTraffic="true"') }
 [System.IO.File]::WriteAllText($manifest, $xml)
 & "$bt\aapt2.exe" compile --dir "android\res" -o "$buildDir\res.zip"
 if ($LASTEXITCODE -ne 0) { throw "Fallo aapt2 compile" }

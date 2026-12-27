@@ -7,6 +7,7 @@
 //! - Full-screen Photo Lightbox modal
 //! - County Places dropdown popover
 
+use crate::update::Step;
 use super::kit::{self, F, Grad, T, rgba, white};
 use super::layout_record::LayoutRecorder;
 use super::{ActiveModal, MobileUiState, UiActions};
@@ -219,6 +220,9 @@ pub fn show_settings_modal(
                 rec.record(id_s, tr_r);
                 let col = if tab == idx { Color32::WHITE } else { white(0.62) };
                 kit::icon_label(&p, tr_r, ico, 15.0, 5.0, lbl, tab_t, col);
+                if idx == 3 && ui_state.updates.available().is_some() {
+                    p.circle_filled(tr_r.right_top() + vec2(-7.0, 7.0), 4.0, Color32::from_rgb(251, 191, 36));
+                }
                 if ui.allocate_rect(tr_r, Sense::click()).clicked() {
                     ui_state.active_modal = ActiveModal::Settings(idx);
                     ui_state.modal_scroll.scroll_to(0.0);
@@ -339,15 +343,24 @@ pub fn show_settings_modal(
                         }
                         3 => {
                             // Updates tab
-                            kit::txl(&cp, left, y + 7.0, tr(lang, "ACTUALIZACIONES (GITHUB)", "UPDATES (GITHUB)"), T(F::M800, 11.0, 0.5), kit::MUTED);
+                            kit::txl(&cp, left, y + 7.0, tr(lang, "ACTUALIZACIONES", "UPDATES"), T(F::M800, 11.0, 0.5), kit::MUTED);
                             y += 26.0;
                             let box_r = Rect::from_min_size(pos2(left, y), vec2(w, 79.0));
                             rec.record("#sm-status-box", box_r);
                             kit::fill(&cp, box_r, 12, white(0.04));
                             kit::border(&cp, box_r, 12, white(0.09));
+                            let upd = ui_state.updates.clone();
+                            let new = upd.available().map(str::to_owned);
+                            let latest = match (&upd.step, &new) {
+                                (Step::Checking, _) => tr(lang, "Buscando…", "Checking…").to_string(),
+                                (_, Some(v)) => format!("v{v}"),
+                                _ if upd.offline => tr(lang, "Sin conexión", "Offline").to_string(),
+                                _ if upd.latest.is_some() => tr(lang, "Al día", "Up to date").to_string(),
+                                _ => tr(lang, "Sin comprobar", "Not checked").to_string(),
+                            };
                             let kvs = [
-                                (tr(lang, "Versión de la app", "App version"), concat!("v", env!("CARGO_PKG_VERSION"))),
-                                (tr(lang, "Mapa y fotos", "Map and photos"), tr(lang, "Incluidos en la app", "Included in the app")),
+                                (tr(lang, "Tu versión", "Your version"), concat!("v", env!("CARGO_PKG_VERSION"))),
+                                (tr(lang, "Última versión", "Latest version"), latest.as_str()),
                             ];
                             for (i, (k, v)) in kvs.into_iter().enumerate() {
                                 let ry = box_r.min.y + 1.0 + i as f32 * 39.0;
@@ -360,18 +373,35 @@ pub fn show_settings_modal(
                             y = box_r.max.y + 12.0;
                             let log_txt = tr(
                                 lang,
-                                "Las versiones nuevas salen en GitHub. El botón abre la página de descargas.",
-                                "New versions come out on GitHub. The button opens the download page.",
+                                "La app baja la versión nueva y Android te pide confirmar. Al terminar, volvé a abrirla: tu progreso queda como está.",
+                                "The app downloads the new version and Android asks you to confirm. When it finishes, open it again: your progress stays as it is.",
                             );
                             let lr = kit::para(&cp, pos2(left, y), w, 17.0, &[(log_txt.to_string(), T(F::M600, 12.0, 0.0), kit::MUTED)]);
                             rec.record("#sm-log", lr);
                             y = lr.max.y + 12.0;
                             let chk_r = Rect::from_min_size(pos2(left, y), vec2(w, 46.0));
                             rec.record("#sm-check", chk_r);
-                            kit::grad(&cp, chk_r, 12, &[Grad::Linear(100.0, kit::PRI)]);
-                            kit::txc(&cp, chk_r, tr(lang, "Ver versiones nuevas", "See new versions"), T(F::M700, 13.5, 0.0), Color32::WHITE);
-                            if !dragged && cui.allocate_rect(chk_r.intersect(body_vp), Sense::click()).clicked() {
-                                actions.open_url = Some("https://github.com/ShikoMT/leonida-map-gtavi/releases/latest".to_string());
+                            let label = match (&upd.step, &new) {
+                                (Step::Downloading(p), _) => format!("{} {p} %", tr(lang, "Descargando…", "Downloading…")),
+                                (Step::Checking, _) => tr(lang, "Buscando…", "Checking…").to_string(),
+                                (_, Some(v)) => format!("{} v{v}", tr(lang, "Actualizar a la", "Update to")),
+                                _ => tr(lang, "Buscar actualizaciones", "Check for updates").to_string(),
+                            };
+                            if let Step::Downloading(pct) = upd.step {
+                                kit::fill(&cp, chk_r, 12, white(0.07));
+                                let done = Rect::from_min_size(chk_r.min, vec2((w * f32::from(pct) / 100.0).max(24.0), 46.0));
+                                kit::grad(&cp, done, 12, &[Grad::Linear(100.0, kit::PRI)]);
+                                kit::border(&cp, chk_r, 12, white(0.14));
+                            } else {
+                                kit::grad(&cp, chk_r, 12, &[Grad::Linear(100.0, kit::PRI)]);
+                            }
+                            kit::txc(&cp, chk_r, &label, T(F::M700, 13.5, 0.0), Color32::WHITE);
+                            if !dragged && cui.allocate_rect(chk_r.intersect(body_vp), Sense::click()).clicked() && upd.step == Step::Idle {
+                                if new.is_some() {
+                                    actions.install_update = true;
+                                } else {
+                                    actions.check_update = true;
+                                }
                             }
                             let news_r = Rect::from_min_size(pos2(left, chk_r.max.y + 12.0), vec2(w, 46.0));
                             rec.record("#sm-news", news_r);

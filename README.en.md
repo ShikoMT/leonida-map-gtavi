@@ -21,7 +21,7 @@
 ---
 
 <p align="center">
-  <img src="docs/img/3.0.1/en/mapa3d.jpg" alt="Vice Beach in 3D at night, with a waypoint set" width="100%" />
+  <img src="docs/img/3.0.2/en/mapa3d.jpg" alt="Vice Beach in 3D at night, with a waypoint set" width="100%" />
 </p>
 
 ## Rebuilt from scratch
@@ -41,7 +41,7 @@ Version 3 is a different app. The previous ones were a web page wrapped in a pro
 | **Windows** | [`LeonidaMap-Windows-Portable.zip`](../../releases/latest/download/LeonidaMap-Windows-Portable.zip) | Unzip and use, nothing to install |
 | **Android** | [`LeonidaMap-Android.apk`](../../releases/latest/download/LeonidaMap-Android.apk) | 64-bit phones and tablets, Android 8 or newer |
 
-All three carry the map, the places and the photos inside: they work **offline**. The release also has `LeonidaMap-Desktop.exe`, which is only for the update button of version 2.0.0. If this is your first download, use the installer.
+All three carry the map, the places and the photos inside: they work **offline**. The release also has `LeonidaMap-Desktop.exe`, which is used by the update button of the app. If this is your first download, use the installer.
 
 ## What's on the map
 
@@ -59,7 +59,7 @@ All three carry the map, the places and the photos inside: they work **offline**
 | **Businesses** | Shops, garages, gun stores, bars, banks, gas stations and more |
 
 <p align="center">
-  <img src="docs/img/3.0.1/en/filtros.jpg" alt="2D map by day with the vehicle list open" width="100%" />
+  <img src="docs/img/3.0.2/en/filtros.jpg" alt="2D map by day with the vehicle list open" width="100%" />
 </p>
 
 Turn on only what you are after. The list keeps count of how many you found, and `H` hides the ones you already have.
@@ -72,8 +72,8 @@ The card tells you what is there, how to get it and what it looks like in the ga
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/en/ficha.jpg" alt="A unique helicopter" width="100%" /><br/><sub>A unique helicopter</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/en/clave.jpg" alt="A safe with its code" width="100%" /><br/><sub>A safe with its code</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/en/ficha.jpg" alt="A unique helicopter" width="100%" /><br/><sub>A unique helicopter</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/en/clave.jpg" alt="A safe with its code" width="100%" /><br/><sub>A safe with its code</sub></td>
   </tr>
 </table>
 
@@ -82,7 +82,7 @@ The card tells you what is there, how to get it and what it looks like in the ga
 **Brief** holds the secret missions and what you can miss in each chapter. Every mystery goes by steps: what to do, where, and which one is next.
 
 <p align="center">
-  <img src="docs/img/3.0.1/en/misterio.jpg" alt="The Vice City Portal, step 4 of 14" width="100%" />
+  <img src="docs/img/3.0.2/en/misterio.jpg" alt="The Vice City Portal, step 4 of 14" width="100%" />
 </p>
 
 ### How much is left
@@ -91,8 +91,8 @@ The card tells you what is there, how to get it and what it looks like in the ga
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/en/progreso.jpg" alt="Progress" width="100%" /><br/><sub>Progress</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/en/condados.jpg" alt="The 5 counties" width="100%" /><br/><sub>The 5 counties</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/en/progreso.jpg" alt="Progress" width="100%" /><br/><sub>Progress</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/en/condados.jpg" alt="The 5 counties" width="100%" /><br/><sub>The 5 counties</sub></td>
   </tr>
 </table>
 
@@ -101,7 +101,7 @@ The card tells you what is there, how to get it and what it looks like in the ga
 Open a trading card full size and turn it with the mouse to see both sides.
 
 <p align="center">
-  <img src="docs/img/3.0.1/en/carta.jpg" alt="Otis Adams card turned in 3D" width="100%" />
+  <img src="docs/img/3.0.2/en/carta.jpg" alt="Otis Adams card turned in 3D" width="100%" />
 </p>
 
 ### Two styles
@@ -110,8 +110,8 @@ Open a trading card full size and turn it with the mouse to see both sides.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/en/gta.jpg" alt="GTA style: map" width="100%" /><br/><sub>GTA style: map</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/en/resumen.jpg" alt="GTA style: brief" width="100%" /><br/><sub>GTA style: brief</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/en/gta.jpg" alt="GTA style: map" width="100%" /><br/><sub>GTA style: map</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/en/resumen.jpg" alt="GTA style: brief" width="100%" /><br/><sub>GTA style: brief</sub></td>
   </tr>
 </table>
 
@@ -120,7 +120,7 @@ Open a trading card full size and turn it with the mouse to see both sides.
 `Ctrl` + `Shift` + `M` shrinks the window and keeps it on top of the game. It turns with you, shows the street and draws the way to your waypoint. Handy when you play on a single monitor.
 
 <p align="center">
-  <img src="docs/img/3.0.1/en/mini.jpg" alt="Minimap with the way to the waypoint and the street name" width="60%" />
+  <img src="docs/img/3.0.2/en/mini.jpg" alt="Minimap with the way to the waypoint and the street name" width="60%" />
 </p>
 
 ## Connecting it to the game
@@ -140,7 +140,7 @@ The mods work through the VISE log and do not modify the game's files or your sa
 4. In **Live map**, click **Install in GTA VI**. If you want the iFruit app, install it from **Phone app**.
 
 <p align="center">
-  <img src="docs/img/3.0.1/en/mods.jpg" alt="Game & mods window" width="100%" />
+  <img src="docs/img/3.0.2/en/mods.jpg" alt="Game & mods window" width="100%" />
 </p>
 
 Rather copy the files by hand, or something is not working? See the [mod guide](mod/INSTALACION.md) (in Spanish).
@@ -151,17 +151,17 @@ The same map, the same places and both styles, driven with your fingers. It work
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/img/3.0.1/en/cel_filtros.jpg" alt="Filters" width="100%" /><br/><sub>Filters</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.1/en/cel_ficha.jpg" alt="Card" width="100%" /><br/><sub>Card</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.1/en/cel_resumen.jpg" alt="Brief" width="100%" /><br/><sub>Brief</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.1/en/cel_progreso.jpg" alt="Progress" width="100%" /><br/><sub>Progress</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.2/en/cel_filtros.jpg" alt="Filters" width="100%" /><br/><sub>Filters</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.2/en/cel_ficha.jpg" alt="Card" width="100%" /><br/><sub>Card</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.2/en/cel_resumen.jpg" alt="Brief" width="100%" /><br/><sub>Brief</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.2/en/cel_progreso.jpg" alt="Progress" width="100%" /><br/><sub>Progress</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/en/cel_horizontal.jpg" alt="Phone in landscape" width="100%" /><br/><sub>Phone in landscape</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.1/en/tablet.jpg" alt="Tablet" width="100%" /><br/><sub>Tablet</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/en/cel_horizontal.jpg" alt="Phone in landscape" width="100%" /><br/><sub>Phone in landscape</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.2/en/tablet.jpg" alt="Tablet" width="100%" /><br/><sub>Tablet</sub></td>
   </tr>
 </table>
 

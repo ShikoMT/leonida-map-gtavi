@@ -228,6 +228,8 @@ pub struct UiActions {
     /// Opens the card of a place without moving the map
     pub select_poi: Option<usize>,
     pub open_url: Option<String>,
+    pub check_update: bool,
+    pub install_update: bool,
     pub copy_text: Option<String>,
     pub pick_user_photo_for_poi: Option<String>,
     pub delete_user_photo_for_poi: Option<String>,
@@ -319,6 +321,7 @@ pub struct MobileUiState {
     /// Progress in sync with the PC: green dot beside the clock
     pub pc_synced: bool,
     pub pc: PcLink,
+    pub updates: crate::update::Updates,
     pub settings_pill_pos: f32,
     pub help_pill_pos: f32,
     pub marker_editor: Option<MarkerEditorState>,
@@ -370,6 +373,7 @@ impl Default for MobileUiState {
             modal_drag: 0.0,
             pc_synced: false,
             pc: PcLink { follow: true, ..Default::default() },
+            updates: Default::default(),
             settings_pill_pos: 0.0,
             help_pill_pos: 1.0,
             marker_editor: None,

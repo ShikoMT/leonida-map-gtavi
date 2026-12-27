@@ -17,6 +17,7 @@ pub mod renderer_mobile;
 pub mod route;
 pub mod scroll;
 pub mod streaming;
+pub mod update;
 pub mod ui;
 /// Desktop preview at any screen size, for captures. Not in the APK
 #[cfg(not(target_os = "android"))]

@@ -285,20 +285,30 @@ pub fn show_settings_modal(
                     (i18n.ui(lang, "upd_row_exe"), "#um-st-exe", exe.0, exe.1),
                 ], recorder);
                 let half = (bw - 10.0) * 0.5;
-                let a = rect(bx, r.max.y + 14.0, half, 40.0);
-                let b = Rect::from_min_max(pos2(a.max.x + 10.0, a.min.y), pos2(bx + bw, a.max.y));
-                recorder.record("#um-upd-data", a);
-                recorder.record("#um-upd-exe", b);
-                if win::btn(ui, &p, a, B::Pri, None, i18n.ui(lang, "upd_btn_data"), PATH_BTN_LS) {
-                    actions.download_data_update = true;
-                }
-                if win::btn(ui, &p, b, B::Plain, None, i18n.ui(lang, "upd_btn_exe"), PATH_BTN_LS) {
-                    actions.download_exe_update = true;
-                }
-                for (need, r) in [(ui_state.upd_data, a), (ui_state.upd_exe, b)] {
-                    if need == Some(true) {
-                        win::upd_dot(&p, r.right_top() + vec2(-3.0, 3.0));
+                let a = rect(bx, r.max.y + 14.0, bw, 40.0);
+                recorder.record("#um-update", a);
+                let need = ui_state.has_update();
+                let label = if ui_state.upd_busy {
+                    tr(lang, "Preparando la actualización…", "Getting the update ready…").to_owned()
+                } else if ui_state.upd_exe == Some(true) {
+                    format!("{} v{}", tr(lang, "Actualizar ahora a la", "Update now to"), ui_state.upd_status_exe)
+                } else if need {
+                    tr(lang, "Actualizar ahora", "Update now").to_owned()
+                } else if ui_state.upd_exe.is_some() {
+                    tr(lang, "Ya tenés la última versión", "You have the latest version").to_owned()
+                } else {
+                    tr(lang, "Primero buscá si hay una versión nueva", "First check for a new version").to_owned()
+                };
+                let kind = if need && !ui_state.upd_busy { B::Go } else { B::Plain };
+                if win::btn(ui, &p, a, kind, None, &label, PATH_BTN_LS) && !ui_state.upd_busy {
+                    if need {
+                        actions.install_update = true;
+                    } else {
+                        actions.check_updates = true;
                     }
+                }
+                if need && !ui_state.upd_busy {
+                    win::upd_dot(&p, a.right_top() + vec2(-3.0, 3.0));
                 }
                 let nw = rect(bx, a.max.y + 12.0, half, 40.0);
                 recorder.record("#um-news", nw);

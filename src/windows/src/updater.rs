@@ -1,5 +1,7 @@
-//! Update checker, progress-reporting downloader, and SHA-256 verifier.
-//! Self-installation / file replacement is intentionally disabled via `ALLOW_INSTALL_UPDATE = false`.
+//! Update checker, progress-reporting downloader and SHA-256 verifier.
+//! To update, the app downloads the small updater published with each release (the installer without its
+//! package), checks it and opens it with this folder. That program downloads the rest, replaces the files
+//! and opens the app again.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -8,13 +10,18 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-/// Safety guard: keeps automatic installation / self-replacement disabled until explicitly enabled.
-pub const ALLOW_INSTALL_UPDATE: bool = false;
-
 pub const RELEASES_PAGE: &str = "https://github.com/ShikoMT/leonida-map-gtavi/releases/latest";
 
 pub const DEFAULT_UPDATE_BASE_URL: &str =
     "https://github.com/ShikoMT/leonida-map-gtavi/releases/latest/download";
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReleaseFile {
+    #[serde(default)]
+    pub size: u64,
+    #[serde(default)]
+    pub sha256: String,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReleaseManifest {
@@ -22,12 +29,9 @@ pub struct ReleaseManifest {
     pub version: String,
     #[serde(default)]
     pub data_version: String,
+    /// The small updater program
     #[serde(default)]
-    pub exe_url: Option<String>,
-    #[serde(default)]
-    pub exe_sha256: Option<String>,
-    #[serde(default)]
-    pub data_files_count: usize,
+    pub desktop_exe: Option<ReleaseFile>,
 }
 
 #[derive(Debug, Clone)]
@@ -168,15 +172,58 @@ pub fn download_and_verify_sha256(
     })
 }
 
-/// Installation entry point: intentionally blocked by `ALLOW_INSTALL_UPDATE = false`.
-pub fn install_verified_update(_verified_file: &Path) -> Result<(), String> {
-    if !ALLOW_INSTALL_UPDATE {
-        return Err(
-            "Instalación automática desactivada por constante ALLOW_INSTALL_UPDATE = false"
-                .to_string(),
-        );
+/// Where the releases are. Only a server on this same PC can take its place, for tests.
+pub fn base_url() -> String {
+    std::env::var("LEONIDA_PRUEBA_URL")
+        .ok()
+        .filter(|u| u.starts_with("http://127.0.0.1:"))
+        .unwrap_or_else(|| DEFAULT_UPDATE_BASE_URL.to_string())
+}
+
+/// Folder to update: the one of this program, when it has its data beside it (not a build folder)
+/// and it can be written.
+pub fn app_folder(data_dir: &Path) -> Option<PathBuf> {
+    let home = std::env::current_exe().ok()?.parent()?.to_path_buf();
+    let same = home.join("datos").canonicalize().ok()? == data_dir.canonicalize().ok()?;
+    let probe = home.join(".leonida_prueba.tmp");
+    let writable = same && fs::write(&probe, b"1").is_ok();
+    let _ = fs::remove_file(&probe);
+    writable.then_some(home)
+}
+
+fn temp_folder() -> PathBuf {
+    std::env::temp_dir().join("leonida-map-nueva")
+}
+
+/// Removes what the last update left. An updater still running just stays until the next start.
+pub fn clean_up() {
+    if let Ok(files) = fs::read_dir(temp_folder()) {
+        for f in files.flatten() {
+            let _ = fs::remove_file(f.path());
+        }
+        let _ = fs::remove_dir(temp_folder());
     }
-    Ok(())
+}
+
+/// Downloads the updater of the latest release to a temporary folder and checks it.
+pub fn fetch_updater(base: &str, on_progress: impl FnMut(u64, Option<u64>)) -> Result<PathBuf, String> {
+    let info = check_release_manifest(base)?
+        .desktop_exe
+        .filter(|f| f.sha256.len() == 64 && f.sha256.bytes().all(|b| b.is_ascii_hexdigit()))
+        .ok_or("La versión nueva todavía no tiene el actualizador")?;
+    let dest = temp_folder().join(format!("Actualizar-Leonida-Map-{}.exe", std::process::id()));
+    let url = format!("{}/LeonidaMap-Desktop.exe", base.trim_end_matches('/'));
+    Ok(download_and_verify_sha256(&url, &info.sha256, &dest, on_progress)?.path)
+}
+
+/// Opens the updater for `home`. The app has to close right after this.
+pub fn run_updater(updater: &Path, home: &Path) -> Result<(), String> {
+    let mut c = std::process::Command::new(updater);
+    c.current_dir(std::env::temp_dir()).args(["--from-temp", "--update", "--dir"]).arg(home);
+    if let Some(name) = std::env::current_exe().ok().as_deref().and_then(Path::file_name) {
+        c.arg("--run-as").arg(name);
+    }
+    c.spawn().map(|_| ()).map_err(|e| format!("No se pudo abrir el actualizador: {e}"))
 }
 
 #[cfg(test)]
@@ -196,7 +243,7 @@ mod tests {
     }
 
     #[test]
-    fn updater_checks_downloads_verifies_sha256_and_blocks_install() {
+    fn updater_checks_downloads_and_verifies_sha256() {
         let payload_ok: Vec<u8> = (0..180_000).map(|i| ((i * 13 + 7) & 0xFF) as u8).collect();
         let good_sha = sha256_bytes_hex(&payload_ok);
         let mut payload_bad = payload_ok.clone();
@@ -215,7 +262,6 @@ mod tests {
         let ok_c = payload_ok.clone();
         let bad_c = payload_bad.clone();
         let sha_c = good_sha.clone();
-        let base_c = base.clone();
 
         let handle = std::thread::spawn(move || {
             while !stop_c.load(Ordering::SeqCst) {
@@ -225,12 +271,11 @@ mod tests {
                         let man = serde_json::json!({
                             "version": "2.1.0",
                             "data_version": "2026.12",
-                            "exe_url": format!("{base_c}/payload_ok.bin"),
-                            "exe_sha256": sha_c,
-                            "data_files_count": 42
+                            "desktop_exe": { "size": ok_c.len(), "sha256": sha_c },
+                            "android_apk": null
                         });
                         let _ = req.respond(tiny_http::Response::from_string(man.to_string()));
-                    } else if url == "/payload_ok.bin" {
+                    } else if url == "/payload_ok.bin" || url == "/LeonidaMap-Desktop.exe" {
                         let _ = req.respond(tiny_http::Response::from_data(ok_c.clone()));
                     } else if url == "/payload_bad.bin" {
                         let _ = req.respond(tiny_http::Response::from_data(bad_c.clone()));
@@ -245,7 +290,7 @@ mod tests {
         let man = check_release_manifest(&base).expect("check_release_manifest");
         assert_eq!(man.version, "2.1.0");
         assert_eq!(man.data_version, "2026.12");
-        assert_eq!(man.exe_sha256.as_deref(), Some(good_sha.as_str()));
+        assert_eq!(man.desktop_exe.unwrap().sha256, good_sha);
 
         let tmp = std::env::temp_dir().join(format!("leonida_upd_test_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
@@ -281,9 +326,10 @@ mod tests {
         assert!(err.contains("SHA-256"));
         assert!(!bad_path.exists());
 
-        // 4) Install is disabled by ALLOW_INSTALL_UPDATE constant
-        assert!(!ALLOW_INSTALL_UPDATE);
-        assert!(install_verified_update(&out_ok.path).is_err());
+        // 4) The updater of the release arrives whole
+        let up = fetch_updater(&base, |_, _| {}).expect("fetch_updater");
+        assert_eq!(fs::read(&up).unwrap(), payload_ok);
+        let _ = fs::remove_file(&up);
 
         stop.store(true, Ordering::SeqCst);
         server.unblock();

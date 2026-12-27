@@ -103,6 +103,8 @@ pub struct UiState {
     /// Hay algo para actualizar: `None` = todavia no se comprobo.
     pub upd_data: Option<bool>,
     pub upd_exe: Option<bool>,
+    /// Bajando el actualizador
+    pub upd_busy: bool,
     pub host_port_text: String,
     pub host_url_display: String,
     pub host_running: bool,
@@ -189,6 +191,7 @@ impl Default for UiState {
             upd_status_exe: String::new(),
             upd_data: None,
             upd_exe: None,
+            upd_busy: false,
             host_port_text: "8080".to_string(),
             host_url_display: "http://127.0.0.1:8080".to_string(),
             host_running: false,
@@ -252,8 +255,7 @@ pub struct UiActions {
     pub perf_mode_changed: bool,
     pub settings_changed: bool,
     pub check_updates: bool,
-    pub download_data_update: bool,
-    pub download_exe_update: bool,
+    pub install_update: bool,
     pub toggle_wifi_host: bool,
     pub open_firewall_port: bool,
     pub import_progress: bool,

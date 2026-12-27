@@ -13,6 +13,7 @@ use crate::gestures::{GestureAction, GestureEngine, TouchOwner};
 use crate::i18n::{I18n, Lang, tr};
 use crate::icons::{IconAtlas, PinShape};
 use crate::lan::{self, LanClient, LanEvent, Mine};
+use crate::update::{Notice, Step};
 use crate::menu::{self, FilterState};
 use crate::mobile_format::MobileManifest;
 use crate::photos_mobile::MobilePhotoCache;
@@ -120,6 +121,7 @@ pub struct LeonidaApp {
     last_priority_dist: f32,
     last_frame_time: Instant,
     needs_redraw: bool,
+    update_checked: bool,
     suspended: bool,
     idle_redraw_count: u64,
     crisp_rendered: bool,
@@ -173,6 +175,7 @@ impl LeonidaApp {
             last_priority_dist: -1.0,
             last_frame_time: Instant::now(),
             needs_redraw: true,
+            update_checked: false,
             suspended: false,
             idle_redraw_count: 0,
             crisp_rendered: false,
@@ -1025,6 +1028,17 @@ impl LeonidaApp {
                 self.ui.modal_anim = 1.0;
                 self.ui.settings_pill_pos = 0.0;
             }
+            p if p.starts_with("actualizar:") => {
+                self.ui.active_modal = ActiveModal::Settings(3);
+                self.ui.modal_anim = 1.0;
+                self.ui.settings_pill_pos = 3.0;
+                self.ui.updates = crate::update::Updates { latest: Some("9.9.9".into()), ..Default::default() };
+                match &p[11..] {
+                    "bajando" => self.ui.updates.step = Step::Downloading(45),
+                    "al_dia" => self.ui.updates.latest = Some(crate::update::VERSION.into()),
+                    _ => {}
+                }
+            }
             "13_config_actualizaciones" | "16_conexion_pc" => {
                 self.ui.active_modal = ActiveModal::Settings(3);
                 self.ui.modal_anim = 1.0;
@@ -1290,6 +1304,26 @@ impl LeonidaApp {
                     self.ui.show_toast(tr(self.ui.lang, "Recuperé tu progreso anterior", "Your previous progress is here"));
                 }
                 Err(e) => log::warn!("Progreso anterior ilegible: {e}"),
+            }
+            self.needs_redraw = true;
+        }
+
+        // Updates: one quiet check at the start, then whatever Updater.java reports
+        if self.world.is_some() && !self.update_checked {
+            self.update_checked = true;
+            android_bridge::check_update();
+        }
+        for ev in android_bridge::take_updates() {
+            let lang = self.ui.lang;
+            let msg = match self.ui.updates.apply(ev) {
+                Some(Notice::Available) => tr(lang, "Hay una versión nueva: Configuración → Actualizaciones", "New version available: Settings → Updates"),
+                Some(Notice::UpToDate) => tr(lang, "Ya tenés la última versión", "You have the latest version"),
+                Some(Notice::Offline) => tr(lang, "No se pudo buscar. Revisá tu conexión", "Could not check. Look at your connection"),
+                Some(Notice::Failed) => tr(lang, "No se pudo actualizar. Probá de nuevo", "The update failed. Try again"),
+                None => "",
+            };
+            if !msg.is_empty() {
+                self.ui.show_toast(msg);
             }
             self.needs_redraw = true;
         }
@@ -1969,6 +2003,18 @@ impl LeonidaApp {
             self.ui.perf_mode = !self.ui.perf_mode;
             self.priorities_dirty = true;
             self.save_progress();
+            keep_animating = true;
+        }
+        if ui_actions.check_update {
+            self.ui.updates.step = Step::Checking;
+            self.ui.updates.asked = true;
+            android_bridge::check_update();
+            keep_animating = true;
+        }
+        if ui_actions.install_update {
+            self.save_progress(); // Android closes the app to install
+            self.ui.updates.step = Step::Downloading(0);
+            android_bridge::install_update();
             keep_animating = true;
         }
         if let Some(url) = ui_actions.open_url {

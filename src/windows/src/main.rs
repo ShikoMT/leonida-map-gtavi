@@ -62,6 +62,8 @@ enum AppEvent {
     HostPhone(Option<String>),
     /// El `bool` dice si la pidio el usuario (la del arranque no muestra avisos).
     UpdateCheckDone(Result<updater::ReleaseManifest, String>, bool),
+    /// El actualizador ya se bajó y se comprobó (o por qué no se pudo)
+    UpdaterReady(Result<PathBuf, String>),
     GlobalHotkeyToggle,
     IdleProbeFinish,
 }
@@ -781,7 +783,8 @@ impl App {
             let up_proxy = proxy.clone();
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_secs(4));
-                let res = updater::check_release_manifest(updater::DEFAULT_UPDATE_BASE_URL);
+                updater::clean_up();
+                let res = updater::check_release_manifest(&updater::base_url());
                 let _ = up_proxy.send_event(AppEvent::UpdateCheckDone(res, false));
             });
         }
@@ -1086,6 +1089,24 @@ impl App {
                 self.markers.push(m);
             }
         }
+    }
+
+    /// Baja el actualizador; cuando está listo, la app se cierra y él sigue.
+    fn start_update(&mut self) {
+        if updater::app_folder(&self.data_dir).is_none() {
+            // Carpeta protegida o de compilación: queda la descarga a mano
+            ui::modals::open_external_url(updater::RELEASES_PAGE);
+            let msg = i18n::tr(self.lang, "Esta carpeta no se puede actualizar sola: se abrió la página de descargas", "This folder cannot be updated by the app: the download page was opened");
+            self.show_toast(msg, true);
+            return;
+        }
+        self.ui_state.upd_busy = true;
+        self.save_progress();
+        let proxy = self.proxy.clone();
+        std::thread::spawn(move || {
+            let res = updater::fetch_updater(&updater::base_url(), |_, _| {});
+            let _ = proxy.send_event(AppEvent::UpdaterReady(res));
+        });
     }
 
     fn save_progress(&mut self) {
@@ -1705,6 +1726,14 @@ impl ApplicationHandler<AppEvent> for App {
                             .map(|v| v != man.data_version);
                         self.ui_state.upd_status_ver = man.data_version;
                         self.ui_state.upd_status_exe = man.version;
+                        // Prueba de punta a punta, solo contra un servidor en esta misma PC
+                        if std::env::var_os("LEONIDA_PRUEBA_ACTUALIZAR").is_some()
+                            && updater::base_url() != updater::DEFAULT_UPDATE_BASE_URL
+                            && self.ui_state.has_update()
+                            && !self.ui_state.upd_busy
+                        {
+                            self.start_update();
+                        }
                         if asked {
                             let msg = if self.ui_state.has_update() {
                                 i18n::tr(self.lang, "Hay una actualización: mirá el puntito amarillo", "Update available: look for the yellow dot")
@@ -1721,6 +1750,22 @@ impl ApplicationHandler<AppEvent> for App {
                     }
                 }
                 self.request_redraw();
+            }
+            AppEvent::UpdaterReady(res) => {
+                let home = updater::app_folder(&self.data_dir).ok_or_else(String::new);
+                match res.and_then(|exe| home.and_then(|h| updater::run_updater(&exe, &h))) {
+                    Ok(()) => {
+                        self.save_progress();
+                        event_loop.exit();
+                    }
+                    Err(e) => {
+                        eprintln!("Actualización: {e}");
+                        self.ui_state.upd_busy = false;
+                        let msg = i18n::tr(self.lang, "No se pudo bajar la actualización. Revisá tu conexión y probá de nuevo", "The update could not be downloaded. Check your connection and try again");
+                        self.show_toast(msg, true);
+                        self.request_redraw();
+                    }
+                }
             }
             AppEvent::GlobalHotkeyToggle => {
                 if let Some(win) = self.window.clone() {
@@ -2736,20 +2781,13 @@ impl ApplicationHandler<AppEvent> for App {
                                 i18n::tr(self.lang, "Comprobando...", "Checking...").to_string();
                             let up_proxy = self.proxy.clone();
                             std::thread::spawn(move || {
-                                let res = updater::check_release_manifest(
-                                    updater::DEFAULT_UPDATE_BASE_URL,
-                                );
+                                let res = updater::check_release_manifest(&updater::base_url());
                                 let _ = up_proxy.send_event(AppEvent::UpdateCheckDone(res, true));
                             });
                             ui_repaint = true;
                         }
-                        if actions.download_data_update || actions.download_exe_update {
-                            // The program does not replace itself: the download page opens
-                            ui::modals::open_external_url(updater::RELEASES_PAGE);
-                            self.show_toast(
-                                i18n::tr(self.lang, "Se abrió la página de descargas", "The download page was opened"),
-                                false,
-                            );
+                        if actions.install_update && !self.ui_state.upd_busy {
+                            self.start_update();
                             ui_repaint = true;
                         }
                         if actions.toggle_floating {

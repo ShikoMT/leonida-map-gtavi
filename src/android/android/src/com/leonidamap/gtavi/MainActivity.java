@@ -67,6 +67,7 @@ public class MainActivity extends NativeActivity {
     private static native void nativeOnImportJson(String json);
     private static native void nativeOnExportResult(boolean ok);
     static native void nativeOnPreviousProgress(String json);
+    static native void nativeOnUpdate(int kind, String text, int pct);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +78,8 @@ public class MainActivity extends NativeActivity {
         String bench = it != null ? it.getStringExtra("bench") : null;
         String screenPreset = it != null ? it.getStringExtra("screen") : null;
         String progressFile = it != null ? it.getStringExtra("progress_file") : null;
+        String updateUrl = it != null ? it.getStringExtra("update_url") : null;
+        if (updateUrl != null && TEST_APP.equals(getPackageName())) Updater.base = updateUrl;
         nativeOnInit(getFilesDir().getAbsolutePath(), bench, screenPreset, progressFile);
 
         super.onCreate(savedInstanceState);
@@ -319,6 +322,18 @@ public class MainActivity extends NativeActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        Updater.resumed(this);
+    }
+
+    @Override
+    protected void onPause() {
+        Updater.paused();
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backCallback != null) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
@@ -515,6 +530,14 @@ public class MainActivity extends NativeActivity {
                 }
             } catch (Throwable ignored) {}
         });
+    }
+
+    public void checkUpdateFromNative() {
+        Updater.check();
+    }
+
+    public void installUpdateFromNative() {
+        runOnUiThread(() -> Updater.install(this));
     }
 
     public void openUrlFromNative(final String url) {
