@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Instalador de Leonida Map — Maqueta</title>
+<style>
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0d0b1e;
+    font-family: 'Segoe UI Variable Display', 'Segoe UI', 'Segoe UI', system-ui, sans-serif;
+    color: #fff;
+    user-select: none;
+  }
+
+  /* ---------- Medidas principales (cambiá --w para agrandar/achicar todo) ---------- */
+  :root {
+    --w: min(46vmin, 40vw, 400px);      /* tamaño del ícono */
+    --tuck: calc(var(--w) * 0.38);      /* cuánto se mete el texto detrás del pin */
+    --stub: calc(var(--w) * 0.08);      /* ancho visible antes de abrir (oculto tras el pin) */
+    --open: calc(var(--w) * 0.28 + var(--text-w));  /* ancho del texto ya abierto */
+    --text-w: calc(var(--w) * 1.85);    /* ancho de las letras (relación letras / pin) */
+  }
+
+  .stage {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 48%, #180d33 0%, #0d0b1e 56%, #070512 100%);
+    overflow: hidden;
+  }
+
+  #particles { position: absolute; inset: 0; pointer-events: none; opacity: 0.55; }
+
+  /* ---------- Conjunto ícono + texto ---------- */
+  .lockup {
+    position: relative;
+    display: flex; align-items: center;
+    /* con el texto cerrado, esto deja el pin justo en el centro */
+    transform: translateX(calc((var(--tuck) - var(--stub)) / -2));
+  }
+  /* al salir el texto, el conjunto se corre un poco para quedar centrado a la vista */
+  .stage.play .lockup {
+    animation: lockupShift 1.25s cubic-bezier(0.65, 0, 0.25, 1) 2.0s forwards;
+  }
+  @keyframes lockupShift {
+    to { transform: translateX(calc(var(--w) * -0.105)); }
+  }
+
+  /* ---------- Ícono (igual que la v1) ---------- */
+  .emblem-wrap {
+    position: relative;
+    z-index: 3;                         /* por encima del texto: el texto sale de atrás */
+    flex: none;
+    width: var(--w); height: var(--w);
+    opacity: 0;
+    transform: scale(1.52);
+    filter: blur(16px);
+  }
+  .stage.play .emblem-wrap {
+    animation: emblemReveal 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes emblemReveal {
+    0%   { opacity: 0.08; transform: scale(1.54); filter: blur(18px); }
+    22%  { opacity: 0.88; transform: scale(1.26); filter: blur(7px); }
+    62%  { opacity: 1;    transform: scale(1.0);  filter: blur(0px); }
+    100% { opacity: 1;    transform: scale(1.0);  filter: blur(0px); }
+  }
+
+  svg.ambient-glow {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: visible; pointer-events: none;
+    opacity: 0; transform: scale(0.85); transform-origin: 50% 50%;
+  }
+  .ambient-glow path {
+    fill: none; stroke: url(#glowGrad); stroke-width: 26; stroke-linejoin: round;
+    filter: url(#softGlow);
+  }
+  .stage.play .ambient-glow { animation: ambientBloom 6.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes ambientBloom {
+    0%   { opacity: 0; transform: scale(0.85); }
+    18%  { opacity: 0.35; transform: scale(0.97); }
+    34%  { opacity: 0.95; transform: scale(1.06); }
+    55%  { opacity: 0.7; transform: scale(1.0); }
+    100% { opacity: 0.6; transform: scale(1.01); }
+  }
+
+  .logo-img {
+    position: absolute; left: -6%; top: -6%;
+    width: 112%; height: 112%; max-width: none;
+    object-fit: contain;
+    /* sin mix-blend: el pin tiene que tapar el texto que sale de atrás */
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    opacity: 0;
+  }
+  .stage.play .logo-img { animation: logoFadeIn 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes logoFadeIn {
+    0%   { opacity: 0; filter: brightness(1.4) saturate(1.25); }
+    34%  { opacity: 0.06; }
+    62%  { opacity: 1; filter: brightness(1.32) saturate(1.18); }
+    100% { opacity: 1; filter: brightness(1.06) saturate(1.05); }
+  }
+
+  svg.sweep-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .pin-sweep {
+    fill: none; stroke: url(#neonSweepGrad); stroke-width: 5;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1000; stroke-dashoffset: 1000;
+    opacity: 0; filter: url(#heavyGlow);
+  }
+  .stage.play .pin-sweep { animation: sweepStroke 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  @keyframes sweepStroke {
+    0%   { stroke-dashoffset: 1000; opacity: 0.95; }
+    52%  { stroke-dashoffset: 0;    opacity: 1; }
+    78%  { stroke-dashoffset: 0;    opacity: 0.7; }
+    100% { stroke-dashoffset: 0;    opacity: 0; }
+  }
+
+  /* ---------- Texto: sale de atrás del pin hacia la derecha (sin fondo) ---------- */
+  .reveal {
+    position: relative;
+    z-index: 1;                                   /* debajo del pin */
+    flex: none;
+    margin-left: calc(var(--tuck) * -1);          /* arranca escondido detrás del pin */
+    top: 0;                                       /* centrado en altura con el pin */
+    width: var(--stub);                           /* cerrado */
+    height: calc(var(--w) * 0.62);
+    overflow: hidden;
+    visibility: hidden;                           /* oculto mientras el pin todavía es transparente */
+  }
+  .stage.play .reveal {
+    animation: revealOpen 1.25s cubic-bezier(0.65, 0, 0.25, 1) 2.0s forwards;
+  }
+  @keyframes revealOpen {
+    from { visibility: visible; }
+    to   { visibility: visible; width: var(--open); }
+  }
+
+  .wm {
+    position: absolute; top: 50%;
+    left: calc(var(--w) * 0.22);                  /* deja libre el lado derecho del pin */
+    transform: translate(calc(var(--w) * -0.55), -50%);   /* empieza metido detrás del pin */
+  }
+  .stage.play .wm {
+    animation: wmSlide 1.25s cubic-bezier(0.65, 0, 0.25, 1) 2.0s forwards;
+  }
+  @keyframes wmSlide {
+    to { transform: translate(0, -50%); }
+  }
+
+  /* Letras en SVG (img/L-Esp.svg / img/L-Eng.svg) */
+  .wm-svg {
+    display: block;
+    width: var(--text-w);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 2px 0 rgba(31, 10, 56, 0.8)) drop-shadow(0 0 12px rgba(255, 79, 154, 0.4));
+  }
+  .wm-leonida { fill: #ffffff; }
+  .wm-map     { fill: url(#mapGrad); }
+  .wm-sub     { fill: rgba(244, 236, 255, 0.92); }
+
+  /* idioma del subtítulo */
+  .wm-sub-en { display: none; }
+  .stage.lang-en .wm-sub-es { display: none; }
+  .stage.lang-en .wm-sub-en { display: inline; }
+
+  /* animación de MAP y del subtítulo (unidades del SVG) */
+  .wm-map, .wm-sub { transform-box: fill-box; }
+  .wm-map { opacity: 0; transform: scale(0.6); transform-origin: 100% 50%; }
+  .wm-sub { opacity: 0; transform: translateX(-24px); }
+  .stage.play .wm-map { animation: mapIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 2.7s forwards; }
+  .stage.play .wm-sub { animation: subIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 2.85s forwards; }
+  @keyframes mapIn { to { opacity: 1; transform: scale(1); } }
+  @keyframes subIn { to { opacity: 1; transform: translateX(0); } }
+
+  /* ---------- Controles ---------- */
+  .hud-controls {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    z-index: 20; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center;
+    opacity: 0; transition: opacity 0.35s ease;
+  }
+  .hud-controls.visible, body:hover .hud-controls { opacity: 1; }
+  .hud-btn {
+    padding: 9px 15px; border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(14, 9, 30, 0.84); backdrop-filter: blur(8px);
+    color: #f4f6ff; font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .hud-btn:hover { transform: translateY(-1px); border-color: #ff69b4; background: rgba(34, 18, 66, 0.92); }
+  .skip-btn { position: fixed; right: 22px; bottom: 22px; z-index: 20; transition: opacity 0.4s, transform 0.15s, border-color 0.15s, background 0.15s; }
+
+
+/* ================= Maqueta: escritorio de fondo (solo para ver el efecto Mica) ================= */
+html, body { overflow: auto; background: #0b1020; }
+body.desk {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background:
+    radial-gradient(60% 70% at 18% 20%, #2a6df4 0%, transparent 60%),
+    radial-gradient(55% 60% at 85% 30%, #b04bff 0%, transparent 62%),
+    radial-gradient(60% 70% at 60% 95%, #ff5aa8 0%, transparent 60%),
+    linear-gradient(135deg, #0c1a4a, #1b0f3a 55%, #2a0d2c);
+}
+.demo-bar { display: flex; gap: 8px; font: 600 12px 'Segoe UI', sans-serif; }
+.demo-bar button {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25);
+  background: rgba(0,0,0,.35); color: #fff; cursor: pointer;
+}
+.demo-bar button.on { background: #fff; color: #111; }
+
+/* ================= Ventana del instalador ================= */
+:root {
+  --w: 138px;                       /* tamaño del pin dentro del instalador */
+  --pink: #ff4f9a; --violet: #a855f7; --gold: #ffcf56;
+  --muted: rgba(232, 224, 255, 0.66);
+}
+.win {
+  position: relative; width: 760px; height: 470px; border-radius: 12px; overflow: hidden;
+  /* Mica: en Windows 11 el fondo real del escritorio se ve borroso a través de la ventana */
+  background: rgba(16, 10, 34, 0.72);
+  -webkit-backdrop-filter: blur(60px) saturate(1.6); backdrop-filter: blur(60px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.35);
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', 'Segoe UI', sans-serif; color: #fff; user-select: none;
+  display: flex; flex-direction: column;
+}
+.win::before {                       /* brillo de color muy suave detrás del logo */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(42% 55% at 50% 30%, rgba(255, 79, 154, 0.18), transparent 70%),
+    radial-gradient(30% 40% at 30% 35%, rgba(168, 85, 247, 0.16), transparent 70%);
+}
+/* barra de título propia */
+.titlebar {
+  position: relative; z-index: 5; height: 40px; flex: none;
+  display: flex; align-items: center; justify-content: space-between; padding-left: 14px;
+}
+.titlebar .t { display: flex; align-items: center; gap: 9px; font: 600 12px 'Segoe UI', sans-serif; color: rgba(255,255,255,.78); }
+.titlebar .t img { width: 14px; height: 18px; object-fit: contain; filter: drop-shadow(0 0 4px rgba(240,90,148,.45)); }
+.titlebar .lang { display: inline-flex; align-items: center; gap: 5px; }
+.titlebar .lang .gl { width: 13px; height: 13px; opacity: .9; }
+.titlebar .ctl { display: flex; height: 100%; align-items: center; }
+.titlebar .lang {
+  margin-right: 8px; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.07); color: #fff; font: 700 11px 'Segoe UI', sans-serif; cursor: pointer;
+}
+.titlebar .lang:hover { background: rgba(255,255,255,.15); }
+.titlebar .ctl span {
+  width: 46px; height: 100%; display: grid; place-items: center; color: rgba(255,255,255,.8); cursor: default;
+  font: 400 13px 'Segoe UI', sans-serif;
+}
+.titlebar .ctl span:hover { background: rgba(255,255,255,.08); }
+.titlebar .ctl span.x:hover { background: #c42b1c; color: #fff; }
+
+/* zona del logo animado */
+.hero { position: relative; z-index: 2; flex: none; height: 200px; display: flex; align-items: center; justify-content: center; transition: height .6s cubic-bezier(.65,0,.25,1); }
+.stage { background: none !important; width: auto; height: auto; overflow: visible; }
+.win.compact .hero { height: 170px; }
+
+/* contenido de cada pantalla */
+.body { position: relative; z-index: 2; flex: 1; padding: 0 44px 28px; }
+.screen { position: absolute; inset: 0 44px 28px; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .45s, transform .45s; }
+.screen.on { opacity: 1; pointer-events: auto; transform: none; transition-delay: .15s; }
+.welcome-in { opacity: 0; animation: fadeUp .7s cubic-bezier(.16,1,.3,1) 3.2s forwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.tagline { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: -4px; }
+.tagline b { color: #fff; font-weight: 700; }
+
+.field-lbl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 7px; }
+.path {
+  display: flex; align-items: center; gap: 10px;
+}
+.path .box {
+  flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0;
+  padding: 10px 12px; border-radius: 9px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.1);
+  font: 500 12.5px 'Segoe UI', sans-serif; color: rgba(255,255,255,.9);
+}
+.path .box span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn-ghost {
+  padding: 10px 16px; border-radius: 9px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07);
+  color: #fff; font: 700 12.5px 'Segoe UI Variable Display', 'Segoe UI', sans-serif; cursor: pointer; transition: background .15s;
+}
+.btn-ghost:hover { background: rgba(255,255,255,.14); }
+.checks { display: flex; gap: 22px; margin-top: 14px; }
+.chk { display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.9); cursor: pointer; }
+.chk i {
+  width: 18px; height: 18px; border-radius: 5px; flex: none; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--pink), var(--violet)); box-shadow: 0 0 0 1px rgba(255,255,255,.15) inset;
+}
+.chk i::after { content: ''; width: 8px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+.chk.off i { background: rgba(0,0,0,.3); box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset; }
+.chk.off i::after { display: none; }
+
+.footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+.footer small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.btn-main {
+  padding: 12px 34px; border-radius: 10px; border: 0; cursor: pointer;
+  background: linear-gradient(100deg, var(--pink), #d946ef 60%, var(--violet));
+  color: #fff; font: 800 14px 'Segoe UI Variable Display', 'Segoe UI', sans-serif; letter-spacing: .02em;
+  box-shadow: 0 10px 28px rgba(255,79,154,.42); transition: transform .15s, box-shadow .15s;
+}
+.btn-main:hover { transform: translateY(-1px); box-shadow: 0 14px 36px rgba(255,79,154,.6); }
+
+/* pantalla instalando */
+.prog-wrap { margin-top: 34px; }
+.prog-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.prog-top b { font-size: 15px; font-weight: 800; }
+.prog-top span { font-size: 22px; font-weight: 900; background: linear-gradient(90deg, #ffe299, #fff, #ffb3d9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bar { position: relative; height: 10px; border-radius: 99px; background: rgba(0,0,0,.35); overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; }
+.bar i {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px;
+  background: linear-gradient(90deg, var(--gold), var(--pink) 55%, var(--violet));
+  box-shadow: 0 0 18px rgba(255,79,154,.7);
+  transition: width .25s linear;
+}
+.bar i::after {                      /* brillo que recorre la barra */
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: translateX(-100%); animation: shine 1.6s linear infinite;
+}
+@keyframes shine { to { transform: translateX(100%); } }
+.prog-file { margin-top: 10px; font: 500 12px 'Segoe UI', sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.facts { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.fact { padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.fact b { display: block; font-size: 17px; font-weight: 900; }
+.fact small { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+/* pantalla lista */
+.done { text-align: center; margin-top: 14px; }
+.done .ok {
+  width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #34d399, #10b981); box-shadow: 0 0 26px rgba(52,211,153,.55);
+}
+.done .ok::after { content: ''; width: 16px; height: 8px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: translateY(-2px) rotate(-45deg); }
+.done h2 { font-size: 20px; font-weight: 900; }
+.done p { margin-top: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.done .un-path { margin-top: 14px; font: 500 12px 'Segoe UI', sans-serif; color: rgba(255,255,255,.75); }
+.btn-danger { background: linear-gradient(100deg, #f43f5e, #e11d48); box-shadow: 0 10px 28px rgba(244,63,94,.4); }
+.btn-danger:hover { box-shadow: 0 14px 36px rgba(244,63,94,.6); }
+.err { margin-top: 12px; padding: 10px 12px; border-radius: 9px; background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.4); font: 600 12px 'Segoe UI', sans-serif; color: #fecdd3; display: none; }
+
+/* ===== App real: la ventana ocupa todo y el fondo lo pone Windows (Mica) ===== */
+body.app { background: transparent !important; overflow: hidden; display: block; min-height: 0; }
+body.app .win { width: 100vw; height: 100vh; border-radius: 0; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.app.mica .win { background: rgba(14, 8, 30, 0.58); }
+body.app:not(.mica) .win { background: radial-gradient(120% 90% at 50% 0%, #241245 0%, #120a26 55%, #0b0618 100%); }
+body.app .titlebar .ctl span { cursor: default; }
+</style>
+</head>
+<body class="app">
+
+<div class="win" id="win">
+  <div class="titlebar">
+    <div class="t"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTc1LjQ1IDIyOS45MyI+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5jbHMtMSB7CiAgICAgICAgZmlsbDogdXJsKCNEZWdyYWRhZG9fc2luX25vbWJyZV83MCk7CiAgICAgIH0KCiAgICAgIC5jbHMtMSwgLmNscy0yIHsKICAgICAgICBtaXgtYmxlbmQtbW9kZTogbXVsdGlwbHk7CiAgICAgICAgb3BhY2l0eTogLjQ7CiAgICAgIH0KCiAgICAgIC5jbHMtMyB7CiAgICAgICAgZmlsbDogdXJsKCNEZWdyYWRhZG9fc2luX25vbWJyZV8xMDQpOwogICAgICB9CgogICAgICAuY2xzLTQgewogICAgICAgIGlzb2xhdGlvbjogaXNvbGF0ZTsKICAgICAgfQoKICAgICAgLmNscy01IHsKICAgICAgICBmaWxsOiAjZmZjOTUwOwogICAgICB9CgogICAgICAuY2xzLTYgewogICAgICAgIGZpbGw6IHVybCgjRGVncmFkYWRvX3Npbl9ub21icmVfMjcpOwogICAgICB9CgogICAgICAuY2xzLTIgewogICAgICAgIGZpbGw6IHVybCgjRGVncmFkYWRvX3Npbl9ub21icmVfNzAtMik7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9IkRlZ3JhZGFkb19zaW5fbm9tYnJlXzEwNCIgZGF0YS1uYW1lPSJEZWdyYWRhZG8gc2luIG5vbWJyZSAxMDQiIGN4PSI4Ny43MiIgY3k9IjExNC45NiIgZng9Ijg3LjcyIiBmeT0iMTE0Ljk2IiByPSIxNDkuOSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIDIxLjY3KSBzY2FsZSgxIC44MSkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNTkyMTdmIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjM1IiBzdG9wLWNvbG9yPSIjNWQyNDgzIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjcyIiBzdG9wLWNvbG9yPSIjNjkyZDkwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc4Mzg5ZiIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iRGVncmFkYWRvX3Npbl9ub21icmVfMjciIGRhdGEtbmFtZT0iRGVncmFkYWRvIHNpbiBub21icmUgMjciIHgxPSI4Ny43MiIgeTE9IjIyMC40IiB4Mj0iODcuNzIiIHkyPSI4LjgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmRiNDZkIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjEiIHN0b3AtY29sb3I9IiNmYmIwNmQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMTgiIHN0b3AtY29sb3I9IiNmOGE2NzAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMjYiIHN0b3AtY29sb3I9IiNmMzk1NzUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMzMiIHN0b3AtY29sb3I9IiNlYjdkN2MiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMzgiIHN0b3AtY29sb3I9IiNlNDY1ODMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNjYiIHN0b3AtY29sb3I9IiM5MzUwOTEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuODkiIHN0b3AtY29sb3I9IiM1OTQxOWIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDMzY2EwIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJEZWdyYWRhZG9fc2luX25vbWJyZV83MCIgZGF0YS1uYW1lPSJEZWdyYWRhZG8gc2luIG5vbWJyZSA3MCIgeDE9IjQ0Ljk4IiB5MT0iODYuODEiIHgyPSI1MC40NCIgeTI9IjIyMy43OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1YjM3OGYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMTciIHN0b3AtY29sb3I9IiM1ZjM5OGQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMzYiIHN0b3AtY29sb3I9IiM2YzQyOGEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNTYiIHN0b3AtY29sb3I9IiM4MTRmODQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNzUiIHN0b3AtY29sb3I9IiNhMDYzN2IiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuOTUiIHN0b3AtY29sb3I9IiNjNjdiNzAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuOTciIHN0b3AtY29sb3I9IiNjYTdlNzAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9IkRlZ3JhZGFkb19zaW5fbm9tYnJlXzcwLTIiIGRhdGEtbmFtZT0iRGVncmFkYWRvIHNpbiBub21icmUgNzAiIHgxPSIxMjguNjQiIHkxPSI4My40NyIgeDI9IjEzNC4xIiB5Mj0iMjIwLjQ1IiB4bGluazpocmVmPSIjRGVncmFkYWRvX3Npbl9ub21icmVfNzAiLz4KICA8L2RlZnM+CiAgPGcgY2xhc3M9ImNscy00Ij4KICAgIDxnIGlkPSJDYXBhXzIiIGRhdGEtbmFtZT0iQ2FwYSAyIj4KICAgICAgPGcgaWQ9IkNhcGFfMyIgZGF0YS1uYW1lPSJDYXBhIDMiPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMyIgZD0iTTg3LjcyLDBDMzkuMzUsMCwwLDM5LjM1LDAsODcuNzJjMCw4LjE0LDEuMTIsMTYuMjIsMy4zMSwyMy45My4xLjM4LjIyLjc3LjM2LDEuMjUsMS4zNSw0LjEyLDMuMDUsOC41LDUuMDcsMTMuMDIsMTIuNTksMjguMzYsMzYuOTksNjIuMTYsNzIuNTQsMTAwLjQ3bDEuMTIsMS4yMWMyLjg4LDMuMSw3Ljc3LDMuMSwxMC42NSwwbDEuMTMtMS4yMWMzNS41MS0zOC4yOCw1OS45MS03Mi4wNyw3Mi41NC0xMDAuNDdsLjAyLS4wNmMxLjk3LTQuNCwzLjYzLTguNjgsNC45NS0xMi43bC4wNy0uMjJjLjE0LS40Mi4yNy0uODQuMzgtMS4yNywyLjItNy43NSwzLjMxLTE1LjgxLDMuMzEtMjMuOTVDMTc1LjQ1LDM5LjM1LDEzNi4wOSwwLDg3LjcyLDBaTTE2My42NiwxMDkuMzNjLS4wOS4zMi0uMTYuNTgtLjI1LjgzbC0uMDQuMTFjLTEuMjUsMy44Mi0yLjgyLDcuODYtNC42NywxMmwtLjA1LjEzYy0xMi4yMSwyNy40Ni0zNi4wNyw2MC40My03MC45Miw5OC0zNC44OC0zNy41OS01OC43NS03MC41Ny03MC45NS05OC4wNS0xLjktNC4yNS0zLjQ5LTguMzUtNC43NC0xMi4xOC0uMDctLjI0LS4xNS0uNTEtLjIzLS43OS0yLTcuMDYtMy4wMS0xNC4zMy0zLjAxLTIxLjY2LDAtNDMuNTIsMzUuNC03OC45Miw3OC45Mi03OC45MnM3OC45MywzNS40LDc4LjkzLDc4LjkyQzE2Ni42NSw5NS4wNywxNjUuNjQsMTAyLjM0LDE2My42NiwxMDkuMzNaTTg3LjcyLDUxLjg3Yy0xOS43NywwLTM1Ljg1LDE2LjA4LTM1Ljg1LDM1Ljg1czE2LjA4LDM1Ljg2LDM1Ljg1LDM1Ljg2YzEwLjQxLDAsMjAuMjktNC41MiwyNy4xMS0xMi4zOS42MS0uNzEsMS4xMy0xLjM2LDEuNjItMi4wMWwuNS0uNjhjLjM0LS40OC42Ny0uOTcuOTgtMS40Ni4zMS0uNDcuNjEtLjk2Ljg5LTEuNDcuMTUtLjI2LjI3LS40OC40LS43MSwxLjA1LTEuOTMsMS45Mi0zLjk0LDIuNjEtNi4wNi4yLS42My40My0xLjM2LjYyLTIuMTQuMTgtLjY2LjM0LTEuMzguNDktMi4xNi40Mi0yLjIxLjY0LTQuNDkuNjQtNi43OEMxMjMuNTcsNjcuOTUsMTA3LjQ4LDUxLjg3LDg3LjcyLDUxLjg3Wk0xMTQuMjksOTIuODdjLS4xMS41Ny0uMjMsMS4wOS0uMzgsMS42Ni0uMTQuNTctLjMxLDEuMTMtLjQ0LDEuNTMtLjUyLDEuNTctMS4xNywzLjExLTEuOTEsNC40Ny0uMTMuMjMtLjI2LjQ3LS40LjcyLS4yLjM0LS40LjY4LS42NywxLjA5LS4yMS4zNC0uNDMuNjYtLjY2Ljk4bC0uNDIuNThxLS41Ni43NC0xLjIzLDEuNTNjLTUuMTUsNS45NC0xMi42MSw5LjM1LTIwLjQ2LDkuMzUtMTQuOTIsMC0yNy4wNS0xMi4xNC0yNy4wNS0yNy4wNnMxMi4xMy0yNy4wNSwyNy4wNS0yNy4wNSwyNy4wNSwxMi4xNCwyNy4wNiwyNy4wNUMxMTQuNzgsODkuNDUsMTE0LjYyLDkxLjE3LDExNC4yOSw5Mi44N1oiLz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTYiIGQ9Ik04Ny43Miw4LjhjLTQzLjUyLDAtNzguOTIsMzUuNC03OC45Miw3OC45MiwwLDcuMzMsMS4wMSwxNC42LDMuMDEsMjEuNjYuMDguMjguMTYuNTUuMjMuNzksMS4yNSwzLjgzLDIuODQsNy45Myw0Ljc0LDEyLjE4LDEyLjIsMjcuNDgsMzYuMDcsNjAuNDYsNzAuOTUsOTguMDUsMzQuODUtMzcuNTcsNTguNzEtNzAuNTQsNzAuOTItOThsLjA1LS4xM2MxLjg1LTQuMTQsMy40Mi04LjE4LDQuNjctMTJsLjA0LS4xMWMuMDktLjI1LjE2LS41MS4yNS0uODMsMS45OC02Ljk5LDIuOTktMTQuMjYsMi45OS0yMS42MUMxNjYuNjUsNDQuMiwxMzEuMjQsOC44LDg3LjcyLDguOFpNMTIyLjk0LDk0LjVjLS4xNS43OC0uMzEsMS41LS40OSwyLjE2LS4xOS43OC0uNDIsMS41MS0uNjIsMi4xNC0uNjksMi4xMi0xLjU2LDQuMTMtMi42MSw2LjA2LS4xMy4yMy0uMjUuNDUtLjQuNzEtLjI4LjUxLS41OCwxLS44OSwxLjQ3LS4zMS40OS0uNjQuOTgtLjk4LDEuNDZsLS41LjY4Yy0uNDkuNjUtMS4wMSwxLjMtMS42MiwyLjAxLTYuODIsNy44Ny0xNi43LDEyLjM5LTI3LjExLDEyLjM5LTE5Ljc3LDAtMzUuODUtMTYuMDktMzUuODUtMzUuODZzMTYuMDgtMzUuODUsMzUuODUtMzUuODUsMzUuODUsMTYuMDgsMzUuODYsMzUuODVDMTIzLjU4LDkwLjAxLDEyMy4zNiw5Mi4yOSwxMjIuOTQsOTQuNVoiLz4KICAgICAgICA8Zz4KICAgICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTI5LjE4LDM0Ljg0czYuMDYsMy41OCw3LjgxLDYuN2MwLDAtMy4wNy0yLTUuNTEtMS41MSwwLDAsNC43OCwyLjgzLDYuNzgsNi43OCwwLDAtMi4xNS0xLjgtNC41NC0xLjMyLDAsMCw0LjgzLDMuMTMsNi43OCw2Ljg4LDAsMC0xLjgtMS4xNy0zLjUxLTEuMzYsMCwwLDQuMTUsMy43NSw1LjQyLDcuOCwwLDAtNi41NC0xMS4wOC0yMi4wNS0xMi4xNywwLDAtNSw2LjkzLTYuMTcsMTEuMjcsMCwwLDIuMjQtMS42MSw4LjY4LTEuNjEsMCwwLTIsMS4xNy00LjM0LDQsMCwwLDQuNTQtMi4wNSwxMS41MS0xLjcxLDAsMC0yLjE1LDEuMjItNC4xLDMuMTIsMCwwLDguMi0uODMsMTIuNTQsMi43OCwwLDAtMTcuNzEtNC4wMy0yNy44NSw0Ljk4LDAsMC0yLjQ4LDEwLjkzLTIuMTUsMTUuMDcsMCwwLDEuMzctNC4zNCw1LjI3LTcuMzYsMCwwLTEuMTIsMi42My0uODMsNi45MiwwLDAsMi41NC01LjEyLDYuMTUtOS4wMiwwLDAtLjQ5LDIuMjQtLjY0LDUuNjEsMCwwLDMuMjItNS40Miw3LjcxLTguMzQsMCwwLTEuMzcsMi42OC0xLjMyLDUuOTUsMCwwLDIuMDUtNC40NCw2LTYuMjUsMCwwLTEuMDcsMS43MS0xLjQ2LDMuNDcsMCwwLDIuMzQtMy4zNyw3LjgtMy40NywwLDAtMjcuMDksMTQuMDktMTYuMzksNDUuNzYsMCwwLC41OS05LjI5LDEuNjEtMTMuMzksMCwwLDIuMjksNC45LDMuMDUsNi4wN2wuNDYtMTEuNTYsMy4zNyw2LjczLjczLTEzLjM5LDIuNzEsNi45NS41OS0xMi4yOSwyLjkyLDUuNzEsMS42OC0xMS43OCwxLjQ3LDQuMjQsNC4zMi05LjA3cy0zLjE4LDI3LjM0LDIuMDksNDkuMjksMTQuOSw0My45LDIwLjYzLDcxLjA1bDE0Ljc2LDE4LjQ0cy0uODktMTkuMjUtOS4wMi0zOS4wMS0xNC43Ni0zMi40NC0yMC4yNy01MC45Ny01LjczLTM2LjYzLTMuODMtNDguNDhsNS40Miw0LjUzczEuNzMtMTAuNDEsOC4zMS0xNi4zMSwxOC4zLTExLjEzLDE4LjMtMTEuMTNjMCwwLTE2LTMuMDctMjUuNTIsNi45OCwwLDAsMS45NS00LjAzLDUuNTItNS41NSwwLDAtMS40Ny0uMjgtMi4zOSwwLDAsMCwyLjkyLTMuMTMsNy40Ni00Ljk5LDAsMC0yLjg4LS4xOS00LjY4LjU5LDAsMCw0Ljk3LTQuMzksOC4zOS01LjEyLDAsMC0yLjY5LS42OS00LjY5LS4yLDAsMCwzLjcxLTMuNDYsOC4xNS00LjY4LDAsMC0zLjM3LS41OS01LjAyLS4xNSwwLDAsNC41My00LDkuODUtNi40OSwwLDAtMjQuNTQsMS44Ni0yNy41NiwyNC4yLDAsMC0uNTMtMjEuMjMtMTIuMzQtMjcuNDksMCwwLDEuNDIsMi45NywxLjc5LDQuMzYsMCwwLTIuMi0zLjYzLTUuODktNS4wNWwtMywxLjgzcTIuMzEsMS43Miw0LjA2LDQuMlMzMS42NiwzMy45MSwyOS4xOCwzNC44NFoiLz4KICAgICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTEyOC42NSwxMDQuMDVzLTE0LjQ0LDI4Ljg2LTE5LjcxLDQzLjQyLTExLjY3LDI5LjE2LTE0LjA1LDY1LjFsMTEuNzgtMTMuNHMtMi44LTEyLjk2LDYuMDgtNDAuODYsMTkuNTEtNTIuOTYsMTkuNTEtNTIuOTZsLjc3LDkuNjEsMi42Ny0zLjY2cy0xLjM1LDcuMjgtMi4zNCw5LjY2YzAsMCwyLjg1LTIuMDIsMy44NC00LjA2LDAsMC0uOTUsNy44Ni0xLjk4LDEwLjI0LDAsMCwzLTIuMDcsMy45Ni0zLjU2LDAsMC0xLjk0LDcuMTgtMy40NCwxMC4wNywwLDAsMy40NC0yLjI3LDQuNDItNC4yMSwwLDAtMS4wOSw3LjE4LTIuMjcsOS44MSwwLDAsMi4zOC0yLjAxLDMuMzMtMy43NywwLDAtLjA2LDcuOTYtMS40NywxMS4yOCwwLDAsMjAuODUtMjMuMTItMS4zMi00Mi43MSwwLDAsNS41NywyLjA3LDYuOTYsNS4zOSwwLDAsLjA4LTIuODEtLjI5LTQuMiwwLDAsMy4wOCw0LjM5LDMuMzcsNy42MSwwLDAsMS4xLTMuMDguODgtNS4wOSwwLDAsMy4wMyw2LjE1LDQuMDIsOS45NSwwLDAsLjg4LTIuOTYuNDQtNS4zOCwwLDAsMi41NSwzLjUxLDQuMzEsMTEuMjVsMy43NC01LjQ4cy0xLjM2LTMuNy0xLjg3LTQuNzNsMS41NCwxLjQxczEuNjEtMi40LDEuNzktMi41NC0yLjE5LTExLjYtMjIuNjQtMTQuMzFjMCwwLDkuMDYtMS4xNywxMy41MiwxLjc5LDAsMC0xLjUtMi44MS0yLjgyLTMuNzYsMCwwLDYuNTksMi4zNCw4Ljg2LDQuNjQsMCwwLTEuMjUtMy41OC0zLjA0LTUuMzgsMCwwLDcuNDYsMy4wOSw5LjI2LDUuMzgsMCwwLS4zNy0zLjQ0LTMuNzQtNi4yMmw1LjAyLDEuNjl2LTcuNThsLTcuNjQtLjc2LDEuNi0uODVzLTE0LjM4LS45OC0yMS4zNyw0LjU0YzAsMCwyLjg5LTMuOTUsNi45Ni00LjM5LDAsMC0xLjA3LS44LTQuNDMtLjIyLDAsMCw0LjY4LTMuMDcsOS45NS0zLjExLDAsMC0yLjM5LTEuMDQtNS4xMy0uNjcsMCwwLDMuNTQtMi42Myw4Ljk2LTMuNDQsMCwwLTEuODctLjY5LTQuNjUtLjQsMCwwLDMuNjItMi45Nyw4Ljk3LTMuMDQsMCwwLTIuMjEtMS40NC01LjI4LTEuMDMsMCwwLDMuNC0zLjU5LDEwLjA2LTMuODEsMCwwLTguOTMtMi4yMy0xMy45MSwxLjQ2LDAsMCwxLjI4LTIuMTksMi40Ni0zLDAsMC0xMy42MSwzLjctMTkuMTQsMTcuNDksMCwwLDMuMzItMjEuNTItMTUuNzEtMjguNTUsMCwwLDQuNDQsNC4xNSw1Ljc2LDguODgsMCwwLTEuNzUtMS43MS0zLjkzLTEuNjEsMCwwLDMuNzMsMy44NSw0LjU2LDYuNzgsMCwwLTIuMDktMi4xMy03LjE0LTMuMDksMCwwLDYuOTUsNC43LDguNDEsOS4wOSwwLDAtMy4zMy0zLjI3LTYuNTItNCwwLDAsNi40LDUuMzQsNy42LDcuODMsMCwwLTIuNTctMi4zOC00LjM3LTIuNzcsMCwwLDQuNjMsNC45NSw1LjMyLDcuNDksMCwwLTMuOTEtNC01Ljc4LTUuODVzLjg5LDE4LjE3LTcuODIsMjcuMjQtMTYuMzUsMTIuNDQtMTYuNDYsMTIuMzcuMDcsMTQuMDguMDcsMTQuMDhsNS4wOC0xMS4yNy43LDUuMTcsMy40Ny05LjA3LjcsNS44MiwzLjU1LTEwLjE0LDEuMDIsNC4yNSwzLjg4LTguNDkuMjgsNC45MywzLjc2LTkuMTUuMjcsMy44NEwxMjguNjUsMTA0LjA1WiIvPgogICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBjbGFzcz0iY2xzLTUiIGQ9Ik04Ny43Miw1LjhjLTQ1LjE3LDAtODEuOTIsMzYuNzUtODEuOTIsODEuOTIsMCw3LjYxLDEuMDUsMTUuMTcsMy4xMSwyMi40NC4wOS4zMS4xOC42Mi4yOC45NCwxLjI4LDMuOTMsMi45MSw4LjEyLDQuODUsMTIuNDcsMTIuMzMsMjcuNzcsMzYuMzgsNjEuMDQsNzEuNDksOTguODdsMi4yLDIuMzcsMi4xOS0yLjM3YzM1LjA4LTM3LjgxLDU5LjEzLTcxLjA1LDcxLjQ4LTk4Ljg0bC4wNC0uMWMxLjktNC4yNCwzLjUtOC4zOCw0Ljc1LTEyLjIxbC4wNy0uMThjLjEtLjMyLjItLjYzLjI4LS45NiwyLjA2LTcuMjYsMy4xMS0xNC44LDMuMTEtMjIuNDNDMTY5LjY1LDQyLjU1LDEzMi45LDUuOCw4Ny43Miw1LjhaTTE2My42NiwxMDkuMzNjLS4wOS4zMi0uMTYuNTgtLjI1LjgzbC0uMDQuMTFjLTEuMjUsMy44Mi0yLjgyLDcuODYtNC42NywxMmwtLjA1LjEzYy0xMi4yMSwyNy40Ni0zNi4wNyw2MC40My03MC45Miw5OC0zNC44OC0zNy41OS01OC43NS03MC41Ny03MC45NS05OC4wNS0xLjktNC4yNS0zLjQ5LTguMzUtNC43NC0xMi4xOC0uMDctLjI0LS4xNS0uNTEtLjIzLS43OS0yLTcuMDYtMy4wMS0xNC4zMy0zLjAxLTIxLjY2LDAtNDMuNTIsMzUuNC03OC45Miw3OC45Mi03OC45MnM3OC45MywzNS40LDc4LjkzLDc4LjkyQzE2Ni42NSw5NS4wNywxNjUuNjQsMTAyLjM0LDE2My42NiwxMDkuMzNaTTg3LjcyLDUxLjg3Yy0xOS43NywwLTM1Ljg1LDE2LjA4LTM1Ljg1LDM1Ljg1czE2LjA4LDM1Ljg2LDM1Ljg1LDM1Ljg2YzEwLjQxLDAsMjAuMjktNC41MiwyNy4xMS0xMi4zOS42MS0uNzEsMS4xMy0xLjM2LDEuNjItMi4wMWwuNS0uNjhjLjM0LS40OC42Ny0uOTcuOTgtMS40Ni4zMS0uNDcuNjEtLjk2Ljg5LTEuNDcuMTUtLjI2LjI3LS40OC40LS43MSwxLjA1LTEuOTMsMS45Mi0zLjk0LDIuNjEtNi4wNi4yLS42My40My0xLjM2LjYyLTIuMTQuMTgtLjY2LjM0LTEuMzguNDktMi4xNi40Mi0yLjIxLjY0LTQuNDkuNjQtNi43OEMxMjMuNTcsNjcuOTUsMTA3LjQ4LDUxLjg3LDg3LjcyLDUxLjg3Wk0xMTkuOTksOTMuOTVjLS4xMy42OS0uMjgsMS4zNS0uNDUsMS45OS0uMTguNy0uMzksMS4zOC0uNTYsMS45My0uNjQsMS45NC0xLjQ0LDMuODEtMi4zNiw1LjQ5LS4xMy4yMy0uMjYuNDYtLjQuNzItLjI2LjQ1LS41My45LS44MywxLjM2cS0uNC42Ni0uODcsMS4yOWwtLjQ3LjY1Yy0uNDUuNi0uOTQsMS4yLTEuNDksMS44NS02LjI1LDcuMjEtMTUuMywxMS4zNS0yNC44NCwxMS4zNS0xOC4xMSwwLTMyLjg1LTE0Ljc0LTMyLjg1LTMyLjg2czE0Ljc0LTMyLjg1LDMyLjg1LTMyLjg1LDMyLjg1LDE0Ljc0LDMyLjg2LDMyLjg1QzEyMC41OCw4OS44MiwxMjAuMzgsOTEuOTEsMTE5Ljk5LDkzLjk1WiIvPgogICAgICA8L2c+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4=" alt=""> <span data-i="title">Instalador de Leonida Map</span></div>
+    <div class="ctl"><button class="lang" id="lang" onclick="cambiarIdioma()"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg><b>EN</b></button><span>&#x2014;</span><span class="x">&#x2715;</span></div>
+  </div>
+
+  <div class="hero">
+    <div class="stage" id="stage">
+      <div class="lockup">
+    <div class="emblem-wrap">
+      <svg class="ambient-glow" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="glowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%"   stop-color="#a855f7"/>
+            <stop offset="55%"  stop-color="#ff4f9a"/>
+            <stop offset="100%" stop-color="#ffa64d"/>
+          </linearGradient>
+          <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="22"/>
+          </filter>
+        </defs>
+        <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+          <path class="pin-outline"/>
+        </g>
+      </svg>
+
+      <img class="logo-img" src="img/logo.png" alt="Leonida Map">
+
+      <svg class="sweep-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="neonSweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#ffcf56"/>
+            <stop offset="45%"  stop-color="#ff4f9a"/>
+            <stop offset="100%" stop-color="#9333ea"/>
+          </linearGradient>
+          <filter id="heavyGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+          <path class="pin-sweep pin-outline" pathLength="1000"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="reveal">
+      <div class="wm">
+        <!-- Letras: img/L-Esp.svg e img/L-Eng.svg -->
+        <svg class="wm-svg" viewBox="0 0 425.26 99.64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Leonida Map">
+          <defs>
+            <linearGradient id="mapGrad" gradientUnits="userSpaceOnUse" x1="311" y1="0" x2="425.26" y2="0">
+              <stop offset="0%" stop-color="#ffe299"/>
+              <stop offset="50%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#ffb3d9"/>
+            </linearGradient>
+          </defs>
+          <g class="wm-leonida">
+          <path d="M0,1.39h20.43v44.76h27.36v15.84H0V1.39Z"/>
+          <path d="M103.81,46.58v15.41h-50.39V1.39h49.27v15.41h-29.18v7.1h25.63v14.71h-25.63v7.97H103.81Z"/>
+          <path d="M109.27,31.69c0-18.36,14.46-31.69,34.2-31.69s34.2,13.33,34.2,31.69-14.46,31.69-34.2,31.69S109.27,50.04,109.27,31.69ZM157.06,31.69c0-9.44-6.06-15.15-13.59-15.15s-13.6,5.71-13.6,15.15,6.06,15.15,13.6,15.15S157.06,41.12,157.06,31.69Z"/>
+          <path d="M244.85,1.39v60.6h-16.79l-23.03-27.53v27.53h-19.91V1.39h16.79l23.03,27.53V1.39H244.85Z"/>
+          <path d="M254.73,1.39h20.43v60.6h-20.43V1.39Z"/>
+          <path d="M285.03,1.39h29.87c20.26,0,34.2,11.51,34.2,30.3s-13.94,30.3-34.2,30.3h-29.87V1.39ZM314.04,46.06c8.57,0,14.46-5.11,14.46-14.37s-5.89-14.37-14.46-14.37h-8.57v28.74H314.04Z"/>
+          <path d="M396.98,51.43h-23.03l-4.06,10.56h-20.78L375.6,1.39h20.09l26.49,60.6h-21.13L396.98,51.43ZM391.36,36.71l-5.89-15.24-5.89,15.24H391.36Z"/>
+          </g>
+          <g class="wm-map">
+          <path d="M340.83,99.64l-.09-15.04-7.16,12.07h-4.91l-7.16-11.55v14.52h-10.13v-32.99h9.14l10.75,17.58,10.46-17.58h9.14l.1,32.99H340.83Z"/>
+          <path d="M378.83,93.89h-12.54l-2.21,5.75h-11.31l14.42-32.99h10.93l14.43,32.99h-11.5L378.83,93.89ZM375.77,85.88l-3.21-8.3-3.2,8.3H375.77Z"/>
+          <path d="M425.26,79.09c0,7.63-5.84,12.44-15.03,12.44h-4.76v8.11h-11.13v-32.99h15.89C419.42,66.65,425.26,71.45,425.26,79.09ZM414.05,79.09c0-2.4-1.47-3.87-4.53-3.87h-4.05v7.73h4.05C412.58,82.95,414.05,81.49,414.05,79.09Z"/>
+          </g>
+          <g class="wm-sub wm-sub-es">
+          <path d="M17.34,93.28l-.03-10.11-4.96,8.33h-1.76l-4.93-8.11v9.89H2v-16.85h3.22l6.31,10.47,6.22-10.47h3.2l.05,16.85H17.34Z"/>
+          <path d="M38.99,89.67h-7.83l-1.49,3.61h-4l7.52-16.85h3.85l7.53,16.85h-4.09L38.99,89.67ZM37.76,86.71l-2.67-6.45-2.68,6.45H37.76Z"/>
+          <path d="M63.84,82.54c0,3.76-2.82,6.1-7.32,6.1h-3.39v4.64h-3.9v-16.85h7.29C61.02,76.43,63.84,78.76,63.84,82.54ZM59.89,82.54c0-1.85-1.2-2.93-3.59-2.93h-3.17v5.85h3.17C58.69,85.46,59.89,84.37,59.89,82.54Z"/>
+          <path d="M79.76,89.67h-7.82l-1.5,3.61h-3.99l7.51-16.85h3.85l7.54,16.85h-4.1L79.76,89.67ZM78.53,86.71l-2.67-6.45-2.67,6.45H78.53Z"/>
+          <path d="M99.7,76.43h3.9v16.85h-3.9V76.43Z"/>
+          <path d="M125.95,76.43v16.85h-3.2l-8.4-10.23v10.23h-3.86v-16.85h3.23l8.38,10.23v-10.23H125.95Z"/>
+          <path d="M136.33,79.61h-5.39v-3.18h14.69v3.18h-5.4v13.67h-3.9V79.61Z"/>
+          <path d="M163.67,90.15v3.13h-13.05v-16.85h12.73v3.13h-8.86v3.66h7.83v3.03h-7.83v3.9H163.67Z"/>
+          <path d="M180.41,93.28l-3.26-4.69h-3.58v4.69h-3.9v-16.85h7.29c4.5,0,7.32,2.33,7.32,6.11,0,2.53-1.27,4.39-3.47,5.33l3.79,5.41H180.41ZM176.75,79.61h-3.18v5.87h3.18c2.38,0,3.58-1.11,3.58-2.94S179.13,79.61,176.75,79.61Z"/>
+          <path d="M201.36,89.67h-7.83l-1.49,3.61h-4l7.52-16.85h3.85l7.53,16.85h-4.09L201.36,89.67ZM200.13,86.71l-2.67-6.45-2.68,6.45H200.13Z"/>
+          <path d="M210.3,84.86c0-5.09,3.9-8.72,9.15-8.72,2.91,0,5.34,1.06,6.93,2.98l-2.5,2.32c-1.14-1.3-2.56-1.98-4.24-1.98-3.16,0-5.4,2.22-5.4,5.4s2.24,5.39,5.4,5.39c1.68,0,3.1-.68,4.24-2l2.5,2.31c-1.59,1.95-4.02,3.01-6.96,3.01C214.2,93.57,210.3,89.94,210.3,84.86Z"/>
+          <path d="M235.22,79.61h-5.39v-3.18h14.69v3.18h-5.4v13.67h-3.9V79.61Z"/>
+          <path d="M249.5,76.43h3.9v16.85h-3.9V76.43Z"/>
+          <path d="M276.4,76.43l-7.3,16.85h-3.85l-7.27-16.85h4.21l5.13,12.04,5.2-12.04H276.4Z"/>
+          <path d="M279.44,84.86c0-5.01,3.9-8.72,9.22-8.72s9.22,3.68,9.22,8.72-3.92,8.71-9.22,8.71S279.44,89.86,279.44,84.86ZM293.93,84.86c0-3.21-2.26-5.4-5.27-5.4s-5.27,2.19-5.27,5.4,2.26,5.39,5.27,5.39S293.93,88.06,293.93,84.86Z"/>
+          </g>
+          <g class="wm-sub wm-sub-en">
+          <path d="M2,76.43h3.9v16.85H2V76.43Z"/>
+          <path d="M29.21,76.43v16.85h-3.2l-8.41-10.23v10.23h-3.85v-16.85h3.23l8.38,10.23v-10.23H29.21Z"/>
+          <path d="M40.55,79.61h-5.39v-3.18h14.69v3.18h-5.39v13.67h-3.91V79.61Z"/>
+          <path d="M68.85,90.15v3.13h-13.05v-16.85h12.74v3.13h-8.86v3.66h7.82v3.03h-7.82v3.9H68.85Z"/>
+          <path d="M86.55,93.28l-3.25-4.69h-3.59v4.69h-3.9v-16.85h7.3c4.5,0,7.32,2.33,7.32,6.11,0,2.53-1.28,4.39-3.47,5.33l3.78,5.41H86.55ZM82.89,79.61h-3.18v5.87h3.18c2.39,0,3.59-1.11,3.59-2.94S85.28,79.61,82.89,79.61Z"/>
+          <path d="M108.47,89.67h-7.83l-1.49,3.61h-4l7.52-16.85h3.85l7.53,16.85h-4.09L108.47,89.67ZM107.24,86.71l-2.67-6.45-2.67,6.45H107.24Z"/>
+          <path d="M118.37,84.86c0-5.08,3.9-8.72,9.15-8.72,2.91,0,5.34,1.06,6.93,2.98l-2.5,2.32c-1.13-1.3-2.55-1.98-4.24-1.98-3.15,0-5.39,2.22-5.39,5.4s2.24,5.39,5.39,5.39c1.69,0,3.11-.67,4.24-2l2.5,2.31c-1.59,1.95-4.02,3.01-6.95,3.01C122.27,93.57,118.37,89.94,118.37,84.86Z"/>
+          <path d="M144.26,79.61h-5.4v-3.18h14.69v3.18h-5.39v13.67h-3.9V79.61Z"/>
+          <path d="M159.5,76.43h3.9v16.85h-3.9V76.43Z"/>
+          <path d="M187.36,76.43l-7.29,16.85h-3.85l-7.28-16.85h4.22l5.13,12.04,5.2-12.04H187.36Z"/>
+          <path d="M205.67,90.15v3.13h-13.05v-16.85h12.74v3.13h-8.87v3.66h7.83v3.03h-7.83v3.9H205.67Z"/>
+          <path d="M238.64,93.28l-.03-10.11-4.96,8.33h-1.75l-4.94-8.11v9.89h-3.66v-16.85h3.23l6.31,10.47,6.21-10.47h3.2l.05,16.85H238.64Z"/>
+          <path d="M261.25,89.67h-7.82l-1.49,3.61h-4l7.51-16.85h3.85l7.54,16.85h-4.09L261.25,89.67ZM260.03,86.71l-2.68-6.45-2.67,6.45H260.03Z"/>
+          <path d="M287.07,82.54c0,3.76-2.82,6.1-7.32,6.1h-3.4v4.64h-3.9v-16.85h7.3C284.25,76.43,287.07,78.76,287.07,82.54ZM283.12,82.54c0-1.85-1.2-2.93-3.59-2.93h-3.18v5.85h3.18C281.92,85.46,283.12,84.37,283.12,82.54Z"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 1. Bienvenida / opciones -->
+    <div class="screen on" id="s-welcome">
+      <div class="welcome-in" style="display:flex;flex-direction:column;height:100%">
+        <p class="tagline" data-i="tagline">Mapa interactivo 2D/3D de GTA VI para Windows</p>
+
+        <div class="field-lbl" data-i="where">Dónde se instala</div>
+        <div class="path">
+          <div class="box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffcf56"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-12Z"/></svg>
+            <span>C:\Users\Usuario\AppData\Local\Programs\Leonida Map</span>
+          </div>
+          <button class="btn-ghost" data-i="change">Cambiar…</button>
+        </div>
+
+        <div class="checks">
+          <label class="chk" onclick="this.classList.toggle('off')"><i></i> <span data-i="desk">Acceso directo en el Escritorio</span></label>
+          <label class="chk" onclick="this.classList.toggle('off')"><i></i> <span data-i="start">Agregar al menú Inicio</span></label>
+        </div>
+
+        <div class="footer">
+          <small data-i="space">Espacio necesario: 160 MB · No pide permisos de administrador</small>
+          <button class="btn-main" onclick="startInstall()" data-i="install">Instalar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Instalando -->
+    <div class="screen" id="s-install">
+      <div class="prog-wrap">
+        <div class="prog-top"><b data-i="installing">Instalando Leonida Map…</b><span id="pct">0%</span></div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="prog-file" id="file"></div>
+        <div class="err" id="err"></div>
+      </div>
+      <div class="facts" id="facts">
+        <div class="fact"><b>6.217</b><small data-i="f1">ubicaciones en el mapa</small></div>
+        <div class="fact"><b>1.012</b><small data-i="f2">fotos de referencia</small></div>
+        <div class="fact"><b>58</b><small data-i="f3">claves de cajas fuertes</small></div>
+      </div>
+    </div>
+
+    <!-- 4. Desinstalar: confirmación -->
+    <div class="screen" id="s-uninst">
+      <div class="done">
+        <h2 data-i="unT">¿Desinstalar Leonida Map?</h2>
+        <p data-i="unP">Se van a borrar el programa, el mapa y los accesos directos. Tu progreso guardado no se toca.</p>
+        <p class="un-path" id="un-path"></p>
+      </div>
+      <div class="footer">
+        <small></small>
+        <div style="display:flex;gap:10px">
+          <button class="btn-ghost" onclick="closeApp()" data-i="cancel">Cancelar</button>
+          <button class="btn-main btn-danger" onclick="startUninstall()" data-i="uninstall">Desinstalar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Listo -->
+    <div class="screen" id="s-done">
+      <div class="done">
+        <div class="ok"></div>
+        <h2 data-i="doneT">¡Leonida Map está instalado!</h2>
+        <p data-i="doneP">Vas a encontrar el acceso directo en el Escritorio y en el menú Inicio.</p>
+      </div>
+      <div class="footer">
+        <label class="chk" onclick="this.classList.toggle('off')"><i></i> <span data-i="open">Abrir Leonida Map ahora</span></label>
+        <div style="display:flex;gap:10px">
+          <button class="btn-ghost" onclick="show('welcome')" data-i="close">Cerrar</button>
+          <button class="btn-main" onclick="show('welcome')" data-i="finish">Terminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PIN = 'M256 398 C257.3 396.7 260.1 393.7 263.5 390 C266.9 386.3 272.3 380.7 276.5 376 C280.7 371.3 284.7 366.7 288.5 362 C292.3 357.3 295.8 352.7 299.5 348 C303.2 343.3 307.1 338.5 310.5 334 C313.9 329.5 317.5 324.6 320 321.1 C322.5 317.5 323.8 315.5 325.6 312.7 C327.5 309.9 329.2 307.2 330.9 304.4 C332.7 301.7 334.4 299 336.1 296.2 C337.7 293.5 339.4 290.7 340.9 287.8 C342.5 285 344.1 282.1 345.5 279.1 C347 276.1 348.5 273.1 349.9 270 C351.3 266.8 352.8 263.6 354.1 260.3 C355.4 257 356.5 253.5 357.6 250 C358.7 246.5 359.7 242.8 360.5 239 C361.3 235.3 361.9 231.4 362.3 227.4 C362.7 223.5 362.8 219.4 362.7 215.3 C362.5 211.3 362 207.2 361.4 203.1 C360.7 199 359.9 194.8 358.8 190.7 C357.7 186.5 356.2 182.4 354.5 178.4 C352.9 174.4 350.9 170.4 348.7 166.5 C346.5 162.6 344.1 158.8 341.3 155.2 C338.6 151.6 335.6 148.1 332.4 144.8 C329.2 141.5 325.8 138.3 322.2 135.4 C318.5 132.5 314.6 129.8 310.6 127.4 C306.6 124.9 302.3 122.8 297.9 120.9 C293.6 119 289.1 117.3 284.5 115.9 C279.9 114.6 275.2 113.6 270.4 113 C265.7 112.3 260.8 111.9 256 111.9 C251.2 111.8 246.3 112.2 241.6 112.8 C236.8 113.5 232.1 114.5 227.5 115.7 C222.8 117 218.2 118.4 213.8 120.2 C209.4 122.1 205.1 124.2 201.1 126.7 C197 129.1 193.2 131.9 189.5 134.8 C185.8 137.7 182.3 140.8 179.1 144.1 C175.8 147.4 172.8 150.9 170 154.5 C167.3 158.2 164.7 161.9 162.5 165.8 C160.2 169.6 158.2 173.6 156.5 177.7 C154.8 181.7 153.4 185.9 152.2 190.1 C151 194.2 150.1 198.4 149.4 202.5 C148.7 206.7 148.3 210.9 148.1 215 C148 219.1 148.1 223.2 148.5 227.2 C148.9 231.1 149.5 235.1 150.3 238.9 C151 242.7 152 246.4 153.1 250 C154.2 253.6 155.5 257.1 156.8 260.4 C158.1 263.8 159.5 267 161 270.2 C162.4 273.4 163.9 276.4 165.5 279.4 C167 282.4 168.5 285.3 170.1 288.2 C171.7 291.1 173.4 293.9 175.1 296.7 C176.7 299.5 178.4 302.3 180.2 305.1 C181.9 307.9 183.7 310.6 185.6 313.4 C187.5 316.1 188.9 318.3 191.4 321.7 C193.9 325.2 197.2 329.6 200.5 334 C203.8 338.4 207.8 343.3 211.5 348 C215.2 352.7 218.7 357.3 222.5 362 C226.3 366.7 230.3 371.3 234.5 376 C238.7 380.7 243.9 386.3 247.5 390 C251.1 393.7 254.6 396.7 256 398 Z';
+document.querySelectorAll('.pin-outline').forEach(p => p.setAttribute('d', PIN));
+const maskSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><filter id='b' x='-30%' y='-30%' width='160%' height='160%'><feGaussianBlur stdDeviation='6'/></filter><path filter='url(#b)' fill='white' stroke='white' stroke-width='40' stroke-linejoin='round' d='${PIN}'/></svg>`;
+const maskUrl = `url("data:image/svg+xml,${encodeURIComponent(maskSvg)}")`;
+const logo = document.querySelector('.logo-img');
+logo.style.webkitMaskImage = maskUrl; logo.style.maskImage = maskUrl;
+
+const stage = document.getElementById('stage'), win = document.getElementById('win');
+const T = {
+  es: { title: 'Instalador de Leonida Map', tagline: 'Mapa interactivo 2D/3D de GTA VI para Windows',
+        where: 'Dónde se instala', change: 'Cambiar…', desk: 'Acceso directo en el Escritorio', start: 'Agregar al menú Inicio',
+        space: 'Espacio necesario: 160 MB · No pide permisos de administrador', install: 'Instalar',
+        installing: 'Instalando Leonida Map…', prep: 'Preparando la instalación…', copy: 'Copiando ', down: 'Descargando… ', updating: 'Actualizando Leonida Map…', updated: 'Listo, abriendo Leonida Map…', retry: 'Reintentar', links: 'Creando accesos directos…',
+        f1: 'ubicaciones en el mapa', f2: 'fotos de referencia', f3: 'claves de cajas fuertes',
+        doneT: '¡Leonida Map está instalado!', doneP: 'Vas a encontrar el acceso directo en el Escritorio y en el menú Inicio.',
+        open: 'Abrir Leonida Map ahora', close: 'Cerrar', finish: 'Terminar',
+        unT: '¿Desinstalar Leonida Map?', unP: 'Se van a borrar el programa, el mapa y los accesos directos. Tu progreso guardado no se toca.',
+        cancel: 'Cancelar', uninstall: 'Desinstalar', uninstalling: 'Desinstalando Leonida Map…', removing: 'Borrando ',
+        unDoneT: 'Leonida Map se desinstaló', unDoneP: '¡Gracias por usarlo! Lo podés volver a instalar cuando quieras.',
+        errT: 'No se pudo completar: ' },
+  en: { title: 'Leonida Map Setup', tagline: '2D/3D interactive map of GTA VI for Windows',
+        where: 'Install location', change: 'Change…', desk: 'Desktop shortcut', start: 'Add to Start menu',
+        space: 'Space required: 160 MB · No administrator rights needed', install: 'Install',
+        installing: 'Installing Leonida Map…', prep: 'Preparing the installation…', copy: 'Copying ', down: 'Downloading… ', updating: 'Updating Leonida Map…', updated: 'Done, opening Leonida Map…', retry: 'Try again', links: 'Creating shortcuts…',
+        f1: 'locations on the map', f2: 'reference photos', f3: 'safe codes',
+        doneT: 'Leonida Map is installed!', doneP: 'You will find the shortcut on the Desktop and in the Start menu.',
+        open: 'Open Leonida Map now', close: 'Close', finish: 'Finish',
+        unT: 'Uninstall Leonida Map?', unP: 'The program, the map and the shortcuts will be removed. Your saved progress is kept.',
+        cancel: 'Cancel', uninstall: 'Uninstall', uninstalling: 'Uninstalling Leonida Map…', removing: 'Removing ',
+        unDoneT: 'Leonida Map was uninstalled', unDoneP: 'Thanks for using it! You can install it again anytime.',
+        errT: 'Could not finish: ' },
+};
+// Idioma de Windows: español si empieza con "es", inglés para todo lo demás
+let lang = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
+// No usar "lang" dentro del onclick: ahí es el atributo lang del botón, no esta variable
+function cambiarIdioma() { window.setLang(lang === 'es' ? 'en' : 'es'); }
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('[data-i]').forEach(e => e.innerHTML = T[l][e.dataset.i]);
+  document.querySelector("#lang b").textContent = l === 'es' ? 'EN' : 'ES';
+  document.getElementById('file').textContent = T[l].prep;
+  stage.classList.toggle('lang-en', l === 'en');   // subtítulo del logo: MAPA INTERACTIVO / INTERACTIVE MAP
+  document.documentElement.lang = l;
+}
+function play() { stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); }
+let timer;
+function show(s, replay) {
+  clearInterval(timer);
+  document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === 's-' + s));
+  document.querySelectorAll('.demo-bar [data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  win.classList.toggle('compact', s !== 'welcome');
+  if (replay) {
+    const w = document.querySelector('.welcome-in');
+    w.style.animation = 'none'; void w.offsetWidth; w.style.animation = '';
+    play();
+  }
+}
+const FILES = ['Leonida Map - Mapa Interactivo.exe', 'data\\pois.json', 'data\\manifest.json', 'data\\streets.json', 'data\\county_borders.json',
+  'data\\icons\\', 'data\\refs\\arma_unica_001.jpg', 'data\\refs\\vehiculo_unico_087.jpg', 'data\\refs\\fauna_legendaria_004.jpg', 'data\\base\\terreno_3d.bin', 'data\\bld\\edificios_3d.bin'];
+function closeApp() { show('welcome'); }
+function startUninstall() { show('install'); document.querySelector('[data-i=installing]').innerHTML = T[lang].uninstalling; }
+function startInstall() {
+  show('install');
+  let p = 0;
+  const bar = document.getElementById('bar'), pct = document.getElementById('pct'), file = document.getElementById('file');
+  timer = setInterval(() => {
+    p = Math.min(100, p + Math.random() * 2.6 + 0.4);
+    bar.style.width = p + '%'; pct.textContent = Math.floor(p) + '%';
+    file.textContent = T[lang].copy + FILES[Math.min(FILES.length - 1, Math.floor(p / 100 * FILES.length))];
+    if (p >= 100) { clearInterval(timer); file.textContent = T[lang].links; setTimeout(() => show('done'), 700); }
+  }, 110);
+}
+setLang(lang);
+</script>
+<script>
+// Lógica real del instalador (reemplaza la simulación de la maqueta).
+// Se agrega al final de ui/index.html al construir la app.
+(async () => {
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  const appWin = window.__TAURI__.window.getCurrentWindow();
+  const $ = id => document.getElementById(id);
+
+  const info = await invoke('info');
+  document.body.classList.toggle('mica', info.mica);
+  let dir = info.dir;
+  let busy = false, downloading = false, finished = false, mode = info.mode;
+
+  // Barra de título: arrastrar, minimizar y cerrar
+  document.querySelector('.titlebar').setAttribute('data-tauri-drag-region', '');
+  document.querySelector('.titlebar .t').setAttribute('data-tauri-drag-region', '');
+  const [btnMin, btnClose] = document.querySelectorAll('.titlebar .ctl span');
+  btnMin.onclick = () => appWin.minimize();
+  btnClose.onclick = () => { if (!busy || downloading) closeApp(); };
+
+  const pathText = () => document.querySelector('.path .box span');
+  function refreshTexts() {
+    pathText().textContent = dir;
+    const sp = document.querySelector('[data-i=space]');
+    // Sin tamaño: es el archivo chico que baja el resto
+    if (!info.size_mb) sp.innerHTML = lang === 'es' ? 'Se descarga de internet · No pide permisos de administrador' : 'Downloaded from the internet · No administrator rights needed';
+    else sp.innerHTML = (lang === 'es'
+      ? `Espacio necesario: ${info.size_mb} MB · No pide permisos de administrador`
+      : `Space required: ${info.size_mb} MB · No administrator rights needed`);
+    // (la versión ya no se muestra en el instalador)
+    $('un-path').textContent = dir;
+  }
+  const baseSetLang = window.setLang;
+  window.setLang = l => { baseSetLang(l); refreshTexts(); if (mode === 'uninstall' && $('s-install').classList.contains('on')) document.querySelector('[data-i=installing]').innerHTML = T[l].uninstalling; if (mode === 'update') document.querySelector('[data-i=installing]').innerHTML = T[l].updating; };
+
+  // Cambiar carpeta
+  document.querySelector('.path .btn-ghost').onclick = async () => {
+    const d = await invoke('pick_dir', { current: dir });
+    if (d) { dir = d; refreshTexts(); }
+  };
+
+  // Progreso que manda Rust
+  await listen('progreso', e => {
+    const { pct, file, step } = e.payload;
+    $('bar').style.width = pct + '%';
+    $('pct').textContent = Math.floor(pct) + '%';
+    downloading = step === 'down';
+    if (step === 'down') $('file').textContent = T[lang].down + file;
+    else if (step === 'links') $('file').textContent = T[lang].links;
+    else if (file) $('file').textContent = (mode === 'uninstall' ? T[lang].removing : T[lang].copy) + file;
+  });
+
+  // Los avisos de la descarga llegan de Rust en español
+  function errEn(msg) {
+    const code = (msg.match(/\(código -?\d+\)/) || [''])[0].replace('código', 'code');
+    if (msg.startsWith('no se pudo descargar')) return 'the download failed, check your internet connection ' + code;
+    if (msg.startsWith('no se pudo iniciar la descarga')) return 'the download could not start';
+    if (msg.startsWith('se canceló')) return 'the download was cancelled';
+    if (msg.includes('llegó dañado')) return 'the downloaded file is damaged';
+    if (msg.startsWith('la versión nueva todavía') || msg.startsWith('la lista de la versión')) return 'the new version is not ready to download yet, try again later';
+    return msg;
+  }
+
+  function showError(msg) {
+    busy = downloading = false;
+    const e = $('err');
+    e.style.display = 'block';
+    e.textContent = T[lang].errT + (lang === 'en' ? errEn(msg) : msg);
+    $('file').textContent = '';
+  }
+
+  window.startInstall = async () => {
+    if (busy) return;
+    busy = true;
+    $('err').style.display = 'none';
+    show('install');
+    const [desk, start] = document.querySelectorAll('#s-welcome .chk');
+    try {
+      await invoke('install', { dir, desktop: !desk.classList.contains('off'), startMenu: !start.classList.contains('off') });
+      busy = false; finished = true;
+      setTimeout(() => show('done'), 500);
+    } catch (err) { showError(String(err)); }
+  };
+
+  // Actualizar desde la 2.x: sin preguntas, y al terminar se abre la app
+  window.startUpdate = async () => {
+    if (busy) return;
+    busy = true;
+    $('err').style.display = 'none';
+    $('facts').style.display = '';
+    show('install');
+    document.querySelector('[data-i=installing]').innerHTML = T[lang].updating;
+    try {
+      await invoke('update');
+      $('file').textContent = T[lang].updated;
+      await invoke('launch', { dir });
+      setTimeout(closeApp, 700);
+    } catch (err) {
+      showError(String(err));
+      $('facts').style.display = 'none';
+      const b = document.createElement('button');
+      b.className = 'btn-ghost';
+      b.style.cssText = 'display:block;margin-top:12px';
+      b.textContent = T[lang].retry;
+      b.onclick = () => startUpdate();
+      $('err').append(b);
+    }
+  };
+
+  window.startUninstall = async () => {
+    if (busy) return;
+    busy = true;
+    $('err').style.display = 'none';
+    $('facts').style.display = 'none';
+    show('install');
+    document.querySelector('[data-i=installing]').innerHTML = T[lang].uninstalling;
+    try {
+      await invoke('uninstall', { dir });
+      busy = false; finished = true;
+      document.querySelector('[data-i=doneT]').innerHTML = T[lang].unDoneT;
+      document.querySelector('[data-i=doneP]').innerHTML = T[lang].unDoneP;
+      document.querySelector('#s-done .chk').style.display = 'none';
+      document.querySelector('#s-done [data-i=close]').style.display = 'none';
+      setTimeout(() => show('done'), 500);
+    } catch (err) { showError(String(err)); }
+  };
+
+  window.closeApp = () => invoke('quit');
+
+  // Botones de la pantalla final
+  document.querySelector('#s-done [data-i=close]').onclick = () => closeApp();
+  document.querySelector('#s-done [data-i=finish]').onclick = async () => {
+    const open = document.querySelector('#s-done .chk');
+    if (mode === 'install' && !open.classList.contains('off')) await invoke('launch', { dir });
+    closeApp();
+  };
+
+  // Modo desinstalador: pasar directo a la confirmación
+  if (mode === 'uninstall') {
+    document.querySelector('[data-i=title]').dataset.i = 'title';
+    T.es.title = 'Desinstalar Leonida Map'; T.en.title = 'Uninstall Leonida Map';
+    show('uninst');
+  }
+  setLang(lang);
+  await appWin.show();
+  play();
+  if (mode === 'update') startUpdate();
+})();
+
+</script>
+</body>
+</html>

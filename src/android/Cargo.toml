@@ -1,0 +1,57 @@
+[package]
+name = "leonida_map_android"
+version = "3.0.0"
+edition = "2024"
+
+[lib]
+name = "leonida_map_android"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "convert_mobile"
+path = "src/bin/convert_mobile.rs"
+
+[[bin]]
+name = "gen_icons"
+path = "src/bin/gen_icons.rs"
+
+[[bin]]
+name = "make_compare"
+path = "src/bin/make_compare.rs"
+
+[[bin]]
+name = "vista"
+path = "src/bin/vista.rs"
+
+[dependencies]
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+wgpu = "24"
+egui = { version = "0.31", default-features = false }
+egui-winit = { version = "0.31", default-features = false }
+egui-wgpu = { version = "0.31", default-features = false }
+glam = "0.29"
+bytemuck = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+resvg = "0.45"
+pollster = "0.4"
+lz4_flex = { version = "0.11", default-features = false, features = ["std"] }
+log = "0.4"
+
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "android-native-activity"] }
+android-activity = { version = "0.6", features = ["native-activity"] }
+android_logger = "0.14"
+jni = "0.21"
+ndk = "0.9"
+ndk-context = "0.1"
+
+[patch.crates-io]
+epaint = { path = "vendor/epaint" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

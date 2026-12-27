@@ -1,7 +1,17 @@
 node_modules/
+target/
+datos/
+datos_movil/
+build_apk/
+resultados/
+usuario/
+src/android/.cargo/config.toml
+src/installer/app/gen/
 *.keystore
+*.jks
 cloud_config.json
 cloud_update.json
 *.exe
 *.apk
+*.zip
 *.tmp

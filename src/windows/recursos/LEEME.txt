@@ -1,0 +1,19 @@
+Leonida Map - Mapa Interactivo 3.0.0
+====================================
+
+Mapa interactivo 2D/3D de GTA VI hecho por fans. No tiene relación con Rockstar Games.
+
+Cómo usarlo
+1. Abrí "Leonida Map - Mapa Interactivo.exe".
+2. Dejá siempre la carpeta "datos" al lado del programa: ahí están el mapa, los íconos y las fotos.
+
+Tu progreso
+- Versión instalada: %APPDATA%\Leonida Map
+- Versión portable: carpeta "usuario", al lado del programa. Para llevarla a otra PC, copiá la carpeta entera.
+- Portable nuevo: pasá tu carpeta "usuario" de la versión anterior a la nueva.
+- Si usabas una versión anterior, la primera vez copia tu progreso, tus notas y tus fotos. Lo anterior no se borra.
+
+Celular
+- En Configuración > Celular se activa el servidor para la app de Android (misma red Wi-Fi).
+
+La tipografía Montserrat se usa con licencia SIL OFL (carpeta "licencias").

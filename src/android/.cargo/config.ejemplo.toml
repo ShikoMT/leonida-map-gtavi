@@ -1,0 +1,4 @@
+# Copialo como config.toml y cambia RUTA_DEL_NDK
+[target.aarch64-linux-android]
+linker = "RUTA_DEL_NDK/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android26-clang.cmd"
+ar = "RUTA_DEL_NDK/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-ar.exe"

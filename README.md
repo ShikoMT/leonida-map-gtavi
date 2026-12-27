@@ -6,282 +6,225 @@
 
 # Leonida Map — Mapa Interactivo 3D de GTA VI
 
-**Mapa interactivo de Leonida en 2D y 3D con rastreo GPS en vivo, waypoints bidireccionales, reloj Día/Noche sincronizado con el juego, 6.217 ubicaciones, 905 fotos de referencia y más de 50 claves de cajas fuertes y puertas.**
+**Mapa interactivo de Leonida en 2D y 3D con rastreo GPS en vivo, waypoints bidireccionales, reloj Día/Noche sincronizado con el juego, 6.217 ubicaciones, más de 1.000 fotos de referencia y más de 50 claves de cajas fuertes y puertas.**
 
-[![Web Leonida Map](https://img.shields.io/badge/🌐_Web_Leonida_Map-FF4D94?style=for-the-badge)](https://shikomt.github.io/leonida-map-gtavi/?lang=en)
-[![Plataforma Windows](https://img.shields.io/badge/Windows-Rust%20%2B%20Tauri%20(~9%20MB)-00E5FF?style=for-the-badge&logo=rust&logoColor=white)](#-instalación-en-windows-app-nativa-rust)
-[![Plataforma Android](https://img.shields.io/badge/Android-APK%20100%25%20Offline-34D399?style=for-the-badge&logo=android&logoColor=white)](#-instalación-en-android-y-conexión-wi-fi-con-tu-pc)
-[![POIs](https://img.shields.io/badge/Ubicaciones-6.217%20POIs-F05A94?style=for-the-badge)](#-recorrido-visual-por-cada-función)
-[![Mod VISE](https://img.shields.io/badge/Mod%20GTA%20VI-VISE%20Luau%20Incluido-A78BFA?style=for-the-badge)](#-mod-de-gta-vi-vise--qué-hace-y-cómo-instalarlo)
+[![Windows](https://img.shields.io/badge/Windows-Rust%20nativo-00E5FF?style=for-the-badge&logo=rust&logoColor=white)](#windows)
+[![Android](https://img.shields.io/badge/Android-APK%20100%25%20Offline-34D399?style=for-the-badge&logo=android&logoColor=white)](#android)
+[![POIs](https://img.shields.io/badge/Ubicaciones-6.217%20POIs-F05A94?style=for-the-badge)](#qué-hay-en-el-mapa)
+[![VISE](https://img.shields.io/badge/Mod%20GTA%20VI-VISE%20Luau%20Incluido-A78BFA?style=for-the-badge)](#conectarlo-con-el-juego)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyá%20el%20proyecto-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/O4E22CKP3T)
 
-[🌐 Web Leonida Map](https://shikomt.github.io/leonida-map-gtavi/?lang=en) · [🚀 Descargar última versión (Releases)](../../releases/latest) · [🧩 Mod de GTA VI (`leonida_tracker.luau`)](mod/leonida_tracker.luau) · [📖 Guía del Mod](mod/INSTALACION.md)
+[🚀 Descargar última versión (Releases)](../../releases/latest) · [🧩 Mod de GTA VI (`leonida_tracker.luau`)](mod/leonida_tracker.luau) · [📖 Guía del Mod](mod/INSTALACION.md)
 
 </div>
 
 ---
 
-## 📋 Resumen Rápido
+<p align="center">
+  <img src="docs/img/3.0.0/es/mapa3d.jpg" alt="Vice Beach en 3D de noche, con un destino fijado" width="100%" />
+</p>
 
-| Característica | Detalle |
+## Hecho de nuevo, desde cero
+
+La versión 3.0.0 es otra app. Las anteriores eran una página web metida adentro de un programa; esta es **nativa en Rust**, en Windows y en Android, y dibuja el mapa directo con la placa de video.
+
+- **Sin navegador adentro.** Ni en la PC ni en el celular.
+- **Movimiento más fluido**, también con el juego abierto.
+- **Límite de FPS** (30, 60, 120, el de tu pantalla o sin límite), para dejarle más placa al juego.
+- **Tu progreso sigue.** Encontrados, notas, marcadores y fotos de la versión anterior pasan solos la primera vez que la abrís.
+
+## Descargar
+
+| | Archivo | Para qué |
+| :--- | :--- | :--- |
+| **Windows** | [`LeonidaMap-Setup.exe`](../../releases/latest/download/LeonidaMap-Setup.exe) | Instalador. Es el recomendado |
+| **Windows** | [`LeonidaMap-Windows-Portable.zip`](../../releases/latest/download/LeonidaMap-Windows-Portable.zip) | Se descomprime y se usa, sin instalar |
+| **Android** | [`LeonidaMap-Android.apk`](../../releases/latest/download/LeonidaMap-Android.apk) | Celulares y tabletas de 64 bits, Android 8 o más nuevo |
+
+Los tres traen el mapa, los lugares y las fotos adentro: andan **sin internet**. En la release también está `LeonidaMap-Desktop.exe`, que es solo para el botón de actualizar de la versión 2.0.0. Si bajás la app por primera vez, usá el instalador.
+
+## Qué hay en el mapa
+
+**6.217 lugares**, con su foto cuando la hay. Los principales:
+
+| | |
 | :--- | :--- |
-| 🗺️ **Motor 2D ↔ 3D** | Vista cenital clásica de pausa que se inclina automáticamente en **3D real con edificios, relieve, calles con nombre y los 5 condados** al hacer zoom. |
-| 🌗 **Ciclo Día / Noche Automático** | Cambia la iluminación, el cielo y los edificios según la **hora real dentro de GTA VI** (o tu reloj de Windows si el juego está cerrado). |
-| 📍 **6.217 Ubicaciones Categorizadas** | Vehículos únicos (incluidos 19 en contenedores SCOOP), 480 cartas coleccionables, 383 contenedores y cajones SCOOP, grafitis, relojes, doblones, armas, animales legendarios, pesca, cajas fuertes, guaridas, tiendas, secretos, perdibles por capítulo y todos los locales de Leonida. |
-| 🔑 **50+ Claves** | Códigos de cajas fuertes, puertas con teclado y garajes bloqueados con botón de **copiado en 1 clic** y subfiltro `Con clave`. |
-| 📸 **905 Fotos de Referencia + Capturas** | Fotos de referencia de cada arma, vehículo, animal y pez, más la opción de pegar tus propias capturas con **`Ctrl+V`**. |
-| 📲 **Leonida Map en el Teléfono del Juego** | Una app dentro del iFruit del personaje: secretos cerca tuyo, GPS en un toque, Ruta del Portal y todo sincronizado con el mapa de la PC. |
-| 📡 **GPS en Vivo + Waypoints 2-Way** | Con el mod [`leonida_tracker.luau`](mod/leonida_tracker.luau) ves tu flecha en tiempo real, sincronizás destinos en el mapa del juego y recibís alertas de **Radar de Proximidad (220 m)**. |
-| 🪟 **Ventana Flotante (1 monitor)** | Botón en la barra lateral o **`Ctrl+Shift+M`** para dejar el mapa siempre arriba con control de transparencia mientras jugás. |
-| 🌎 **Español e Inglés** | Toda la interfaz en los dos idiomas, con la misma estética minimalista y sin emojis en PC y Android. |
-| 📱 **Android Offline + Host Wi-Fi** | APK nativo 100% offline, Host Wi-Fi integrado en la app de PC, botón de **Firewall en 1 clic** y avisos automáticos de actualización. |
-
----
-
-## 📸 Recorrido Visual por Cada Función
-
-### 1. GPS en Vivo y Destinos en 3D
-Fijá un destino en el mapa y aparece al instante en el GPS de GTA VI. Si lo marcás dentro del juego, también se dibuja en Leonida Map, con una línea de luz para encontrarlo en 3D. Al acercarte, la vista pasa sola de 2D a 3D con los edificios reales.
+| **Coleccionables** | Las 480 cartas, 112 obras de Ahol, 99 doblones, 125 flamencos, 26 relojes de lujo y revistas |
+| **Vehículos** | 209 únicos, separados por cómo se consiguen |
+| **Armas** | 74 variantes únicas |
+| **Botín** | Más de 1.200 cajas fuertes y cofres, 383 contenedores y cajones SCOOP, 320 cajeros |
+| **Claves** | Más de 50 códigos de cajas fuertes, puertas y garajes, para copiar con un clic |
+| **Actividades** | 154 saltos acrobáticos, 25 saltos base, 50 desafíos de vuelo, pesca, caza y 8 animales legendarios |
+| **Secretos** | El Portal de Vice City, 12 misterios paso a paso y 25 cosas que podés perderte según el capítulo |
+| **Locales** | Tiendas, talleres, armerías, bares, bancos, estaciones de servicio y más |
 
 <p align="center">
-  <img src="docs/img/v2_gps.jpg" alt="Destino fijado en 3D con la ficha de una joyería y su clave" width="100%" />
+  <img src="docs/img/3.0.0/es/filtros.jpg" alt="Mapa 2D de día con la lista de vehículos abierta" width="100%" />
 </p>
 
----
+Prendé solo lo que buscás. La lista va contando cuánto encontraste de cada cosa, y con `H` escondés lo que ya tenés.
 
-### 2. Los 5 Condados, a un Clic
-Vista 2D completa de Leonida con los límites de **Vice-Dale, Kelly, Lummox, Leonard y Mariana**. Pasá el cursor por un condado en la barra de arriba para saltar directo a cualquier ciudad, isla o barrio.
+## Recorrido
 
-<p align="center">
-  <img src="docs/img/v2_condados.jpg" alt="Mapa 2D con el menú del condado de Vice-Dale" width="100%" />
-</p>
+### Cada lugar, con su foto y su clave
 
----
-
-### 3. Filtros para No Perderte Nada
-Cada categoría muestra sus subfiltros solo cuando la activás, con contador de progreso:
-- **8 animales legendarios**, pesca y caza.
-- **209 vehículos únicos** separados por cómo se obtienen (guarida, garaje, zona, misión, contenedor SCOOP).
-- **480 cartas coleccionables** y **12 misterios paso a paso**, con los lugares numerados.
-- **25 perdibles por capítulo** (Prólogo a Cap. 5).
-- Botón **Más cercano sin encontrar** y opción para **ocultar lo que ya encontraste** (`H`).
-- Botón **Capas** para mostrar u ocultar edificios, calles, nombres y límites.
-
-<p align="center">
-  <img src="docs/img/v2_filtros.jpg" alt="Panel de filtros con subfiltros y progreso" width="100%" />
-</p>
-
----
-
-### 4. Fichas con Foto y Claves
-Cada lugar tiene su ficha con su foto de referencia, qué podés hacer ahí y, si tiene, la **clave de la caja fuerte o la puerta lista para copiar**. Podés sumar tu propia captura con **`Ctrl+V`** y anotar recordatorios.
-
-<p align="center">
-  <img src="docs/img/v2_ficha.jpg" alt="Ficha de la pantera legendaria con su foto, de noche" width="100%" />
-</p>
-
-| Vehículo Único | Vehículo de Colección | Helicóptero | Fauna Legendaria | Fauna de Leonida | Arma Especial |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/img/ref_1.jpg" width="135" /> | <img src="docs/img/ref_2.jpg" width="135" /> | <img src="docs/img/ref_3.jpg" width="135" /> | <img src="docs/img/ref_4.jpg" width="135" /> | <img src="docs/img/ref_5.jpg" width="135" /> | <img src="docs/img/ref_6.jpg" width="135" /> |
-
----
-
-### 5. Configuración Nueva (Español / English)
-Idioma, actualizaciones y conexión con el celular en una sola ventana. **Toda la app está traducida al inglés.**
+La ficha dice qué hay, cómo conseguirlo y cómo se ve en el juego. Podés marcarlo como encontrado, mandarlo al GPS, escribir una nota y pegar tu propia captura con `Ctrl` + `V`.
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/img/v2_config.jpg" alt="Ventana de Configuración en español" width="100%" /><br/>
-      <sub><b>Configuración</b> en español</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/img/v2_gps_en.jpg" alt="Leonida Map in English" width="100%" /><br/>
-      <sub><b>Leonida Map in English</b></sub>
-    </td>
+    <td align="center" width="50%"><img src="docs/img/3.0.0/es/ficha.jpg" alt="Un helicóptero único" width="100%" /><br/><sub>Un helicóptero único</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.0/es/clave.jpg" alt="Una caja fuerte con su clave" width="100%" /><br/><sub>Una caja fuerte con su clave</sub></td>
   </tr>
 </table>
 
----
+### Misterios paso a paso
 
-### 6. App para Android (100% Offline y Conectada a tu PC por Wi-Fi)
-El mismo mapa en el celular, pensado para pantalla táctil: botones grandes, fichas que suben desde abajo y gestos. Funciona sin conexión y se conecta a tu PC por Wi-Fi para el GPS en vivo.
-
-<p align="center">
-  <img src="docs/img/v2_movil.jpg" alt="Tres pantallas de la app de Android: mapa, ficha y configuración" width="100%" />
-</p>
-
----
-
-### 7. App en el Teléfono del Juego
-Leonida Map también se abre en el iFruit de tu personaje: muestra lo más cercano, pone cualquier punto en el GPS y marca lo que encontrás sin salir del juego.
+En **Resumen** están las misiones secretas y lo que podés perderte en cada capítulo. Cada misterio va por pasos: qué hacer, dónde, y cuál te toca ahora.
 
 <p align="center">
-  <img src="docs/img/v3_telefono.jpg" alt="La app Leonida Map abierta en el teléfono del juego" width="60%" />
+  <img src="docs/img/3.0.0/es/misterio.jpg" alt="El Portal de Vice City, paso 3 de 12" width="100%" />
 </p>
 
----
+### Cuánto te falta
 
-## 🆕 Última versión: 2.0.0
+**Progreso** junta todo lo que marcaste, por tema. **Condados** hace lo mismo por zona, y te lleva a cualquier barrio con un clic.
 
-Host Wi-Fi arreglado, las 480 cartas coleccionables con su imagen, contenedores SCOOP, grafitis de Ahol y más: 1.291 puntos nuevos. **[Ver todo lo nuevo, con fotos, y descargar](../../releases/latest)**.
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/img/3.0.0/es/progreso.jpg" alt="Progreso" width="100%" /><br/><sub>Progreso</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.0/es/condados.jpg" alt="Los 5 condados" width="100%" /><br/><sub>Los 5 condados</sub></td>
+  </tr>
+</table>
 
----
+### Las cartas, en 3D
 
-## 🧩 Mod de GTA VI (VISE) — Qué Hace y Cómo Instalarlo
+Abrí una carta coleccionable en grande y girala con el mouse para verla de los dos lados.
 
-Leonida Map trae **dos mods de VISE**, que se instalan por separado:
+<p align="center">
+  <img src="docs/img/3.0.0/es/carta.jpg" alt="Carta de Otis Adams girada en 3D" width="100%" />
+</p>
 
-- **Mapa en vivo — [`mod/leonida_tracker.luau`](mod/leonida_tracker.luau):** tu posición, el GPS y la hora del juego en el mapa.
-- **App del teléfono — [`mod/leonida_phone.luau`](mod/leonida_phone.luau)** *(opcional)*: la app Leonida Map dentro del iFruit, con sus datos en `mod/lib/` y sus imágenes en `mod/leonida_map/`.
+### Dos estilos
 
-El mod del mapa en vivo es un script liviano en Luau para **VISE** que conecta tu partida de GTA VI con Leonida Map (tanto en la app de Windows como en tu celular Android por Wi-Fi).
+**Clásico**, el de siempre, o **GTA**, parecido al menú de pausa del juego. Se cambia con un botón, y la app entera está en español y en inglés.
 
-### ¿Qué sincroniza en tiempo real?
-1. **Posición y dirección del jugador (`LEONIDA_POS`)** cada `100 ms`: mueve tu flecha en vivo sobre el mapa 2D/3D y activa el **Radar de Proximidad (220 m)** cuando pasás cerca de coleccionables o secretos.
-2. **Waypoints bidireccionales (`LEONIDA_WP` + `leonida_waypoint_cmd.luau`)**:
-   - Si fijás un destino en Leonida Map (PC o Android), el mod dispara un hot-reload limpio que marca ese punto en el GPS del juego.
-   - Si marcás un punto en el mapa de pausa del juego, aparece instantáneamente en Leonida Map.
-3. **Reloj del juego (`LEONIDA_TIME`)**: sincroniza la hora interna de Leonida para cambiar automáticamente la paleta de Día, Atardecer y Noche del mapa 3D.
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/img/3.0.0/es/gta.jpg" alt="Estilo GTA: mapa" width="100%" /><br/><sub>Estilo GTA: mapa</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.0/es/resumen.jpg" alt="Estilo GTA: resumen" width="100%" /><br/><sub>Estilo GTA: resumen</sub></td>
+  </tr>
+</table>
 
-### Opción 1: Instalación Automática en 1 Clic (Recomendada)
-1. Abrí **`Leonida Map - Mapa Interactivo.exe`** en Windows.
-2. Pasá el mouse por el botón **Jugar** (abajo a la izquierda) y tocá la **tuerquita**: se abre la ventana **Juego y mods**.
-3. En la pestaña **Juego**, la app detecta tu carpeta de GTA VI (`vodka-win64`, o `bin` según el port). Si la tenés en otro lado, elegila con **Cambiar**.
-4. En **Mapa en vivo**, tocá **Instalar**: copia `leonida_tracker.luau`, habilita `enable_luau_watch = true` en `vise.ini` y deja todo listo.
-5. En **App del teléfono**, tocá **Instalar en el teléfono** si querés la app en el iFruit. En el juego, abrí el teléfono y buscá el ícono **Leonida Map**.
-6. Cada uno se desinstala por separado desde su pestaña.
+### Un minimapa sobre el juego
 
-### Opción 2: Instalación Manual
-1. Descargá el archivo **[`mod/leonida_tracker.luau`](mod/leonida_tracker.luau)** desde este repositorio.
-2. Copialo dentro de la carpeta `scripts` de VISE en tu instalación de GTA VI:
-   ```text
-   <Carpeta de GTA VI>\vodka-win64\scripts\leonida_tracker.luau
-   ```
-3. Abrí `<Carpeta de GTA VI>\vodka-win64\vise.ini` con el Bloc de notas y asegurate de tener habilitada la recarga automática de scripts Luau (necesaria para enviar destinos desde el mapa al juego):
-   ```ini
-   enable_luau_watch = true
-   ```
-4. Iniciá GTA VI. Cuando cargue la partida, el badge **`EN VIVO`** en la barra superior de Leonida Map se pondrá en verde automáticamente.
+Con `Ctrl` + `Shift` + `M` la ventana se achica y queda por encima del juego. Gira con vos, muestra la calle y dibuja el camino al destino. Sirve para jugar con un solo monitor.
 
-> 📖 Para detalles avanzados, verificación de `vise.log` y solución de problemas, consultá **[`mod/INSTALACION.md`](mod/INSTALACION.md)**.
+<p align="center">
+  <img src="docs/img/3.0.0/es/mini.jpg" alt="Minimapa con el camino al destino y el nombre de la calle" width="60%" />
+</p>
 
----
+## Conectarlo con el juego
 
-## 💻 Instalación en Windows (App Nativa Rust)
+El mapa se puede usar solo. Con los mods de **VISE**, además se conecta con tu partida:
 
-1. Descargá **`LeonidaMap-Setup.exe`** desde la **[página de Leonida Map](https://shikomt.github.io/leonida-map-gtavi/)** o desde **[Releases](../../releases/latest)**.
-2. Abrilo y tocá **Instalar**: se instala en tu usuario sin pedir permisos de administrador, crea los accesos directos en el **Escritorio** y el **menú Inicio**, y ya trae el mapa 3D completo y las 905 fotos de referencia.
-3. **Atajos útiles:**
-   - **`Ctrl + Shift + M`** (o el botón de la barra lateral): modo **Ventana Flotante** sobre el juego, con transparencia para jugar en un solo monitor.
-   - **`Ctrl + V`** con una ficha abierta: pega una captura como foto de referencia de ese punto.
-   - **`F`** fija un destino, **`M`** agrega un marcador, **`Espacio`** cambia entre 2D y 3D, **`C`** centra el mapa.
-   - **Configuración → Actualizaciones**: busca y descarga datos nuevos (puntos, fotos, claves) o una versión nueva de la app.
+- **Mapa en vivo** ([`leonida_tracker.luau`](mod/leonida_tracker.luau)): ves dónde estás, los destinos van y vienen entre el mapa y el GPS del juego, la hora es la misma y te avisa cuando pasás cerca de algo que no encontraste.
+- **App del teléfono** ([`leonida_phone.luau`](mod/leonida_phone.luau), opcional): Leonida Map adentro del iFruit de tu personaje, con lo que tenés cerca y GPS en un toque.
 
----
+Los mods leen el registro de VISE y no modifican los archivos del juego ni tu partida guardada.
 
-## 📱 Instalación en Android y Conexión Wi-Fi con tu PC
+**Para instalarlos:**
 
-1. Descargá **`LeonidaMap-Android.apk`** en tu teléfono desde **[Releases](../../releases/latest)** e instalalo (habilitá *"Instalar apps desconocidas"* si Android lo pide).
-2. La app funciona **100% offline** con el mapa 3D completo, los 6.217 puntos, las 905 fotos de referencia y más de 50 claves.
-3. **Para ver tu GPS de GTA VI en vivo en el celular (misma red Wi-Fi):**
-   - En la app de **Windows**: **Configuración → Celular** → **Abrir puerto en Firewall** (la primera vez) → **Iniciar Host Wi-Fi**.
-   - En el **celular**: botón **PC** → **Buscar PC automáticamente**. Listo: vas a ver tu posición en tiempo real y vas a poder fijar destinos en el juego desde el teléfono.
+1. Tené **VISE** instalado en GTA VI.
+2. En Leonida Map, pasá el mouse por el botón **Jugar** (abajo a la izquierda) y tocá la tuerquita.
+3. En **Juego**, revisá que la carpeta sea la correcta.
+4. En **Mapa en vivo**, tocá **Instalar en GTA VI**. Si querés la app del iFruit, instalala desde **App del teléfono**.
 
----
+<p align="center">
+  <img src="docs/img/3.0.0/es/mods.jpg" alt="Ventana Juego y mods" width="100%" />
+</p>
 
-## 📊 Comparativa de Plataformas
+¿Preferís copiar los archivos a mano, o algo no anda? Está explicado en la [guía del mod](mod/INSTALACION.md).
 
-| Función | 💻 Windows (Rust + Tauri) | 📱 Android (APK Nativo) |
+## Android
+
+El mismo mapa, los mismos lugares y los dos estilos, manejado con los dedos. Anda en vertical y en horizontal.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/img/3.0.0/es/cel_filtros.jpg" alt="Filtros" width="100%" /><br/><sub>Filtros</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.0/es/cel_ficha.jpg" alt="Ficha" width="100%" /><br/><sub>Ficha</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.0/es/cel_resumen.jpg" alt="Resumen" width="100%" /><br/><sub>Resumen</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.0.0/es/cel_progreso.jpg" alt="Progreso" width="100%" /><br/><sub>Progreso</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/img/3.0.0/es/cel_horizontal.jpg" alt="Celular en horizontal" width="100%" /><br/><sub>Celular en horizontal</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.0.0/es/tablet.jpg" alt="Tableta" width="100%" /><br/><sub>Tableta</sub></td>
+  </tr>
+</table>
+
+**Para instalarla:** bajá `LeonidaMap-Android.apk` en el celular y abrilo. Si Android lo pide, permití instalar apps desconocidas. Si ya tenías una versión anterior, **instalala encima, sin desinstalar**: así se conserva tu progreso.
+
+**Para verla en vivo con el juego**, con la PC y el celular en la misma red Wi-Fi:
+
+1. En la PC: **Configuración → Celular**. La primera vez, tocá **Abrir puerto en Firewall**. Después, **Iniciar Host Wi-Fi**.
+2. En el celular: **Configuración → Tu PC → Buscar PC automáticamente**.
+
+Desde ahí el celular sigue a tu personaje, manda destinos al juego y puede sincronizar el progreso con la PC.
+
+## Windows
+
+1. Bajá `LeonidaMap-Setup.exe` y abrilo.
+2. Elegí la carpeta y tocá **Instalar**. No pide permisos de administrador.
+3. Si tenías la 2.0.0, se actualiza y tu progreso queda.
+
+<details>
+<summary><b>Tengo la 2.0.0 y el botón de actualizar no hace nada</b></summary>
+<br/>
+
+Pasa cuando la app está en una carpeta con ñ o acentos en el nombre. La versión vieja no se rompe y tu progreso sigue ahí: bajá `LeonidaMap-Setup.exe` a mano e instalalo.
+
+</details>
+
+### Atajos
+
+| Tecla | Qué hace | Tecla | Qué hace |
+| :--- | :--- | :--- | :--- |
+| `W` `A` `S` `D` | Mover el mapa | `F` | Fijar destino |
+| Rueda | Acercar o alejar | `Shift` + `F` | Quitar el destino |
+| Clic derecho | Girar e inclinar | `M` | Añadir marcador |
+| `Espacio` | Cambiar entre 2D y 3D | `L` | Abrir o cerrar la lista |
+| `C` | Centrar en vos | `H` | Ocultar o ver encontrados |
+| `G` | Seguir al jugador | `Ctrl` + `Shift` + `M` | Minimapa |
+| `N` | Mirar al norte | `?` | Ver todos los atajos |
+
+## PC y celular, qué tiene cada una
+
+| | Windows | Android |
 | :--- | :---: | :---: |
-| Mapa 2D ↔ 3D + 5 Condados | ✅ | ✅ |
-| 6.217 POIs + 50+ Claves + 905 Renders | ✅ | ✅ (100% Offline) |
-| Ciclo Día / Noche + Reloj del Juego | ✅ | ✅ (vía Wi-Fi) |
-| GPS en Vivo + Radar 220 m + Waypoints | ✅ (Directo) | ✅ (vía Host Wi-Fi) |
-| Instalador 1-Clic del Mod VISE | ✅ | — |
-| Ventana Flotante Transparente (`Ctrl+Shift+M`) | ✅ | — |
-| Host Wi-Fi Integrado + Botón Firewall | ✅ | — |
-| Español e Inglés | ✅ | ✅ |
-| Fichas Táctiles + Gestos | — | ✅ |
-| Notificaciones Automáticas de Update | ✅ | ✅ |
+| Mapa 2D y 3D, lugares, fotos y claves | Sí | Sí |
+| Progreso, notas, marcadores y fotos propias | Sí | Sí |
+| Estilos Clásico y GTA | Sí | Sí |
+| Español e inglés | Sí | Sí |
+| Tu posición y los destinos en vivo | Directo | Por Wi-Fi, con la PC |
+| Aviso de secretos cerca | Sí | No |
+| Minimapa sobre el juego | Sí | No |
+| Instalar los mods | Sí | No |
 
----
+## Código
 
-## 📂 Estructura del Repositorio
+El código de las dos apps y del instalador está en [`src/`](src/README.md), con los pasos para compilarlo.
 
-```text
-leonida-map-gtavi/
-├── README.md / README.en.md               # Esta guía, en español e inglés
-├── mod/                                   # Mods de VISE para GTA VI
-│   ├── leonida_tracker.luau               # Mapa en vivo (GPS + Waypoints + Reloj in-game)
-│   ├── leonida_phone.luau                 # App Leonida Map para el teléfono del juego
-│   ├── lib/leonida_phone_data_*.luau      # Puntos que usa la app del teléfono
-│   ├── leonida_map/                       # Ícono e imágenes de la app del teléfono
-│   └── INSTALACION.md                     # Guía paso a paso (1 clic y manual)
-├── docs/                                  # Página de Leonida Map (GitHub Pages)
-│   ├── index.html                         # Página bilingüe ES/EN
-│   ├── intro-v2.html                      # Logo animado de la primera visita
-│   └── img/                               # Logo + capturas reales (PC/Android, ES/EN) + fotos de referencia
-├── data/                                  # Base de datos del mapa (sin binarios pesados)
-│   ├── pois.json                          # 6.217 POIs categorizados + más de 50 claves
-│   ├── manifest.json                      # Configuración de grilla, altura y capas 3D
-│   ├── labels_es.json                     # Etiquetas en español de barrios y zonas
-│   ├── streets.json                       # Calles con nombre
-│   ├── county_borders.json                # Polígonos de los 5 condados
-│   ├── icons/                             # Íconos del mapa + leonida_logo.png
-│   └── refs/                              # 905 fotos de referencia
-└── src/                                   # Código fuente organizado por plataforma
-    ├── desktop/
-    │   ├── main.rs                        # Backend nativo en Rust (Tauri, Host Wi-Fi, VISE, Firewall)
-    │   ├── tauri.conf.json                # Configuración de ventana e íconos
-    │   ├── generar_ui_tauri.js            # Generador de UI de escritorio
-    │   └── barra_ventana.cjs              # Barra de título integrada (minimizar, maximizar, cerrar)
-    ├── installer/                         # Instalador propio (Rust + Tauri)
-    │   ├── main.rs / empaquetar.rs        # Instalación, desinstalación y armado del paquete
-    │   └── plantilla.html / app-ui.js     # Diseño de las pantallas del instalador
-    ├── ui/                                # Interfaz compartida PC/Android (estilos, Configuración, ayuda, capas, traducciones)
-    ├── android/
-    │   ├── MainActivity.java              # Wrapper Android nativo (puente HTTP/Wi-Fi, OTA APK)
-    │   ├── AndroidManifest.xml            # Permisos y configuración Android
-    │   └── generar_ui_android.js          # Generador de UI táctil
-    └── server/
-        ├── local_server.js                # Servidor LAN standalone en Node.js (puerto 8787)
-        └── cloudflare_worker.js           # Proxy privado gratuito para updates OTA
-```
+## Apoyá el proyecto
 
----
-
-## ☕ Apoyá el Proyecto
-
-Leonida Map es y va a seguir siendo **gratis**, sin funciones pagas. Si te sirve y querés apoyar el desarrollo, podés invitarme un café en Ko-fi. ¡Gracias! 💜
+Leonida Map es gratis y no tiene funciones pagas. Si te sirve, podés invitarme un café. ¿Encontraste un error o falta un lugar? Contalo en [Issues](../../issues).
 
 <a href="https://ko-fi.com/O4E22CKP3T" target="_blank"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Apoyame en Ko-fi" /></a>
 
 ---
 
-## 📸 Galería
-
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="docs/img/2.0.0/cartas.jpg" alt="Cartas coleccionables" width="100%" /><br/><sub>Cartas coleccionables</sub></td>
-    <td align="center" width="50%"><img src="docs/img/2.0.0/claves.jpg" alt="Cajas fuertes con clave" width="100%" /><br/><sub>Cajas fuertes con clave</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><img src="docs/img/2.0.0/coleccionables.jpg" alt="Grafitis, relojes y revistas" width="100%" /><br/><sub>Grafitis, relojes y revistas</sub></td>
-    <td align="center" width="50%"><img src="docs/img/2.0.0/scoop.jpg" alt="Contenedores y cajones SCOOP" width="100%" /><br/><sub>Contenedores y cajones SCOOP</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><img src="docs/img/2.0.0/telefono.jpg" alt="App en el teléfono del juego" width="100%" /><br/><sub>App en el teléfono del juego</sub></td>
-    <td align="center" width="50%"><img src="docs/img/2.0.0/mods.jpg" alt="Instalación de los mods en un clic" width="100%" /><br/><sub>Instalación de los mods en un clic</sub></td>
-  </tr>
-</table>
-
-<p align="center">
-  <img src="docs/img/2.0.0/android.jpg" alt="App para Android" width="100%" /><br/><sub>App para Android</sub>
-</p>
-
----
-
 <div align="center">
-<sub>Hecho por <b>ShikoMT</b> · Proyecto comunitario de mapa interactivo para GTA VI (Leonida). Los binarios compilados (<code>.exe</code> y <code>.apk</code>) se publican automáticamente en <a href="../../releases/latest">GitHub Releases</a>.</sub>
+<sub>Hecho por <b>ShikoMT</b>. Proyecto de fans, sin relación con Rockstar Games ni Take-Two. GTA VI y sus imágenes son de sus dueños.<br/>Tipografía Montserrat, licencia SIL OFL.</sub>
 </div>
