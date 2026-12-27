@@ -316,7 +316,40 @@ end)
     }
 }
 
-/// Background thread tailing `<game_dir>/vise.log`.
+/// Where VISE writes when the game folder is not writable, in its own order of preference:
+/// `%LOCALAPPDATA%\VISE` and then `%TEMP%\VISE`. A game running inside an app container sees
+/// its own copy of both.
+fn fallback_logs() -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    if let Some(local) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
+        let local = PathBuf::from(local);
+        out.push(local.join("VISE/vise.log"));
+        if let Ok(rd) = fs::read_dir(local.join("Packages")) {
+            for e in rd.flatten() {
+                let ac = e.path().join("AC");
+                out.push(ac.join("VISE/vise.log"));
+                out.push(ac.join("Temp/VISE/vise.log"));
+            }
+        }
+    }
+    out.push(std::env::temp_dir().join("VISE/vise.log"));
+    out
+}
+
+/// The log in use: the one in the game folder, unless VISE is writing a newer one elsewhere.
+fn pick_log(game_log: &Path, others: &[PathBuf]) -> PathBuf {
+    let stamp = |p: &Path| fs::metadata(p).ok().filter(|m| m.is_file()).and_then(|m| m.modified().ok());
+    let mut best = (stamp(game_log), game_log.to_path_buf());
+    for p in others {
+        let t = stamp(p);
+        if t > best.0 {
+            best = (t, p.clone());
+        }
+    }
+    best.1
+}
+
+/// Background thread tailing the `vise.log` of the chosen game folder.
 pub struct LiveTracker {
     vise_dir: Arc<Mutex<PathBuf>>,
     reset_flag: Arc<AtomicBool>,
@@ -343,6 +376,8 @@ impl LiveTracker {
             let mut partial_line = String::new();
             let mut speed_kmh: f64 = 0.0;
             let mut last_move: Option<(f64, f64, u64)> = None;
+            let mut vise_log = PathBuf::new();
+            let mut picked_at: Option<std::time::Instant> = None;
 
             while !stop_c.load(Ordering::Relaxed) {
                 std::thread::sleep(Duration::from_millis(60));
@@ -355,13 +390,23 @@ impl LiveTracker {
                     partial_line.clear();
                     speed_kmh = 0.0;
                     last_move = None;
+                    picked_at = None;
                 }
 
                 let cur_dir = dir_c.lock().unwrap().clone();
                 if cur_dir.as_os_str().is_empty() {
                     continue;
                 }
-                let vise_log = cur_dir.join("vise.log");
+                // Which file VISE is using is checked every two seconds, not on every read
+                if picked_at.is_none_or(|t| t.elapsed() > Duration::from_secs(2)) {
+                    picked_at = Some(std::time::Instant::now());
+                    let chosen = pick_log(&cur_dir.join("vise.log"), &fallback_logs());
+                    if chosen != vise_log {
+                        vise_log = chosen;
+                        log_offset = None;
+                        partial_line.clear();
+                    }
+                }
                 let now = now_ms();
 
                 let meta = match fs::metadata(&vise_log) {
@@ -839,6 +884,29 @@ mod tests {
             parse_found_line("LEONIDA_FOUND 0 portal_03"),
             Some(("portal_03".to_string(), false))
         );
+    }
+
+    #[test]
+    fn follows_the_log_vise_is_writing() {
+        let tmp = std::env::temp_dir().join(format!("leonida_pick_log_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(tmp.join("otra")).unwrap();
+        let (game, other) = (tmp.join("vise.log"), tmp.join("otra/vise.log"));
+        let others = [other.clone(), tmp.join("no_existe/vise.log")];
+        // None yet: the game folder stays
+        assert_eq!(pick_log(&game, &others), game);
+        // Only the fallback exists
+        fs::write(&other, "a").unwrap();
+        assert_eq!(pick_log(&game, &others), other);
+        // An old one in the game folder does not hide the one being written
+        fs::write(&game, "a").unwrap();
+        let old = std::time::SystemTime::now() - Duration::from_secs(3600);
+        fs::File::options().write(true).open(&game).unwrap().set_modified(old).unwrap();
+        assert_eq!(pick_log(&game, &others), other);
+        // And the other way round
+        fs::File::options().write(true).open(&other).unwrap().set_modified(old - Duration::from_secs(60)).unwrap();
+        assert_eq!(pick_log(&game, &others), game);
+        let _ = fs::remove_dir_all(&tmp);
     }
 
     #[test]

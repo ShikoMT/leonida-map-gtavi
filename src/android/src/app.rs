@@ -691,7 +691,11 @@ impl LeonidaApp {
                             if game {
                                 self.pc_note(true, "La PC responde y el juego está abierto.", "The PC answers and the game is running.");
                             } else {
-                                self.pc_note(true, "La PC responde. El juego no está abierto.", "The PC answers. The game is not running.");
+                                self.pc_note(
+                                    true,
+                                    "La PC responde, pero no le llega tu posición. Abrí el juego y revisá VISE y el mod en la PC.",
+                                    "The PC answers, but it is not getting your position. Open the game and check VISE and the mod on the PC.",
+                                );
                             }
                         }
                         None => self.pc_not_found(),

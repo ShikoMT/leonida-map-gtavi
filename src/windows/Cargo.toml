@@ -1,6 +1,6 @@
 [package]
 name = "leonida_map_nativo"
-version = "3.0.2"
+version = "3.0.3"
 edition = "2024"
 description = "Leonida Map - Mapa Interactivo"
 
@@ -24,6 +24,7 @@ rfd = "0.15"
 arboard = "3"
 tiny_http = "0.12"
 sha2 = "0.10"
+flate2 = "1"
 ureq = "2"
 base64 = "0.22"
 

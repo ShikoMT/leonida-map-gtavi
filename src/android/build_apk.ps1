@@ -39,12 +39,14 @@ New-Item -ItemType Directory -Force -Path `
     "$assetsDir\movil", `
     "$assetsDir\icons", `
     "$assetsDir\fotos", `
+    "$assetsDir\portadas", `
     "$assetsDir\fuentes" | Out-Null
 
 # Datos minimos + geometria movil (datos/ es solo lectura, solo se copian)
 Copy-Item "datos\pois.json", "datos\labels_es.json", "datos\streets.json", "datos\county_borders.json", "datos\i18n_en.json" "$assetsDir\"
 Copy-Item "datos\icons\*" "$assetsDir\icons\" -Recurse
 Copy-Item "datos\fotos\*" "$assetsDir\fotos\" -Recurse
+Copy-Item "datos\portadas\*" "$assetsDir\portadas\"
 Copy-Item "datos_movil\*" "$assetsDir\movil\" -Recurse
 Copy-Item "recursos\fuentes\Montserrat-SemiBold.ttf", "recursos\fuentes\Montserrat-Bold.ttf" "$assetsDir\fuentes\"
 

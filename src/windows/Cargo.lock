@@ -1524,7 +1524,7 @@ dependencies = [
 
 [[package]]
 name = "leonida_map_nativo"
-version = "3.0.2"
+version = "3.0.3"
 dependencies = [
  "arboard",
  "base64",
@@ -1532,6 +1532,7 @@ dependencies = [
  "egui",
  "egui-wgpu",
  "egui-winit",
+ "flate2",
  "glam",
  "image",
  "pollster",

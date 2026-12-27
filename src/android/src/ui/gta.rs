@@ -288,9 +288,32 @@ fn button(ui: &mut Ui, p: &Painter, r: Rect, clip: Rect, dragged: bool, label: &
 
 /// Rows of text that shrink a little before being cut.
 fn fit_row(p: &Painter, x: f32, cy: f32, s: &str, t: T, room: f32, min: f32, col: Color32) {
-    let k = (room / t.width(p, s).max(1.0)).min(1.0);
-    let t = T(t.0, (t.1 * k).max(min), t.2);
+    // The space between letters does not shrink with the size, so one step may fall short
+    let mut t = t;
+    for _ in 0..4 {
+        let w = t.width(p, s).max(1.0);
+        if w <= room || t.1 <= min {
+            break;
+        }
+        t = T(t.0, (t.1 * (room / w) * 0.995).max(min), t.2);
+    }
     kit::txl(p, x, cy, &t.fit(p, s, room + 0.5), t, col);
+}
+
+/// Title of a tile: when one line would need letters that are too small, it goes in two.
+fn fit_title(p: &Painter, x: f32, cy: f32, s: &str, room: f32) {
+    let t = T(F::G700, 18.0, 0.3);
+    let small = T(t.0, 12.0, t.2);
+    if small.width(p, s) <= room || !s.contains(' ') {
+        return fit_row(p, x, cy, s, t, room, 10.5, Color32::WHITE);
+    }
+    // The cut that leaves both halves most alike
+    let widest = |i: usize| small.width(p, &s[..i]).max(small.width(p, &s[i + 1..]));
+    let cut = s.match_indices(' ').map(|(i, _)| i).min_by(|&a, &b| widest(a).total_cmp(&widest(b))).unwrap_or(0);
+    let k = (room / widest(cut).max(1.0) * 0.98).min(1.0);
+    let t = T(t.0, (12.0 * k).max(10.0), t.2);
+    fit_row(p, x, cy - 6.5, &s[..cut], t, room, 9.5, Color32::WHITE);
+    fit_row(p, x, cy + 5.0, &s[cut + 1..], t, room, 9.5, Color32::WHITE);
 }
 
 fn pick<'a>(lang: Lang, es: &'a str, en: &'a str) -> &'a str {
@@ -1844,8 +1867,12 @@ fn stories_page(ui: &mut Ui, p: &Painter, g: &mut GtaState, c: &mut PageCx, list
         if n > 0 {
             let cy = area.min.y + y - off + hh * 0.52;
             let t = T(F::G700, 20.0, 0.4);
+            let t = T(t.0, t.1 * (area.width() / t.width(&q, title).max(1.0) * 0.98).min(1.0), t.2);
             kit::txl(&q, area.min.x, cy, title, t, Color32::WHITE);
-            line_pink(&q, area.min.x + t.width(&q, title) + 12.0, area.max.x, cy);
+            let from = area.min.x + t.width(&q, title) + 12.0;
+            if from + 16.0 < area.max.x {
+                line_pink(&q, from, area.max.x, cy);
+            }
         }
     }
     for (n, (key, name, steps)) in list.iter().enumerate() {
@@ -1874,7 +1901,7 @@ fn stories_page(ui: &mut Ui, p: &Painter, g: &mut GtaState, c: &mut PageCx, list
         kit::fill(&q, b, LOW, if down { Color32::from_rgb(64, 54, 86) } else { plain });
         let (y1, y2) = (b.min.y + 16.0, b.min.y + 33.0);
         let left = kit::txr(&q, r.max.x - 9.0, y2, &format!("{done} / {}", steps.len()), T(F::V400, 12.0, 0.0), white(0.8)).min.x;
-        fit_row(&q, r.min.x + 10.0, y1, &name.to_uppercase(), T(F::G700, 18.0, 0.3), w - 20.0, 12.0, Color32::WHITE);
+        fit_title(&q, r.min.x + 10.0, y1, &name.to_uppercase(), w - 20.0);
         let (sub, col) = match next {
             None => (tr(c.lang, "Completo", "Complete").to_owned(), TEAL),
             Some(i) => {

@@ -105,6 +105,8 @@ pub struct UiState {
     pub upd_exe: Option<bool>,
     /// Bajando el actualizador
     pub upd_busy: bool,
+    /// Downloaded and total, while only what changed is coming
+    pub upd_got: Option<(u64, u64)>,
     pub host_port_text: String,
     pub host_url_display: String,
     pub host_running: bool,
@@ -192,6 +194,7 @@ impl Default for UiState {
             upd_data: None,
             upd_exe: None,
             upd_busy: false,
+            upd_got: None,
             host_port_text: "8080".to_string(),
             host_url_display: "http://127.0.0.1:8080".to_string(),
             host_running: false,

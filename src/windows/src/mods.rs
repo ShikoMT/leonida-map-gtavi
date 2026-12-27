@@ -25,7 +25,14 @@ pub const LEONIDA_PHONE_DATA: &[(&str, &[u8])] = &[
     ("leonida_phone_data_7.luau", include_bytes!("../recursos/telefono/lib/leonida_phone_data_7.luau")),
 ];
 
-pub const VISE_DOWNLOAD_URL: &str = "https://github.com/vise-project/vise/releases";
+/// Our own page says where to get VISE: if its address changes, it is fixed there, without a new version.
+pub fn vise_help_url(lang: crate::i18n::Lang) -> &'static str {
+    crate::i18n::tr(
+        lang,
+        "https://github.com/ShikoMT/leonida-map-gtavi#conectarlo-con-el-juego",
+        "https://github.com/ShikoMT/leonida-map-gtavi/blob/main/README.en.md#connecting-it-to-the-game",
+    )
+}
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct GameConfig {

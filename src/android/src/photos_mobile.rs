@@ -41,6 +41,7 @@ pub struct MobilePhotoCache {
     user_ids: HashSet<String>,
     covers_dir: Option<PathBuf>,
     covers: HashSet<String>,
+    app_covers: HashSet<String>,
     tx: Sender<(String, Option<ColorImage>)>,
     rx: Receiver<(String, Option<ColorImage>)>,
 }
@@ -49,7 +50,7 @@ impl MobilePhotoCache {
     pub fn new(assets: AssetStore, files_dir: PathBuf) -> Self {
         let (tx, rx) = mpsc::channel();
         let user_dir = files_dir.join("user_photos");
-        // Covers the owner may copy to the phone; they never ship with the app
+        // Covers copied to the phone by hand win over the ones in the app
         let covers_dir = files_dir
             .parent()
             .and_then(|d| d.file_name())
@@ -65,6 +66,10 @@ impl MobilePhotoCache {
         };
         let user_ids = stems(&user_dir);
         let covers = covers_dir.as_deref().map(stems).unwrap_or_default();
+        let app_covers = assets
+            .read_string("portadas/lista.txt")
+            .map(|t| t.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect())
+            .unwrap_or_default();
         Self {
             assets,
             user_dir,
@@ -77,6 +82,7 @@ impl MobilePhotoCache {
             user_ids,
             covers_dir,
             covers,
+            app_covers,
             tx,
             rx,
         }
@@ -190,7 +196,7 @@ impl MobilePhotoCache {
     }
 
     pub fn has_cover(&self, safe: &str) -> bool {
-        self.covers.contains(safe)
+        self.covers.contains(safe) || self.app_covers.contains(safe)
     }
 
     /// Small version of a picture: `<file>`, `gris:<file>`, `user:<poi id>` or `portada:<name>`.
@@ -210,12 +216,17 @@ impl MobilePhotoCache {
         let file = if let Some(id) = what.strip_prefix("user:") {
             Some(self.user_photo_path(id))
         } else {
-            what.strip_prefix("portada:").and_then(|n| Some(self.covers_dir.as_ref()?.join(format!("{n}.jpg"))))
+            what.strip_prefix("portada:")
+                .filter(|n| self.covers.contains(*n))
+                .and_then(|n| Some(self.covers_dir.as_ref()?.join(format!("{n}.jpg"))))
         };
         // `cara:` keeps only the front of a card (the file has both sides next to each other)
         let (front, what) = what.strip_prefix("cara:").map_or((false, what), |w| (true, w));
         let grey = what.starts_with("gris:");
-        let asset = format!("fotos/{}", what.trim_start_matches("gris:"));
+        let asset = match what.strip_prefix("portada:") {
+            Some(n) => format!("portadas/{n}.jpg"),
+            None => format!("fotos/{}", what.trim_start_matches("gris:")),
+        };
         let (assets, tx) = (self.assets.clone(), self.tx.clone());
         thread::spawn(move || {
             let bytes = match file {

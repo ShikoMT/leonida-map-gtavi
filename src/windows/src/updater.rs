@@ -1,7 +1,7 @@
 //! Update checker, progress-reporting downloader and SHA-256 verifier.
 //! To update, the app downloads the small updater published with each release (the installer without its
 //! package), checks it and opens it with this folder. That program downloads the rest, replaces the files
-//! and opens the app again.
+//! and opens the app again. When only a part changed, partes.rs does it with a much smaller download.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -32,6 +32,9 @@ pub struct ReleaseManifest {
     /// The small updater program
     #[serde(default)]
     pub desktop_exe: Option<ReleaseFile>,
+    /// `archivos.json`: every file of the release, to download only what changed (see partes.rs)
+    #[serde(default, rename = "partes")]
+    pub parts: Option<ReleaseFile>,
 }
 
 #[derive(Debug, Clone)]
@@ -191,7 +194,7 @@ pub fn app_folder(data_dir: &Path) -> Option<PathBuf> {
     writable.then_some(home)
 }
 
-fn temp_folder() -> PathBuf {
+pub fn temp_folder() -> PathBuf {
     std::env::temp_dir().join("leonida-map-nueva")
 }
 

@@ -8,7 +8,7 @@ const MAX_PHOTO_DIM: u32 = 1024;
 const MAX_USER_PHOTO_DIM: u32 = 960;
 
 pub const USER_PHOTO_PREFIX: &str = "user::";
-/// Portadas de Resumen: `usuario/portadas/<clave>.jpg`. Son del usuario, no van en `datos`.
+/// Portadas de Resumen: `datos/portadas/<clave>.jpg`. Si hay una igual en `usuario/portadas`, manda esa.
 const COVER_PREFIX: &str = "portada:";
 
 pub fn cover_key(story: &str) -> String {
@@ -84,8 +84,9 @@ impl PhotoCache {
             }
         }
         let covers_dir = user_photos_dir.with_file_name("portadas");
-        let covers = std::fs::read_dir(&covers_dir)
+        let covers = [&covers_dir, &fotos_dir.with_file_name("portadas")]
             .into_iter()
+            .filter_map(|d| std::fs::read_dir(d).ok())
             .flatten()
             .flatten()
             .filter_map(|e| e.file_name().to_str()?.strip_suffix(".jpg").map(|s| format!("{COVER_PREFIX}{s}")))
@@ -213,7 +214,9 @@ impl PhotoCache {
             let full_path = if let Some(safe) = rel_path.strip_prefix("grande:").unwrap_or(rel_path).strip_prefix(USER_PHOTO_PREFIX) {
                 self.user_photos_dir.join(format!("{safe}.jpg"))
             } else if let Some(name) = rel_path.strip_prefix(COVER_PREFIX) {
-                self.covers_dir.join(format!("{name}.jpg"))
+                let file = format!("{name}.jpg");
+                let own = self.covers_dir.join(&file);
+                if own.is_file() { own } else { self.fotos_dir.with_file_name("portadas").join(file) }
             } else {
                 self.fotos_dir.join(rel_path.split_once(':').map_or(rel_path, |v| v.1))
             };

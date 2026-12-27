@@ -13,6 +13,7 @@ mod menu;
 mod metrics;
 mod mods;
 mod pacing;
+mod partes;
 mod photos;
 mod pois;
 mod progress;
@@ -63,7 +64,9 @@ enum AppEvent {
     /// El `bool` dice si la pidio el usuario (la del arranque no muestra avisos).
     UpdateCheckDone(Result<updater::ReleaseManifest, String>, bool),
     /// El actualizador ya se bajó y se comprobó (o por qué no se pudo)
-    UpdaterReady(Result<PathBuf, String>),
+    /// The full updater to open, or nothing when what changed is already in the folder
+    UpdaterReady(Result<Option<PathBuf>, String>),
+    UpdateGot(u64, u64),
     GlobalHotkeyToggle,
     IdleProbeFinish,
 }
@@ -1093,18 +1096,37 @@ impl App {
 
     /// Baja el actualizador; cuando está listo, la app se cierra y él sigue.
     fn start_update(&mut self) {
-        if updater::app_folder(&self.data_dir).is_none() {
+        let Some(home) = updater::app_folder(&self.data_dir) else {
             // Carpeta protegida o de compilación: queda la descarga a mano
             ui::modals::open_external_url(updater::RELEASES_PAGE);
             let msg = i18n::tr(self.lang, "Esta carpeta no se puede actualizar sola: se abrió la página de descargas", "This folder cannot be updated by the app: the download page was opened");
             self.show_toast(msg, true);
             return;
-        }
+        };
         self.ui_state.upd_busy = true;
+        self.ui_state.upd_got = None;
         self.save_progress();
         let proxy = self.proxy.clone();
         std::thread::spawn(move || {
-            let res = updater::fetch_updater(&updater::base_url(), |_, _| {});
+            let base = updater::base_url();
+            // Primero solo lo que cambió; si no se puede, la descarga completa de siempre
+            let failed = std::env::args().any(|a| a == partes::FAILED);
+            let mut last = Instant::now();
+            let parts = if failed { Err("ya falló una vez".to_string()) } else {
+                partes::prepare(&base, &home, |got, all| {
+                    if got == all || last.elapsed() > Duration::from_millis(100) {
+                        last = Instant::now();
+                        let _ = proxy.send_event(AppEvent::UpdateGot(got, all));
+                    }
+                })
+            };
+            let res = match parts {
+                Ok(()) => Ok(None),
+                Err(e) => {
+                    eprintln!("Actualización por partes: {e}");
+                    updater::fetch_updater(&base, |_, _| {}).map(Some)
+                }
+            };
             let _ = proxy.send_event(AppEvent::UpdaterReady(res));
         });
     }
@@ -1751,9 +1773,13 @@ impl ApplicationHandler<AppEvent> for App {
                 }
                 self.request_redraw();
             }
+            AppEvent::UpdateGot(got, all) => {
+                self.ui_state.upd_got = Some((got, all));
+                self.request_redraw();
+            }
             AppEvent::UpdaterReady(res) => {
                 let home = updater::app_folder(&self.data_dir).ok_or_else(String::new);
-                match res.and_then(|exe| home.and_then(|h| updater::run_updater(&exe, &h))) {
+                match res.and_then(|exe| home.and_then(|h| exe.map_or_else(|| partes::run_apply(&h), |exe| updater::run_updater(&exe, &h)))) {
                     Ok(()) => {
                         self.save_progress();
                         event_loop.exit();
@@ -1761,6 +1787,7 @@ impl ApplicationHandler<AppEvent> for App {
                     Err(e) => {
                         eprintln!("Actualización: {e}");
                         self.ui_state.upd_busy = false;
+                        self.ui_state.upd_got = None;
                         let msg = i18n::tr(self.lang, "No se pudo bajar la actualización. Revisá tu conexión y probá de nuevo", "The update could not be downloaded. Check your connection and try again");
                         self.show_toast(msg, true);
                         self.request_redraw();
@@ -3504,6 +3531,12 @@ fn resolve_data_dir() -> Result<PathBuf, String> {
 
 fn main() {
     let process_start = Instant::now();
+    if partes::helper_main() {
+        return;
+    }
+    if let Some(home) = std::env::current_exe().ok().as_deref().and_then(std::path::Path::parent) {
+        partes::recover(home, ui::modals::APP_VERSION);
+    }
     show_failures();
     let cli = CliOptions::parse();
     let event_loop = EventLoop::<AppEvent>::with_user_event()

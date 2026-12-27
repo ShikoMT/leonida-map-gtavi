@@ -288,7 +288,13 @@ pub fn show_settings_modal(
                 let a = rect(bx, r.max.y + 14.0, bw, 40.0);
                 recorder.record("#um-update", a);
                 let need = ui_state.has_update();
-                let label = if ui_state.upd_busy {
+                let label = if let (true, Some((got, all))) = (ui_state.upd_busy, ui_state.upd_got) {
+                    let mb = |b: u64| {
+                        let s = format!("{:.1}", b as f64 / 1_048_576.0);
+                        if lang.is_en() { s } else { s.replace('.', ",") }
+                    };
+                    format!("{} {} {} {} MB", tr(lang, "Bajando lo que cambió:", "Downloading what changed:"), mb(got), tr(lang, "de", "of"), mb(all))
+                } else if ui_state.upd_busy {
                     tr(lang, "Preparando la actualización…", "Getting the update ready…").to_owned()
                 } else if ui_state.upd_exe == Some(true) {
                     format!("{} v{}", tr(lang, "Actualizar ahora a la", "Update now to"), ui_state.upd_status_exe)
@@ -877,7 +883,7 @@ pub fn show_game_mods_modal(
                     let (b, hit) = win::btn_sm_right(ui, &p, r.max.x - 15.0 - bt.round() - 8.0, top + 29.5, tr(lang, "Descargar", "Download"));
                     recorder.record("#mm-get-vise", b);
                     if hit {
-                        open_external_url(crate::mods::VISE_DOWNLOAD_URL);
+                        open_external_url(crate::mods::vise_help_url(lang));
                     }
                 }
             }

@@ -1,4 +1,4 @@
-Leonida Map - Mapa Interactivo 3.0.2
+Leonida Map - Mapa Interactivo 3.0.3
 ====================================
 
 Mapa interactivo 2D/3D de GTA VI hecho por fans. No tiene relación con Rockstar Games.
