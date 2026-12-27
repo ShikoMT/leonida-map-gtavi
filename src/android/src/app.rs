@@ -2255,7 +2255,19 @@ impl ApplicationHandler<AppEvent> for LeonidaApp {
         log::info!("App suspendida: liberando solo surface, 0 trabajo en segundo plano");
         self.suspended = true;
         self.needs_redraw = false;
-        self.gestures.cancel_inertia();
+        for id in self.gestures.forget_fingers() {
+            if let (Some(win), Some(es)) = (&self.window, &mut self.egui_state) {
+                let end = winit::event::Touch {
+                    device_id: winit::event::DeviceId::dummy(),
+                    phase: TouchPhase::Cancelled,
+                    location: winit::dpi::PhysicalPosition::new(0.0, 0.0),
+                    force: None,
+                    id,
+                };
+                let _ = es.on_window_event(win, &for_egui(win, end));
+            }
+        }
+        self.camera.dragging = false;
         if let Some(w) = &self.world {
             w.streamer.set_paused(true);
         }
@@ -2381,6 +2393,15 @@ impl ApplicationHandler<AppEvent> for LeonidaApp {
                             android_bridge::hide_keyboard();
                         }
 
+                        let for_ui = hit_owner != TouchOwner::Map && !drawer_tab;
+                        if for_ui && self.gestures.start_ui_finger(touch.id) {
+                            if let (Some(win), Some(es)) = (&self.window, &mut self.egui_state) {
+                                let _ = es.on_window_event(win, &for_egui(win, *touch));
+                            }
+                            self.needs_redraw = true;
+                            self.request_redraw_now();
+                            return;
+                        }
                         self.gestures.on_touch_start(touch.id, pos_px, hit_owner);
                         if left_edge {
                             self.gestures.arm_edge();
@@ -2393,7 +2414,7 @@ impl ApplicationHandler<AppEvent> for LeonidaApp {
                             }) || !self.ui.active_modal.scrolls();
                         }
                         // The edge arrow keeps its touch: the panel appears under the finger and must not take it
-                        if hit_owner != TouchOwner::Map && !drawer_tab {
+                        if for_ui {
                             if let (Some(win), Some(es)) = (&self.window, &mut self.egui_state) {
                                 let _ = es.on_window_event(win, &for_egui(win, *touch));
                             }
@@ -2482,9 +2503,13 @@ impl ApplicationHandler<AppEvent> for LeonidaApp {
                             self.ui.hit_rects.drawer_width_dp.max(280.0),
                             self.ui.hit_rects.sheet_height_dp.max(260.0),
                         );
-                        if was_map {
+                        if was_map && self.gestures.owner().is_none() {
                             self.camera.dragging = false;
-                        } else if let (Some(win), Some(es)) = (&self.window, &mut self.egui_state) {
+                        }
+                        // egui forgets every other finger until this one ends
+                        if self.gestures.end_ui_finger(touch.id)
+                            && let (Some(win), Some(es)) = (&self.window, &mut self.egui_state)
+                        {
                             let _ = es.on_window_event(win, &for_egui(win, *touch));
                         }
                         if close_drawer {

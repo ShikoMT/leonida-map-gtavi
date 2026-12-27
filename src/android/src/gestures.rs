@@ -75,6 +75,8 @@ pub enum GestureAction {
 
 pub struct GestureEngine {
     pointers: HashMap<u64, Pointer>,
+    /// Fingers that egui is following: it must hear their end, whatever the first finger was doing.
+    ui_fingers: Vec<u64>,
     owner: Option<TouchOwner>,
 
     // 1-finger pan velocity ring buffer (last ~100 ms) in physical px
@@ -126,6 +128,7 @@ impl GestureEngine {
     pub fn new() -> Self {
         Self {
             pointers: HashMap::new(),
+            ui_fingers: Vec::new(),
             owner: None,
             pan_samples: VecDeque::with_capacity(32),
             pre_touch_inertia_px: Vec2::ZERO,
@@ -195,6 +198,40 @@ impl GestureEngine {
             return Some(p.pos_px);
         }
         None
+    }
+
+    /// A finger that landed on a panel. True when the map already has another one: this finger is
+    /// then only for the panel, and must not zoom or turn the map.
+    pub fn start_ui_finger(&mut self, id: u64) -> bool {
+        self.ui_fingers.retain(|&f| f != id);
+        self.ui_fingers.push(id);
+        let extra = self.owner == Some(TouchOwner::Map) && !self.pointers.is_empty();
+        if extra {
+            // The finger resting on the map is just holding the tablet: no marker and no tap from it
+            self.pointers.values_mut().for_each(|p| p.long_press_fired = true);
+        }
+        extra
+    }
+
+    pub fn is_ui_finger(&self, id: u64) -> bool {
+        self.ui_fingers.contains(&id)
+    }
+
+    /// True if egui was following this finger.
+    pub fn end_ui_finger(&mut self, id: u64) -> bool {
+        let n = self.ui_fingers.len();
+        self.ui_fingers.retain(|&f| f != id);
+        self.ui_fingers.len() != n
+    }
+
+    /// The window went away with fingers down: their end will never arrive.
+    pub fn forget_fingers(&mut self) -> Vec<u64> {
+        self.pointers.clear();
+        self.owner = None;
+        self.drawer_dragging = false;
+        self.sheet_dragging = false;
+        self.cancel_inertia();
+        std::mem::take(&mut self.ui_fingers)
     }
 
     /// Starts a touch pointer. Caller passes what hit-test zone the touch landed in.
@@ -419,12 +456,13 @@ impl GestureEngine {
             });
         }
         let turn = angle(lb - la, b - a);
+        // Same sign as the fingers: the map turns with them
         let angle_delta = if self.two_finger_rot_unlocked {
-            -turn
+            turn
         } else {
             self.two_finger_rot_accum += turn;
             self.two_finger_rot_unlocked = self.two_finger_rot_accum.abs() > 0.085;
-            if self.two_finger_rot_unlocked { -turn } else { 0.0 }
+            if self.two_finger_rot_unlocked { turn } else { 0.0 }
         };
         Some(GestureAction::TwoFinger {
             prev_mid: (la + lb) * 0.5,
@@ -676,6 +714,41 @@ mod tests {
         // Pinch: only zoom
         let (z, r, t) = two_fingers([v(400.0, 800.0), v(600.0, 800.0)], [v(200.0, 800.0), v(800.0, 800.0)]);
         assert!(z > 2.8 && r == 0.0 && t == 0.0, "pinch: {z} {r} {t}");
+    }
+
+    /// The point of the map under each finger stays under it while they turn.
+    #[test]
+    fn the_map_turns_with_the_fingers() {
+        let v = Vec2::new;
+        for to in [[v(400.0, 650.0), v(600.0, 950.0)], [v(400.0, 950.0), v(600.0, 650.0)]] {
+            let from = [v(300.0, 800.0), v(700.0, 800.0)];
+            let mut cam = crate::camera::Camera::new(1000, 1600);
+            cam.force_2d = true;
+            let under = cam.screen_to_ground(from[1], true).unwrap();
+            let (_, turn, _) = two_fingers(from, to);
+            let mid = v(500.0, 800.0);
+            cam.touch_two_finger(mid, mid, 1.0, turn, 0.0);
+            let now = [cam.screen_to_ground(to[0], true).unwrap(), cam.screen_to_ground(to[1], true).unwrap()];
+            assert!((now[1] - under).length() < (now[0] - under).length() * 0.5, "{turn}");
+        }
+    }
+
+    /// One finger on the map and another on the panel: egui hears the whole second touch,
+    /// also when the map finger leaves first. Otherwise the panel stops answering.
+    #[test]
+    fn a_panel_finger_is_always_released() {
+        let mut g = GestureEngine::new();
+        g.on_touch_start(0, Vec2::new(900.0, 500.0), TouchOwner::Map);
+        assert!(!g.end_ui_finger(0));
+        assert!(g.start_ui_finger(1), "the map keeps its own finger");
+        assert!(g.on_touch_move(1, Vec2::new(90.0, 300.0), 2.0, true).0.is_none());
+        g.on_touch_end(0, 2.0, false, 300.0, 350.0);
+        assert!(g.is_ui_finger(1) && g.end_ui_finger(1) && !g.end_ui_finger(1));
+        // Alone on the panel: a normal touch, and forgetting it leaves nothing behind
+        assert!(!g.start_ui_finger(0));
+        g.on_touch_start(0, Vec2::new(90.0, 300.0), TouchOwner::DrawerSwipe);
+        assert_eq!(g.forget_fingers(), vec![0]);
+        assert!(g.owner().is_none() && !g.is_active());
     }
 
     #[test]

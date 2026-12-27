@@ -85,7 +85,7 @@ pub const UI_STRINGS: &[(&str, &str, &str)] = &[
     ("fd_import", "Importar", "Import"),
     ("fd_export", "Exportar", "Export"),
     ("fd_reset", "Reset", "Reset"),
-    ("fd_portal_title", "Portal de Vice City (1 → 12)", "Vice City Portal (1 → 12)"),
+    ("fd_portal_title", "Portal de Vice City (1 → 14)", "Vice City Portal (1 → 14)"),
     ("fd_portal_sub", "Ver circuito neón de subestaciones LPL", "View LPL neon substation circuit"),
     ("fd_mist_title", "Misterios paso a paso", "Step-by-step mysteries"),
     ("fd_mist_sub", "Elegí cuál querés seguir", "Choose which one to follow"),

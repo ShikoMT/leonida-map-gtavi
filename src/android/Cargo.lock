@@ -947,7 +947,7 @@ dependencies = [
 
 [[package]]
 name = "leonida_map_android"
-version = "3.0.0"
+version = "3.0.1"
 dependencies = [
  "android-activity",
  "android_logger",

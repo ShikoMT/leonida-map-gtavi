@@ -20,6 +20,49 @@ static HIDDEN: OnceLock<bool> = OnceLock::new();
 /// Text being typed, while the app has its keyboard open
 static TYPING: Mutex<Option<String>> = Mutex::new(None);
 static ASKED: Mutex<Option<PathBuf>> = Mutex::new(None);
+/// Fingers of the capture mode, one report per frame: finger, phase, x and y in pixels
+static FINGERS: Mutex<Vec<(u64, TouchPhase, f64, f64)>> = Mutex::new(Vec::new());
+
+/// `dedo:<finger>:<b down, m move, s up>:<x dp>:<y dp>`
+fn finger(name: &str, k: f32) -> Option<(u64, TouchPhase, f64, f64)> {
+    let p: Vec<&str> = name.strip_prefix("dedo:")?.split(':').collect();
+    let phase = match *p.get(1)? {
+        "b" => TouchPhase::Started,
+        "m" => TouchPhase::Moved,
+        _ => TouchPhase::Ended,
+    };
+    let at = |i: usize| p.get(i).and_then(|v| v.parse::<f64>().ok()).map(|v| v * k as f64);
+    Some((p[0].parse().ok()?, phase, at(2)?, at(3)?))
+}
+
+/// The app in capture mode, with the fingers that were asked for.
+struct Shots(LeonidaApp);
+
+impl ApplicationHandler<AppEvent> for Shots {
+    fn resumed(&mut self, el: &ActiveEventLoop) {
+        self.0.resumed(el);
+    }
+    fn suspended(&mut self, el: &ActiveEventLoop) {
+        self.0.suspended(el);
+    }
+    fn user_event(&mut self, el: &ActiveEventLoop, ev: AppEvent) {
+        let next = FINGERS.lock().ok().and_then(|mut f| if f.is_empty() { None } else { Some(f.remove(0)) });
+        if let (Some((id, phase, x, y)), Some(win)) = (next, self.0.preview_window()) {
+            let t = Touch { device_id: DeviceId::dummy(), phase, location: PhysicalPosition::new(x, y), force: None, id };
+            self.0.window_event(el, win.id(), WindowEvent::Touch(t));
+        }
+        self.0.user_event(el, ev);
+    }
+    fn about_to_wait(&mut self, el: &ActiveEventLoop) {
+        self.0.about_to_wait(el);
+    }
+    fn new_events(&mut self, el: &ActiveEventLoop, cause: StartCause) {
+        self.0.new_events(el, cause);
+    }
+    fn window_event(&mut self, el: &ActiveEventLoop, id: WindowId, ev: WindowEvent) {
+        self.0.window_event(el, id, ev);
+    }
+}
 
 pub fn scale() -> Option<f32> {
     SIZE.lock().ok().and_then(|s| s.map(|s| s.2))
@@ -93,12 +136,21 @@ pub fn run() {
     android_bridge::preview_setup(&files.to_string_lossy(), "vista.json", insets(num(0) > num(1), k));
 
     let event_loop = EventLoop::<AppEvent>::with_user_event().build().expect("ventana");
-    let mut app = LeonidaApp::new(AssetStore::from_desktop("."), event_loop.create_proxy());
+    let mut app = Shots(LeonidaApp::new(AssetStore::from_desktop("."), event_loop.create_proxy()));
     let shots = args[4..].to_vec();
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_secs(4));
-        for name in shots {
-            android_bridge::preview_show(&name);
+        for (n, name) in shots.into_iter().enumerate() {
+            if let Some(f) = finger(&name, k) {
+                FINGERS.lock().unwrap().push(f);
+                for _ in 0..3 {
+                    android_bridge::preview_wake();
+                    std::thread::sleep(Duration::from_millis(60));
+                }
+                continue;
+            }
+            // "foto": the screen as it is, without opening anything
+            let name = if name == "foto" { format!("foto_{n}") } else { android_bridge::preview_show(&name); name };
             for _ in 0..25 {
                 std::thread::sleep(Duration::from_millis(100));
                 android_bridge::preview_wake();
