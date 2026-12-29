@@ -23,102 +23,90 @@ pub const LM_GROUPS: &[LmGroupDef] = &[
     LmGroupDef { id: "personal", name_es: "Personal", name_en: "Personal", icon: "blip_index_personal.png" },
 ];
 
-/// Exact color palette copied from `GTA_PIN_FILL` (referencia/visor_gtavi.html lines 3104-3149).
+/// Colores de los pines. Los de iconos del juego son los del mapa del propio juego; los demás son nuestros.
 pub fn gta_pin_fill_hex(cat_id: &str) -> Option<&'static str> {
     match cat_id {
         "portal" => Some("#ff5ca8"),
         "misterios" => Some("#8fb8ff"),
         "perdibles" => Some("#ff7a8a"),
-        "armas_unicas" => Some("#f7c948"),
-        "saltos" => Some("#f7b955"),
-        "vuelo" => Some("#7ce0f4"),
-        "saltos_base" => Some("#8dd5fb"),
-        "secretos" => Some("#e4c2ff"),
-        "submarino" => Some("#7ce0f4"),
-        "pistas" => Some("#d8b8ff"),
+        "armas_unicas" => Some("#fcd462"),
+        "saltos" => Some("#f5f6fa"),
+        "vuelo" => Some("#f5f6fa"),
+        "saltos_base" => Some("#f5f6fa"),
+        "secretos" => Some("#b99aff"),
+        "submarino" => Some("#f5f6fa"),
+        "pistas" => Some("#f5f6fa"),
         "cajas_fuertes" => Some("#f5d15c"),
-        "guaridas" => Some("#f58b94"),
-        "veh_raros" => Some("#f5d564"),
-        "pesca_caza" => Some("#98e4d0"),
-        "atms" => Some("#b0e8bc"),
-        "arcades" => Some("#d6b8ff"),
-        "armerias" => Some("#f6cdd8"),
-        "bancos" => Some("#b2e8be"),
-        "empeno" => Some("#f6dc84"),
-        "talleres" => Some("#a6e5dc"),
-        "propiedades" => Some("#9ee5dc"),
-        "ropa" => Some("#f5f6fa"),
-        "barberias" => Some("#f6cdd8"),
-        "tatuajes" => Some("#f6cdd8"),
-        "gimnasios" => Some("#f5f6fa"),
-        "bares_comida" => Some("#f5f6fa"),
-        "comercios" => Some("#f5f6fa"),
-        "combustible" => Some("#f5f6fa"),
-        "botes" => Some("#c2eaf8"),
-        "clubes" => Some("#f472a8"),
+        "guaridas" => Some("#fcd462"),
+        "veh_raros" => Some("#fcd462"),
+        "pesca_caza" => Some("#c5a0f5"),
+        "atms" => Some("#f5f6fa"),
+        "arcades" => Some("#f5f6fa"),
+        "armerias" => Some("#fcd8d3"),
+        "bancos" => Some("#7ad676"),
+        "empeno" => Some("#fcd8d3"),
+        "talleres" => Some("#fcd8d3"),
+        "propiedades" => Some("#22e6ca"),
+        "ropa" => Some("#fcd8d3"),
+        "barberias" => Some("#fcd8d3"),
+        "tatuajes" => Some("#fcd8d3"),
+        "gimnasios" => Some("#9eb5f5"),
+        "bares_comida" => Some("#dae5f9"),
+        "comercios" => Some("#dae5f9"),
+        "combustible" => Some("#dae5f9"),
+        "botes" => Some("#dae5f9"),
+        "clubes" => Some("#9eb5f5"),
         "misiones" => Some("#f5cf47"),
-        "lugares" => Some("#eef1f8"),
+        "lugares" => Some("#dae5f9"),
         "zonas_poi" => Some("#dde2f0"),
-        "cartas" => Some("#ffcf56"),
-        "doblones" => Some("#ffd34d"),
-        "listas" => Some("#c79bff"),
-        "libros" => Some("#9be38f"),
-        "revistas" => Some("#7fd1ff"),
-        "estilo" => Some("#ff9f6b"),
-        "relojes" => Some("#e8c35a"),
+        "cartas" => Some("#fcd462"),
+        "doblones" => Some("#fcd462"),
+        "listas" => Some("#f5f6fa"),
+        "libros" => Some("#f5f6fa"),
+        "revistas" => Some("#fcd462"),
+        "estilo" => Some("#fcd462"),
+        "relojes" => Some("#fcd462"),
         "flamencos" => Some("#ff6fb5"),
-        "ahol" => Some("#ffcf56"),
+        "ahol" => Some("#f5f6fa"),
         "scoop_contenedor" => Some("#facc15"),
         "scoop_cajon" => Some("#c98b4b"),
+        "laboratorios" | "wyman" | "pedidos" => Some("#c5a0f5"),
+        "botellas" | "atuendos" => Some("#fcd462"),
+        "aparicion" => Some("#f5f6fa"),
         _ => None,
     }
 }
 
-/// Exact table `VEH_METHOD_INFO` (referencia/visor_gtavi.html lines 3153-3158).
-pub fn veh_method_fill_hex(vm: &str) -> Option<&'static str> {
-    match vm {
-        "guarida" => Some("#f7c948"),
-        "garaje" => Some("#6ee7b7"),
-        "zona" => Some("#7dd3fc"),
-        "mision" => Some("#d8b4fe"),
-        _ => None,
-    }
-}
-
-/// Exact table `SUBFILTER_PIN_FILL` (referencia/visor_gtavi.html lines 3159-3174).
+/// Filas que en el juego llevan otro color que el resto de su categoría.
 pub fn subfilter_pin_fill_hex(cat_id: &str, sf: &str) -> Option<&'static str> {
     match (cat_id, sf) {
-        ("veh_raros", "guarida") => Some("#f7c948"),
-        ("veh_raros", "garaje") => Some("#6ee7b7"),
-        ("veh_raros", "zona") => Some("#7dd3fc"),
-        ("veh_raros", "mision") => Some("#d8b4fe"),
-        ("pesca_caza", "pesca") => Some("#5eead4"),
-        ("pesca_caza", "caza") => Some("#86efac"),
-        ("pesca_caza", "legendario") => Some("#fbbf24"),
-        ("armas_unicas", "guarida") => Some("#f7c948"),
-        ("armas_unicas", "armeria") => Some("#fda4af"),
-        ("armas_unicas", "secreto") => Some("#c4b5fd"),
-        ("armas_unicas", "submarina") => Some("#7dd3fc"),
-        ("submarino", "kenton") => Some("#fbbf24"),
-        ("submarino", "criaturas") => Some("#f472b6"),
         ("cajas_fuertes", "claves") => Some("#34d399"),
+        ("cajas_fuertes", "grandes") => Some("#f5f6fa"),
+        ("submarino", "buceo") => Some("#c5a0f5"),
+        ("submarino", "kenton") => Some("#fcd462"),
+        ("pistas", "meteoritos") => Some("#fcd462"),
+        ("atms", "remolcable") => Some("#7ad676"),
+        ("empeno", "joyeria") => Some("#7ad676"),
+        ("talleres", "lavado") => Some("#dae5f9"),
+        ("combustible", "ev") => Some("#f5f6fa"),
+        ("bares_comida", "callejera") => Some("#f5f6fa"),
+        ("comercios", "electronica") => Some("#fcd8d3"),
+        ("comercios", "recuerdos") => Some("#fcd8d3"),
+        ("waink", "curiosidades") => Some("#40d6c6"),
+        ("waink", "emblematicos") => Some("#fc5fa2"),
+        ("waink", "esculturas") => Some("#fcda49"),
+        ("waink", "peewees") => Some("#a17afc"),
+        ("waink", "etiquetas") => Some("#fc8f3d"),
         _ => None,
     }
 }
 
 /// Exact port of `pinFillForItem(it, fallback)` (lines 3175-3184).
-/// Priority: subfilter (`cat::sf`) -> vehicle method (`vm`) -> category (`GTA_PIN_FILL`) -> fallback -> `#f5f6fa`.
+/// Priority: subfilter (`cat::sf`) -> category (`GTA_PIN_FILL`) -> fallback -> `#f5f6fa`.
 pub fn pin_fill_hex_for_item<'a>(item: &PoiItem, fallback: Option<&'a str>) -> &'a str {
     if let Some(sf) = item.sf.as_deref() {
         if let Some(hex) = subfilter_pin_fill_hex(&item.c, sf) {
             return hex;
-        }
-    }
-    if item.c == "veh_raros" {
-        if let Some(vm) = item.vm.as_deref() {
-            if let Some(hex) = veh_method_fill_hex(vm) {
-                return hex;
-            }
         }
     }
     if let Some(hex) = gta_pin_fill_hex(&item.c) {
@@ -148,7 +136,7 @@ pub fn pin_fill_hex_for_row<'a>(
 }
 
 pub fn is_dense_category(cat_id: &str) -> bool {
-    matches!(cat_id, "cajas_fuertes" | "lugares" | "bares_comida" | "atms")
+    matches!(cat_id, "cajas_fuertes" | "lugares" | "bares_comida" | "atms" | "colectivo" | "puentes" | "aros" | "aparicion")
 }
 
 #[derive(Debug, Clone)]
@@ -181,12 +169,24 @@ fn raw_rows() -> Vec<(
         ("misiones", "story", Ro, "index_story", "Misiones e historia", "Missions & story", false),
         ("perdibles", "story", Ro, "mission_unknown", "Perdibles por capítulo", "Missables by chapter", false),
         ("saltos", "activities", Li, "activity_stunt_jump", "Saltos acrobáticos", "Stunt jumps", false),
-        ("vuelo", "activities", Li, "ambient_bridge_flight", "Acrobacias aéreas", "Aerial stunts", false),
+        ("vuelo", "activities", Li, "ambient_knife_flight", "Vuelos de cuchillo", "Knife flights", true),
+        ("puentes", "activities", Li, "ambient_bridge_flight", "Bajo el puente", "Under the bridge", true),
         ("saltos_base", "activities", Li, "ambient_base_jump", "Saltos BASE", "Base jumps", false),
-        ("pesca_caza::pesca", "activities", Sq, "activity_fishing", "Pesca", "Fishing", true),
-        ("pesca_caza::caza", "activities", Sq, "activity_hunting", "Caza", "Hunting", true),
-        ("pesca_caza::legendario", "activities", Sq, "activity_hunting_big", "Animales legendarios", "Legendary animals", true),
-        ("gimnasios", "activities", Sq, "activity_gym", "Gimnasios", "Gyms", false),
+        ("carreras::carrera", "activities", Sq, "activity_racing", "Carreras", "Races", true),
+        ("carreras::prueba", "activities", Sq, "activity_racing_challenge", "Pruebas de manejo", "Driving challenges", true),
+        ("drones", "activities", Sq, "activity_racing_drone", "Carreras de drones", "Drone races", true),
+        ("pesca_caza::pesca", "activities", Li, "activity_fishing", "Pesca", "Fishing", true),
+        ("pesca_caza::caza", "activities", Ro, "activity_hunting", "Caza", "Hunting", true),
+        ("pesca_caza::encargos", "activities", Ro, "activity_hunting_small", "Encargos de caza", "Hunting requests", true),
+        ("pesca_caza::legendario", "activities", Ro, "activity_hunting_big", "Animales legendarios", "Legendary animals", true),
+        ("tiro::galeria", "activities", Sq, "activity_shooting_range", "Galerías de tiro", "Shooting ranges", true),
+        ("tiro::desafio", "activities", Sq, "activity_shooting_range", "Desafíos de tiro", "Shooting challenges", true),
+        ("aros", "activities", Li, "ambient_basketball_hoops", "Aros de básquet", "Basketball hoops", true),
+        ("golf::golf", "activities", Sq, "activity_golf", "Golf", "Golf", true),
+        ("golf::minigolf", "activities", Sq, "activity_golf", "Minigolf", "Mini golf", true),
+        ("billar", "activities", Li, "ambient_activity_pool", "Mesas de billar", "Pool tables", true),
+        ("meditacion", "activities", Ro, "activity_meditation", "Meditación", "Meditation", true),
+        ("gimnasios", "activities", Sq, "activity_gym", "Gimnasios y pesas", "Gyms & weights", false),
         ("arcades", "activities", Li, "ambient_arcade", "Máquinas arcade", "Arcade machines", false),
         ("clubes", "activities", Sq, "location_nightclub", "Clubes y vida nocturna", "Clubs & nightlife", false),
         ("portal", "mysteries", Sq, "custom_portal.svg", "Portal de Vice City", "Vice City Portal", false),
@@ -205,46 +205,84 @@ fn raw_rows() -> Vec<(
         ("cartas", "exploration", Li, "ambient_collectible_card", "Cartas coleccionables", "Trading cards", true),
         ("doblones", "exploration", Li, "ambient_collectible_doubloons", "Doblones de oro", "Gold doubloons", true),
         ("listas", "exploration", Li, "ambient_collectible_playlist", "Listas de reproducción únicas", "Unique playlists", true),
-        ("libros", "exploration", Li, "ambient_collectible", "Intercambios de libros", "Book swaps", true),
+        ("libros", "exploration", Li, "ambient_collectible_magazine", "Intercambios de libros", "Book swaps", true),
         ("revistas", "exploration", Li, "ambient_collectible_magazine", "Revistas", "Magazines", true),
-        ("estilo", "exploration", Li, "ambient_collectible_magazine", "Revistas de estilo", "Style magazines", true),
+        ("estilo", "exploration", Sq, "store_barber", "Revistas de estilo", "Style magazines", true),
         ("relojes", "exploration", Li, "ambient_watch", "Relojes de lujo", "Luxury watches", true),
+        ("botellas", "exploration", Li, "ambient_collectible_bottle_message", "Mensajes en botellas", "Messages in bottles", true),
+        ("wyman", "exploration", Li, "collectible_wyman", "Piezas de Wyman", "Wyman's car parts", true),
         ("flamencos", "exploration", Li, "custom_flamingo.svg", "Flamencos con cocaína", "Cocaine flamingos", true),
         ("ahol", "exploration", Li, "ambient_ahol", "Grafitis de Ahol", "Ahol street art", true),
         ("pistas::snapmatic", "exploration", Li, "ambient_1010", "Murales de 1010", "1010 murals", true),
-        ("pistas::meteoritos", "exploration", Li, "ambient_collectible_meteorite", "Meteoritos", "Meteorites", false),
+        ("pistas::meteoritos", "exploration", Li, "ambient_collectible_meteorite", "Meteoritos", "Meteorites", true),
         ("submarino::kenton", "exploration", Li, "ambient_collectible_kentons_treasure", "Tesoros de Kenton", "Kenton's treasures", true),
+        ("submarino::buceo", "exploration", Li, "ambient_collectible_kentons_treasure", "Puntos de buceo de Kenton", "Kenton's dive spots", true),
         ("submarino::naufragios", "exploration", Li, "ambient_collectible_underwater", "Naufragios", "Shipwrecks", false),
         ("submarino::criaturas", "exploration", Li, "ambient_collectible_underwater", "Criaturas marinas", "Sea creatures", false),
         ("submarino::estaciones", "exploration", Li, "ambient_collectible_underwater", "Ruinas y estaciones", "Ruins & stations", false),
+        ("waink::curiosidades", "exploration", Ro, "ambient_ai_assistant", "WAiNK: Curiosidades", "WAiNK: Oddities", true),
+        ("waink::emblematicos", "exploration", Ro, "ambient_ai_assistant", "WAiNK: Lugares emblemáticos", "WAiNK: Landmarks", true),
+        ("waink::esculturas", "exploration", Ro, "ambient_ai_assistant", "WAiNK: Esculturas", "WAiNK: Sculptures", true),
+        ("waink::peewees", "exploration", Ro, "ambient_ai_assistant", "WAiNK: Vallas de Peewees", "WAiNK: Peewees billboards", true),
+        ("waink::etiquetas", "exploration", Ro, "ambient_ai_assistant", "WAiNK: No Dumping", "WAiNK: No Dumping tags", true),
         ("pistas::acertijos", "exploration", Li, "ambient_collectible", "Acertijos", "Riddles", false),
         ("pistas::alijos", "exploration", Li, "ambient_collectible", "Alijos y carteles", "Stashes & billboards", false),
-        ("secretos", "exploration", Li, "secret", "Secretos y easter eggs", "Secrets & easter eggs", false),
+        ("secretos", "exploration", Ro, "custom_egg.svg", "Secretos y easter eggs", "Secrets & easter eggs", true),
         ("lugares", "exploration", Sq, "location_monument", "Lugares y edificios", "Landmarks & buildings", false),
+        ("hospitales", "exploration", Sq, "custom_hospital.svg", "Hospitales", "Hospitals", true),
+        ("bomberos", "exploration", Sq, "custom_fire.svg", "Bomberos", "Fire stations", true),
+        ("policia", "exploration", Sq, "location_police_station", "Comisarías", "Police stations", true),
         ("zonas_poi", "exploration", Sq, "marker_diamond", "Zonas y barrios", "Areas & neighborhoods", false),
-        ("atms", "opportunities", Li, "ambient_atm", "Cajeros automáticos", "ATMs", false),
-        ("bancos", "opportunities", Sq, "location_bank", "Bancos", "Banks", false),
-        ("empeno::joyeria", "opportunities", Sq, "store_jewelry", "Joyerías", "Jewelry stores", false),
+        ("atms::comun", "opportunities", Li, "ambient_atm", "Cajeros automáticos", "ATMs", true),
+        ("atms::remolcable", "opportunities", Li, "ambient_atm", "Cajeros remolcables", "Towable ATMs", true),
+        ("bancos::banco", "opportunities", Oc, "location_bank", "Bancos", "Banks", true),
+        ("bancos::prestamos", "opportunities", Oc, "store_loans", "Casas de préstamos", "Loan offices", true),
+        ("peristas", "opportunities", Sq, "location_lock_up", "Peristas", "Fences", true),
+        ("empeno::joyeria", "opportunities", Oc, "store_jewelry", "Joyerías", "Jewelry stores", false),
         ("empeno::empeno", "opportunities", Sq, "store_pawn", "Casas de empeño", "Pawn shops", false),
         ("cajas_fuertes::claves", "opportunities", Li, "ambient_safe", "Cajas y puertas con clave", "Coded safes & doors", true),
         ("cajas_fuertes::grandes", "opportunities", Li, "ambient_safe", "Cajas fuertes grandes", "Large safes", true),
         ("cajas_fuertes::cofres", "opportunities", Li, "ambient_treasure_chest", "Cofres", "Chests", true),
         ("scoop_contenedor", "opportunities", Li, "custom_scoop.svg", "Contenedores SCOOP", "SCOOP containers", true),
         ("scoop_cajon", "opportunities", Li, "custom_scoop.svg", "Cajones SCOOP", "SCOOP crates", true),
+        ("laboratorios", "opportunities", Ro, "location_synthetic_lab", "Laboratorios de piedritas", "Kitty Litter labs", true),
+        ("pedidos", "opportunities", Ro, "tips_car", "Pedidos de vehículos", "Vehicle requests", true),
         ("guaridas", "opportunities", Oc, "location_gang_hideout", "Guaridas y bandas", "Gang hideouts", false),
         ("veh_raros", "vehicles", Li, "car", "Vehículos únicos", "Unique vehicles", true),
+        ("aparicion::autos", "vehicles", Li, "car", "Autos", "Cars", true),
+        ("aparicion::motos", "vehicles", Li, "motorcycle", "Motos y bicis", "Motorcycles & bikes", true),
+        ("aparicion::barcos", "vehicles", Li, "boat", "Barcos", "Boats", true),
+        ("aparicion::aviones", "vehicles", Li, "plane", "Aviones", "Planes", true),
+        ("aparicion::helicopteros", "vehicles", Li, "heli", "Helicópteros", "Helicopters", true),
+        ("aparicion::servicio", "vehicles", Li, "vehicle_key", "De servicio y especiales", "Service & special", true),
         ("talleres::modshop", "vehicles", Sq, "store_mod_vehicle", "Talleres de modificación", "Mod shops", false),
         ("talleres::motos", "vehicles", Sq, "store_mod_bike", "Talleres de motos", "Motorcycle shops", false),
         ("talleres::paynspray", "vehicles", Sq, "store_paynspray", "Pay 'n' Spray", "Pay 'n' Spray", false),
         ("talleres::lavado", "vehicles", Sq, "store_car_wash", "Lavaderos", "Car washes", true),
+        ("concesionarios", "vehicles", Sq, "store_car_showroom", "Concesionarios", "Car dealerships", true),
+        ("alquiler", "vehicles", Li, "ambient_car_rental", "Alquiler de vehículos", "Vehicle rentals", true),
+        ("estacionamientos", "vehicles", Sq, "custom_parking.svg", "Estacionamientos cubiertos", "Covered parking", true),
         ("combustible::nafta", "vehicles", Sq, "store_gas_station", "Estaciones de servicio", "Gas stations", false),
-        ("combustible::ev", "vehicles", Sq, "location_charge_station", "Cargadores eléctricos", "EV chargers", false),
+        ("combustible::ev", "vehicles", Li, "ambient_charge_station", "Cargadores eléctricos", "EV chargers", false),
         ("botes::muelle", "vehicles", Sq, "location_dock", "Muelles", "Docks", false),
+        ("aeropuertos", "vehicles", Sq, "tips_plane", "Aeropuertos y aeródromos", "Airports & airfields", true),
+        ("helipuertos", "vehicles", Sq, "location_helipad", "Helipuertos", "Helipads", true),
+        ("trenes", "vehicles", Sq, "location_train_station", "Trenes y metro", "Train & metro stations", true),
+        ("colectivo", "vehicles", Li, "ambient_bus_stop", "Paradas de colectivo", "Bus stops", true),
+        ("ferry", "vehicles", Li, "ambient_ferry", "Ferry", "Ferry terminals", true),
         ("botes::deposito", "vehicles", Sq, "impounded", "Depósitos policiales", "Police impounds", false),
         ("armas_unicas", "weapons", Li, "ambient_store_gun", "Armas únicas", "Unique weapons", true),
         ("armerias", "weapons", Sq, "store_gun", "Armerías", "Gun shops", false),
-        ("ropa::ropa", "customization", Sq, "store_clothes", "Tiendas de ropa", "Clothing stores", false),
-        ("ropa::zapatos", "customization", Sq, "store_shoe", "Zapaterías", "Shoe stores", false),
+        ("chalecos", "weapons", Sq, "custom_vest.svg", "Chalecos antibalas", "Body armor", true),
+        ("paracaidas", "weapons", Li, "ambient_parachute", "Paracaídas", "Parachutes", true),
+        ("atuendos", "customization", Li, "ambient_store_clothes", "Ropa para encontrar", "Clothing pickups", true),
+        ("ropa::urbana", "customization", Sq, "store_clothes", "Ropa urbana", "Casual & street wear", true),
+        ("ropa::deportiva", "customization", Sq, "store_clothes_sports", "Ropa deportiva", "Sportswear", true),
+        ("ropa::formal", "customization", Sq, "store_clothes_formal", "Ropa formal", "Formal wear", true),
+        ("ropa::usada", "customization", Sq, "store_clothes_thrift", "Ropa de segunda mano", "Thrift stores", true),
+        ("ropa::zapatos", "customization", Sq, "store_shoe", "Zapaterías", "Shoe stores", true),
+        ("comercios::recuerdos", "customization", Sq, "store_clothes_souvenir", "Recuerdos y playa", "Souvenirs & swimwear", true),
+        ("comercios::electronica", "customization", Sq, "store_electronics", "Electrónica", "Electronics", true),
         ("barberias", "customization", Sq, "store_barber", "Peluquerías", "Barber shops", false),
         ("tatuajes", "customization", Sq, "store_tattoo", "Tatuajes", "Tattoo parlors", false),
         ("bares_comida::restaurante", "food", Sq, "store_food", "Restaurantes", "Restaurants", false),
@@ -252,8 +290,10 @@ fn raw_rows() -> Vec<(
         ("bares_comida::cafe", "food", Sq, "store_snack", "Cafés y dulces", "Cafés & sweets", false),
         ("bares_comida::bar", "food", Sq, "store_bar", "Bares", "Bars", false),
         ("bares_comida::licoreria", "food", Sq, "store_liquor", "Licorerías", "Liquor stores", false),
-        ("comercios", "food", Sq, "store_convenience", "Comercios y minisúpers", "Shops & convenience stores", false),
-        ("propiedades", "personal", Sq, "house", "Propiedades y refugios", "Properties & safehouses", false),
+        ("bares_comida::callejera", "food", Li, "ambient_store_kiosk", "Comida callejera", "Street food", true),
+        ("comercios::minisuper", "food", Sq, "store_convenience", "Minisúpers", "Convenience stores", true),
+        ("propiedades::casa", "personal", Sq, "house", "Refugios", "Safehouses", true),
+        ("propiedades::garaje", "personal", Sq, "garage", "Garajes", "Garages", true),
     ]
 }
 
@@ -396,7 +436,8 @@ impl FilterState {
         if let Some(own) = item.ic.as_deref() {
             let forced = row.map(|r| r.force_icon).unwrap_or(false);
             let same_as_cat = cat.map(|c| own == c.icon).unwrap_or(false);
-            if !own.is_empty() && !forced && !same_as_cat {
+            // Los de la Ultimate Edition llevan su etiqueta siempre
+            if own.starts_with("ue_") || (!own.is_empty() && !forced && !same_as_cat) {
                 return own;
             }
         }
@@ -524,6 +565,34 @@ impl FilterState {
         }
     }
 
+    /// Todo lo que suma a la colección está prendido entero.
+    pub fn collectibles_on(&self) -> bool {
+        COLLECTIBLES.iter().all(|c| {
+            self.enabled_cats.contains(*c)
+                && !self.active_subfilter.contains_key(*c)
+                && !self.off_sf.iter().any(|k| k.split_once("::").is_some_and(|(cat, _)| cat == *c))
+        })
+    }
+
+    /// Prende o apaga todo lo coleccionable sin tocar el resto de los filtros.
+    pub fn toggle_collectibles(&mut self) {
+        let on = !self.collectibles_on();
+        for c in COLLECTIBLES {
+            self.active_subfilter.remove(*c);
+            self.off_sf.retain(|k| k.split_once("::").is_none_or(|(cat, _)| cat != *c));
+            if on {
+                self.enabled_cats.insert((*c).to_owned());
+            } else {
+                self.enabled_cats.remove(*c);
+            }
+        }
+    }
+
+    /// Nada de lo que muestra el mod de coleccionables está prendido.
+    pub fn minimap_empty(&self) -> bool {
+        !COLLECTIBLES.iter().chain(&["saltos", "vuelo", "puentes", "aros"]).any(|c| self.enabled_cats.contains(*c))
+    }
+
     /// Con algo a la vista oculta todo; sin nada a la vista muestra todo.
     pub fn toggle_hide_all(&mut self, pois: &PoiDatabase) {
         self.set_all(pois, !self.any_on());
@@ -583,6 +652,12 @@ impl FilterState {
         out
     }
 }
+
+/// Lo que suma a la colección. Las actividades (aros, saltos, vuelos, puentes) van aparte.
+pub const COLLECTIBLES: &[&str] = &[
+    "cartas", "doblones", "listas", "libros", "revistas", "estilo", "relojes", "flamencos", "ahol", "botellas", "wyman",
+    "armas_unicas", "atuendos", "perdibles", "waink",
+];
 
 #[cfg(test)]
 mod tests {
@@ -779,7 +854,7 @@ mod tests {
     }
 
     #[test]
-    fn lm_rows_matches_visor_gtavi_html_row_by_row() {
+    fn no_row_of_the_old_menu_was_lost() {
         let visor = std::fs::read_to_string("referencia/visor_gtavi.html")
             .expect("Debe existir referencia/visor_gtavi.html");
         let start = visor
@@ -798,39 +873,32 @@ mod tests {
             }
         }
 
-        let ours = raw_rows();
-        assert_eq!(
-            ours.len(),
-            ref_rows.len(),
-            "Cantidad de filas LM_ROWS distinta: {} vs {}",
-            ours.len(),
-            ref_rows.len()
-        );
+        // Las filas crecieron con las categorías del juego: ninguna de las viejas se puede perder.
+        let ours: Vec<&str> = raw_rows().iter().map(|r| r.0).collect();
+        for (k, ..) in &ref_rows {
+            let split = format!("{k}::");
+            assert!(
+                k == "ropa::ropa" || ours.iter().any(|o| *o == k.as_str() || o.starts_with(&split)),
+                "Falta la fila {k}"
+            );
+        }
+        let unique: HashSet<&&str> = ours.iter().collect();
+        assert_eq!(unique.len(), ours.len(), "Hay filas repetidas");
+    }
 
-        for (i, ((k, grp, sh, ico, es, en, force), (rk, rgrp, rsh, rico, res, ren, rforce))) in
-            ours.iter().zip(ref_rows.iter()).enumerate()
-        {
-            let sh_str = match sh {
-                PinShape::Square => "sq",
-                PinShape::Round => "ro",
-                PinShape::Octagon => "oc",
-                PinShape::Loose => "li",
-            };
-            assert_eq!(*k, rk.as_str(), "Fila {i}: clave");
-            assert_eq!(*grp, rgrp.as_str(), "Fila {i} ({k}): grupo");
-            assert_eq!(sh_str, rsh.as_str(), "Fila {i} ({k}): forma");
-            assert_eq!(*ico, rico.as_str(), "Fila {i} ({k}): icono");
-            // Estos cuatro usan a proposito otro nombre en español (ver LISTA.md, 19).
-            let expected = match *k {
-                "misterios::karen" => "Karen, la asesina",
-                "misterios::skunkape" => "El mono zorrillo",
-                "misterios::volador" => "El hombre que planea",
-                "misterios::flush" => "La última jalada",
-                _ => res.as_str(),
-            };
-            assert_eq!(*es, expected, "Fila {i} ({k}): nombre es");
-            assert_eq!(*en, ren.as_str(), "Fila {i} ({k}): nombre en");
-            assert_eq!(*force, *rforce, "Fila {i} ({k}): force");
+    #[test]
+    fn every_place_has_its_row_and_icon() {
+        let raw = std::fs::read_to_string("datos/pois.json").unwrap();
+        let v: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        let keys: HashSet<&str> = raw_rows().iter().map(|r| r.0).collect();
+        for it in v["items"].as_array().unwrap() {
+            let c = it["c"].as_str().unwrap();
+            let ok = keys.contains(c) || it["sf"].as_str().is_some_and(|sf| keys.contains(format!("{c}::{sf}").as_str()));
+            assert!(ok, "Sin fila en el menú: {} ({c})", it["id"]);
+        }
+        for r in raw_rows() {
+            let icon = normalize_icon_file(r.3);
+            assert!(std::path::Path::new("datos/icons").join(&icon).exists(), "Falta el icono {icon}");
         }
     }
 
@@ -847,13 +915,15 @@ mod tests {
             vm: Some("garaje".into()), gz: None, spo: 0, tier: None, inc: vec![], ty: None,
         };
         // Category fallback when no sf/vm matches
-        assert_eq!(pin_fill_hex_for_item(&item, Some("#111111")), "#6ee7b7");
-        // Subfilter wins over vm
-        item.sf = Some("zona".into());
-        assert_eq!(pin_fill_hex_for_item(&item, Some("#111111")), "#7dd3fc");
+        assert_eq!(pin_fill_hex_for_item(&item, Some("#111111")), "#fcd462");
+        // Subfilter wins over category
+        item.c = "submarino".into();
+        item.sf = Some("buceo".into());
+        assert_eq!(pin_fill_hex_for_item(&item, Some("#111111")), "#c5a0f5");
+        item.c = "veh_raros".into();
         // Without sf or vm, GTA_PIN_FILL wins over pois.json color
         item.sf = None;
         item.vm = None;
-        assert_eq!(pin_fill_hex_for_item(&item, Some("#eab308")), "#f5d564");
+        assert_eq!(pin_fill_hex_for_item(&item, Some("#eab308")), "#fcd462");
     }
 }

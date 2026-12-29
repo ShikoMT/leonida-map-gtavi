@@ -514,11 +514,23 @@ fn handle_request(
             let _ = req.as_reader().take(2 * 1024 * 1024).read_to_end(&mut body);
             let inc: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
 
+            // El celular guarda una sola lista: lo que ya es de otra partida no se mete en la actual
+            let ids = |v: &serde_json::Value| -> Vec<String> {
+                v.as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(str::to_owned).collect()
+            };
+            let mine: BTreeSet<String> = ids(&cur["found"]).into_iter().collect();
+            let other: BTreeSet<String> = cur["partidas"]
+                .as_object()
+                .into_iter()
+                .flat_map(|o| o.values())
+                .flat_map(ids)
+                .filter(|id| !mine.contains(id))
+                .collect();
             let mut found_set: BTreeSet<String> = BTreeSet::new();
             for src in [&cur, &inc] {
                 if let Some(arr) = src.get("found").and_then(|v| v.as_array()) {
                     for x in arr {
-                        if let Some(s) = x.as_str() {
+                        if let Some(s) = x.as_str().filter(|s| !other.contains(*s)) {
                             found_set.insert(s.to_string());
                         }
                     }
@@ -634,7 +646,7 @@ mod tests {
         fs::write(user_dir.join("config.json"), r#"{"secret":"do_not_leak"}"#).unwrap();
         fs::write(
             user_dir.join("progreso.json"),
-            r#"{"found":["pc_poi_1"],"notes":{"pc_poi_1":"desde pc"},"markers":[]}"#,
+            r#"{"found":["pc_poi_1"],"notes":{"pc_poi_1":"desde pc"},"markers":[],"partida":"pb","partidas":{"pa":["otra_1","pc_poi_1"]}}"#,
         )
         .unwrap();
 
@@ -696,7 +708,7 @@ mod tests {
 
         // 3) Bidirectional progress sync merges phone + PC progress
         let phone_payload = serde_json::json!({
-            "found": ["phone_poi_2"],
+            "found": ["phone_poi_2", "otra_1"],
             "notes": { "phone_poi_2": "desde celu" },
             "markers": [{ "id": "m1", "name": "Celu", "x": 10.0, "y": 20.0 }]
         });
@@ -716,6 +728,7 @@ mod tests {
             .collect();
         assert!(found.contains(&"pc_poi_1"));
         assert!(found.contains(&"phone_poi_2"));
+        assert!(!found.contains(&"otra_1"), "Belongs to another save");
         assert_eq!(merged["notes"]["pc_poi_1"], "desde pc");
         assert_eq!(merged["notes"]["phone_poi_2"], "desde celu");
         assert!(synced.load(Ordering::SeqCst));

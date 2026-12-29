@@ -19,6 +19,7 @@ mod pois;
 mod progress;
 mod renderer;
 mod route;
+mod trophies;
 mod ui;
 mod updater;
 mod user_data;
@@ -91,6 +92,7 @@ struct CliOptions {
     center_selected: bool,
     enable_rows: Vec<String>,
     preset_county: Option<String>,
+    hover_county: Option<String>,
     hide_ui: bool,
     game_dir: Option<PathBuf>,
     user_dir: Option<PathBuf>,
@@ -101,6 +103,10 @@ struct CliOptions {
     /// `--gta [condados|mapa|informe|progreso] [grupo]`
     gta: Option<(bool, ui::gta::GtaTab, Option<usize>)>,
     gta_row: Option<String>,
+    gta_trophies: bool,
+    gta_folded: bool,
+    /// `--tarjeta-trofeo ps5|xbox|steam|juego [segundo]`: para capturas
+    trophy_card: Option<(String, Option<f32>)>,
     /// Giro fijo de la carta y si se muestra ampliada (capturas de prueba)
     card_yaw: Option<f32>,
     card_big: bool,
@@ -109,6 +115,7 @@ struct CliOptions {
     open_game_dock: bool,
     open_marker: bool,
     open_settings_tab: Option<ui::SettingsTab>,
+    open_langs: bool,
     open_news: bool,
     /// `--simular-actualizacion datos|exe|ambos|nada`: para capturas
     fake_update: Option<(bool, bool)>,
@@ -147,6 +154,7 @@ impl CliOptions {
         let mut center_selected = false;
         let mut enable_rows = Vec::new();
         let mut preset_county = None;
+        let mut hover_county = None;
         let mut hide_ui = false;
         let mut game_dir = None;
         let mut user_dir = None;
@@ -156,11 +164,15 @@ impl CliOptions {
         let mut open_mysteries = false;
         let mut gta = None;
         let (mut gta_row, mut card_yaw, mut card_big) = (None, None, false);
+        let mut gta_trophies = false;
+        let mut gta_folded = false;
+        let mut trophy_card = None;
         let mut pick_center = false;
         let mut pick_wp = false;
         let mut open_game_dock = false;
         let mut open_marker = false;
         let mut open_settings_tab = None;
+        let mut open_langs = false;
         let mut open_news = false;
         let mut fake_update = None;
         let mut fake_host = false;
@@ -231,6 +243,11 @@ impl CliOptions {
                         i += 1;
                     }
                 }
+                // Como si el mouse estuviera sobre ese condado (para capturas)
+                "--condado-mouse" if i + 1 < args.len() => {
+                    hover_county = Some(args[i + 1].clone());
+                    i += 1;
+                }
                 "--condado" => {
                     if i + 1 < args.len() {
                         preset_county = Some(args[i + 1].clone());
@@ -286,6 +303,10 @@ impl CliOptions {
                         Some("mapa") => Some(G::Map),
                         Some("informe") => Some(G::Brief),
                         Some("progreso") => Some(G::Progress),
+                        Some("trofeos") => {
+                            gta_trophies = true;
+                            Some(G::Progress)
+                        }
                         _ => None,
                     };
                     i += tab.is_some() as usize;
@@ -293,6 +314,7 @@ impl CliOptions {
                     i += group.is_some() as usize;
                     gta = Some((skin, tab.unwrap_or_default(), group));
                 }
+                "--cerrada" => gta_folded = true,
                 "--fila" => {
                     i += 1;
                     gta_row = args.get(i).cloned();
@@ -302,6 +324,12 @@ impl CliOptions {
                     card_yaw = args.get(i).and_then(|s| s.parse().ok());
                 }
                 "--carta-grande" => card_big = true,
+                "--tarjeta-trofeo" if i + 1 < args.len() => {
+                    i += 1;
+                    let at = args.get(i + 1).and_then(|s| s.parse::<f32>().ok());
+                    trophy_card = Some((args[i].to_lowercase(), at));
+                    i += at.is_some() as usize;
+                }
                 "--abrir-jugar" => open_game_dock = true,
                 "--abrir-marcador" => open_marker = true,
                 "--abrir-config" => {
@@ -309,6 +337,10 @@ impl CliOptions {
                         i += 1;
                         match args[i].to_lowercase().as_str() {
                             "actualizaciones" | "upd" | "updates" => ui::SettingsTab::Updates,
+                            "idiomas" => {
+                                open_langs = true;
+                                ui::SettingsTab::Lang
+                            }
                             "mapa" | "capas" | "map" => ui::SettingsTab::Map,
                             "celular" | "host" | "phone" => ui::SettingsTab::Host,
                             _ => ui::SettingsTab::Lang,
@@ -417,6 +449,7 @@ impl CliOptions {
             center_selected,
             enable_rows,
             preset_county,
+            hover_county,
             hide_ui,
             game_dir,
             user_dir,
@@ -426,6 +459,9 @@ impl CliOptions {
             open_mysteries,
             gta,
             gta_row,
+            gta_trophies,
+            gta_folded,
+            trophy_card,
             card_yaw,
             card_big,
             pick_center,
@@ -433,6 +469,7 @@ impl CliOptions {
             open_game_dock,
             open_marker,
             open_settings_tab,
+            open_langs,
             open_news,
             fake_update,
             fake_host,
@@ -517,6 +554,8 @@ struct App {
     counties: CountyData,
     layers: LayerVisibility,
     selected_county: Option<String>,
+    /// Condado bajo el mouse: se ilumina igual que el elegido
+    hovered_county: Option<String>,
     current_street: Option<String>,
     last_street_query_pos: Vec2,
     chunk_rx: Option<Receiver<ParsedChunk>>,
@@ -715,17 +754,18 @@ impl App {
         let mut selected_county = None;
         if let Some(ref cid) = cli.preset_county {
             if let Some(c) = counties.counties.iter().find(|c| c.id == *cid) {
-                camera.set_exact(
-                    glam::Vec3::new(c.view.x, 0.0, -c.view.y),
-                    c.view.d,
-                    0.0,
-                    desired_auto_pitch(c.view.d, false),
-                );
+                let (target, dist) = counties
+                    .frame_2d(cid, camera.viewport, 0.0, 60.0, camera::FOV_Y_DEG.to_radians())
+                    .unwrap_or((glam::Vec3::new(c.view.x, 0.0, -c.view.y), c.view.d));
+                camera.set_exact(target, dist, 0.0, desired_auto_pitch(dist, false));
                 selected_county = Some(c.id.clone());
             }
         } else if let Some(d) = cli.preset_dist {
             let p = desired_auto_pitch(d, false);
-            let target = if cli.preset_3d_city {
+            let picked = selected_poi.filter(|_| cli.center_selected).map(|i| &pois.items[i]);
+            let target = if let Some(it) = picked {
+                glam::Vec3::new(it.x, 0.0, -it.y)
+            } else if cli.preset_3d_city {
                 glam::Vec3::new(1350.0, 0.0, -700.0)
             } else {
                 glam::Vec3::new(-750.0, 0.0, -350.0)
@@ -754,11 +794,21 @@ impl App {
         let news_seen = progress.extra.get("newsSeen").and_then(|v| v.as_str()) == Some(ui::news::VERSION);
         ui_state.show_news = cli.open_news || (!automated && returning && !news_seen);
         ui_state.set_gta(progress.extra.get("gtaStyle").and_then(|v| v.as_bool()).unwrap_or(false));
+        let style = |k: &str| progress.extra.get(k).and_then(|v| v.as_str()).and_then(ui::trophy_card::Style::from_code);
+        ui_state.trophy_cards.on = progress.extra.get("trophyCard").and_then(|v| v.as_bool()).unwrap_or(true);
+        ui_state.trophy_cards.choice = style("trophyCardStyle");
+        ui_state.trophy_cards.game = style("trophyGameStyle");
+        if let Some((code, at)) = &cli.trophy_card {
+            ui_state.trophy_cards.choice = ui::trophy_card::Style::from_code(code);
+            ui_state.trophy_cards.fixed = *at;
+            ui_state.trophy_cards.show_sample();
+        }
         if let Some(f) = progress.extra.get("toolsFolded").and_then(|v| v.as_bool()) {
             ui_state.gta.folded = f;
         }
         ui_state.gta.thumbs = Some(PhotoCache::thumbs(data_dir.join("fotos"), user_dir.join("photos")));
         ui_state.gta.ask_row = cli.gta_row.clone();
+        ui_state.gta.prog_folded = cli.gta_folded;
         ui_state.card_fixed = cli.card_yaw;
         if cli.card_big {
             ui_state.card_big = pois.items.iter().position(ui::card3d::is_card);
@@ -772,6 +822,7 @@ impl App {
             if tab == ui::gta::GtaTab::Progress {
                 ui_state.gta.prog_group = group.filter(|g| (1..=10).contains(g)).map(|g| g - 1);
                 ui_state.gta.prog_stats = group == Some(0);
+                ui_state.gta.prog_trophies = cli.gta_trophies;
             }
         }
         if !automated && ui_state.splash_enabled {
@@ -800,6 +851,7 @@ impl App {
         if let Some(tab) = cli.open_settings_tab {
             ui_state.show_settings_modal = true;
             ui_state.settings_tab = tab;
+            ui_state.lang_menu = cli.open_langs;
         }
         if let Some(tab) = cli.open_help_tab {
             ui_state.show_help_modal = true;
@@ -922,6 +974,7 @@ impl App {
         };
 
         Ok(Self {
+            hovered_county: cli.hover_county.clone(),
             cli,
             proxy,
             data_dir,
@@ -1167,15 +1220,28 @@ impl App {
         self.progress
             .extra
             .insert("fpsMeter".to_string(), self.ui_state.show_fps_meter.into());
+        let cards = &self.ui_state.trophy_cards;
+        let code = |s: Option<ui::trophy_card::Style>| s.map_or("", |s| s.code()).into();
+        self.progress.extra.insert("trophyCard".to_string(), cards.on.into());
+        self.progress.extra.insert("trophyCardStyle".to_string(), code(cards.choice));
+        self.progress.extra.insert("trophyGameStyle".to_string(), code(cards.game));
         if let Err(e) = self.progress.save_atomic(&self.progress_path) {
             eprintln!("Error guardando progreso: {e}");
             let msg = i18n::tr(self.lang, "No se pudo guardar tu progreso", "Your progress could not be saved");
             self.show_toast(msg, true);
         }
+        self.sync_to_game();
+    }
+
+    /// Le pasa a los mods lo encontrado, el idioma y las categorías apagadas en los filtros.
+    fn sync_to_game(&self) {
         let gd = self.live_tracker.game_dir();
-        if gd.is_dir() {
-            live::write_phone_sync(&self.found_ids, self.lang.code(), &gd);
+        if !self.persist_changes || !gd.is_dir() {
+            return;
         }
+        let shown: HashSet<&str> = self.pois.items.iter().filter(|i| self.filters.is_item_visible(i)).map(|i| i.c.as_str()).collect();
+        let hide: Vec<&str> = self.pois.categories.iter().map(|c| c.id.as_str()).filter(|c| !shown.contains(c)).collect();
+        live::write_phone_sync(&self.found_ids, self.lang.code(), &hide.join(","), self.progress.save_id(), &gd);
     }
 
     fn set_waypoint_at(&mut self, wx: f32, wy: f32, custom_label: Option<String>) {
@@ -1428,6 +1494,21 @@ impl App {
         let s = self.day.clamp(0.0, 1.0);
         self.dusk = (s * std::f32::consts::PI).sin();
         true
+    }
+
+    /// Busca el condado que está bajo el mouse; `None` con el mouse sobre un panel o fuera de la ventana.
+    fn hover_county(&mut self, px: Option<Vec2>) {
+        if self.cli.hover_county.is_some() {
+            return; // captura: el mouse real no cuenta
+        }
+        let now = px
+            .filter(|_| self.layers.borders)
+            .and_then(|px| self.camera.screen_to_ground(px, false))
+            .and_then(|g| self.counties.inside_at(g.x, -g.z));
+        if now != self.hovered_county.as_deref() {
+            self.hovered_county = now.map(str::to_owned);
+            self.request_redraw();
+        }
     }
 
     /// El condado elegido queda iluminado solo mientras el mapa viaja hasta él.
@@ -1856,7 +1937,7 @@ impl ApplicationHandler<AppEvent> for App {
             } else {
                 flow = ControlFlow::WaitUntil(at);
             }
-        } else if let Some((_, _, exp)) = self.ui_state.toast {
+        } else if let Some(exp) = [self.ui_state.toast.as_ref().map(|t| t.2), self.ui_state.trophy_cards.wake_at()].into_iter().flatten().min() {
             if now >= exp {
                 w.request_redraw();
             } else {
@@ -1940,6 +2021,7 @@ impl ApplicationHandler<AppEvent> for App {
                     } else {
                         self.pick_poi_at(new_px)
                     };
+                    self.hover_county((!pointer_over_ui).then_some(new_px));
                     if new_hov != self.hovered_poi {
                         self.hovered_poi = new_hov;
                         self.poi_dirty = true;
@@ -1957,6 +2039,7 @@ impl ApplicationHandler<AppEvent> for App {
                 }
                 self.cursor_px = new_px;
             }
+            WindowEvent::CursorLeft { .. } => self.hover_county(None),
             WindowEvent::MouseInput { state, button, .. } => {
                 if self.cli.bench_mode {
                     return;
@@ -2101,6 +2184,8 @@ impl ApplicationHandler<AppEvent> for App {
                         } else if self.ui_state.show_news {
                             self.ui_state.show_news = false;
                             self.save_progress();
+                        } else if self.ui_state.show_settings_modal && self.ui_state.lang_menu {
+                            self.ui_state.lang_menu = false;
                         } else if self.ui_state.show_settings_modal {
                             self.ui_state.show_settings_modal = false;
                         } else if self.ui_state.show_help_modal {
@@ -2328,6 +2413,7 @@ impl ApplicationHandler<AppEvent> for App {
 
                 // Poll live vise.log telemetry events
                 let mut live_moved = false;
+                let mut new_trophies: Vec<&'static str> = Vec::new();
                 for ev in self.live_tracker.poll_events() {
                     match ev {
                         live::LiveEvent::State(st) => {
@@ -2389,6 +2475,45 @@ impl ApplicationHandler<AppEvent> for App {
                                 live_moved |= radar_before != self.radar.current.as_ref().map(|r| r.poi_idx);
                             }
                         }
+                        live::LiveEvent::Trophy(id) => {
+                            if self.found_ids.insert(trophies::key(id)) {
+                                new_trophies.push(id);
+                            }
+                        }
+                        live::LiveEvent::NewTrophy(id) => {
+                            // En el minimapa no: flota sobre el juego, que ya muestra la suya
+                            if self.ui_state.trophy_cards.on && !self.ui_state.is_floating {
+                                if self.found_ids.insert(trophies::key(id)) {
+                                    self.save_progress();
+                                }
+                                self.ui_state.trophy_cards.push(id);
+                                live_moved = true;
+                            }
+                        }
+                        live::LiveEvent::TrophyStyle(code) => {
+                            let style = ui::trophy_card::Style::from_code(&code);
+                            if style.is_some() && style != self.ui_state.trophy_cards.game {
+                                self.ui_state.trophy_cards.game = style;
+                                self.save_progress();
+                                live_moved = true;
+                            }
+                        }
+                        live::LiveEvent::Save(id) => {
+                            use progress::SaveChange as S;
+                            let msg = match self.progress.enter_save(&id, &mut self.found_ids) {
+                                S::New => Some(i18n::tr(self.lang, "Partida nueva: sus coleccionables van aparte", "New save: its collectibles are kept separately")),
+                                S::Back => Some(i18n::tr(self.lang, "Coleccionables de la partida cargada", "Showing the loaded save's collectibles")),
+                                S::Same | S::First => None,
+                            };
+                            if let Some(m) = msg {
+                                self.show_toast(m, false);
+                            }
+                            self.filters.recount(&self.pois, &self.found_ids);
+                            self.poi_dirty = true;
+                            // También si es la misma: el mod espera la lista
+                            self.save_progress();
+                            live_moved = true;
+                        }
                         live::LiveEvent::PhoneFound { id, found } => {
                             if found {
                                 self.found_ids.insert(id);
@@ -2401,6 +2526,17 @@ impl ApplicationHandler<AppEvent> for App {
                             live_moved = true;
                         }
                     }
+                }
+
+                if let Some(last) = new_trophies.last() {
+                    self.save_progress();
+                    let name = trophies::ALL.iter().find(|t| t.id == *last).map_or("", |t| t.name(self.lang));
+                    let msg = match new_trophies.len() {
+                        1 => format!("{}: {name}", i18n::tr(self.lang, "Trofeo ganado", "Trophy earned")),
+                        n => format!("{n} {}", i18n::tr(self.lang, "trofeos marcados desde el juego", "trophies marked from the game")),
+                    };
+                    self.show_toast(msg, false);
+                    live_moved = true;
                 }
 
                 // Simulated live telemetry for `--simular-vivo` benchmark (10 Hz Vice City loop)
@@ -2574,6 +2710,7 @@ impl ApplicationHandler<AppEvent> for App {
                         dt,
                         self.camera.distance,
                         self.selected_county.as_deref(),
+                        self.hovered_county.as_deref(),
                         self.layers.borders,
                     )
                 } else {
@@ -2849,6 +2986,14 @@ impl ApplicationHandler<AppEvent> for App {
                         }
                         if let Some(idx) = actions.toggle_found_poi {
                             self.toggle_found_item(idx);
+                            ui_repaint = true;
+                        }
+                        if let Some(id) = actions.toggle_trophy {
+                            let key = trophies::key(id);
+                            if !self.found_ids.remove(&key) {
+                                self.found_ids.insert(key);
+                            }
+                            self.save_progress();
                             ui_repaint = true;
                         }
                         if actions.toggle_hide_found {
@@ -3195,9 +3340,18 @@ impl ApplicationHandler<AppEvent> for App {
                         }
                         if actions.install_tracker_mod {
                             let dir = PathBuf::from(&self.mod_status.vise_dir);
-                            match mods::install_tracker_mod(&dir, &self.found_ids, self.lang.code()) {
+                            let pics = self.data_dir.join("mod_trofeos");
+                            let (photo_dir, names) = (self.data_dir.join("fotos"), self.pois.phone_photos());
+                            let photos = mods::PhonePhotos { dir: &photo_dir, names: &names };
+                            let done = mods::install_tracker_mod(&dir, &self.found_ids, self.lang.code(), photos).and_then(|()| {
+                                if self.game_cfg.trophies { mods::install_trophies_mod(&dir, &pics) } else { Ok(()) }
+                            }).and_then(|()| {
+                                if self.game_cfg.collectibles { mods::install_collectibles_mod(&dir) } else { Ok(()) }
+                            });
+                            match done {
                                 Ok(()) => {
                                     self.live_tracker.set_game_dir(dir);
+                                    self.sync_to_game();
                                     self.mod_status = mods::compute_status(&self.game_cfg, None);
                                     self.ui_state.mod_status_label = if self.mod_status.all_ready() {
                                         i18n::tr(self.lang, "MOD LISTO", "MOD READY").to_string()
@@ -3205,7 +3359,7 @@ impl ApplicationHandler<AppEvent> for App {
                                         i18n::tr(self.lang, "CONFIGURAR MOD", "SETUP MOD").to_string()
                                     };
                                     self.show_toast(
-                                        i18n::tr(self.lang, "Mod Mapa en vivo instalado", "Live map mod installed"),
+                                        i18n::tr(self.lang, "Mapa en vivo instalado", "Live map installed"),
                                         false,
                                     );
                                 }
@@ -3213,9 +3367,85 @@ impl ApplicationHandler<AppEvent> for App {
                             }
                             ui_repaint = true;
                         }
+                        if actions.toggle_trophies_mod {
+                            let dir = PathBuf::from(&self.mod_status.vise_dir);
+                            let pics = self.data_dir.join("mod_trofeos");
+                            let on = !self.game_cfg.trophies;
+                            // Sin el mapa en vivo puesto, solo queda elegido para cuando se instale
+                            let done = if !on {
+                                mods::uninstall_trophies_mod(&dir, &pics)
+                            } else if self.mod_status.mod_installed {
+                                mods::install_trophies_mod(&dir, &pics)
+                            } else {
+                                Ok(())
+                            };
+                            match done {
+                                Ok(()) => {
+                                    self.game_cfg.trophies = on;
+                                    if self.persist_changes {
+                                        let _ = self.game_cfg.save(&self.user_dir);
+                                    }
+                                    self.mod_status = mods::compute_status(&self.game_cfg, None);
+                                    self.ui_state.mod_status_label = if self.mod_status.all_ready() {
+                                        i18n::tr(self.lang, "MOD LISTO", "MOD READY").to_string()
+                                    } else {
+                                        i18n::tr(self.lang, "CONFIGURAR MOD", "SETUP MOD").to_string()
+                                    };
+                                    if self.mod_status.mod_installed {
+                                        self.show_toast(
+                                            if on {
+                                                i18n::tr(self.lang, "Avisos de trofeos activados. Si el juego está abierto, reinicialo", "Trophy alerts on. If the game is open, restart it")
+                                            } else {
+                                                i18n::tr(self.lang, "Avisos de trofeos desactivados. Si el juego está abierto, reinicialo", "Trophy alerts off. If the game is open, restart it")
+                                            },
+                                            false,
+                                        );
+                                    }
+                                }
+                                Err(e) => self.show_toast(&e, true),
+                            }
+                            ui_repaint = true;
+                        }
+                        if actions.toggle_collectibles_mod {
+                            let dir = PathBuf::from(&self.mod_status.vise_dir);
+                            let on = !self.game_cfg.collectibles;
+                            let done = if !on {
+                                mods::uninstall_collectibles_mod(&dir)
+                            } else if self.mod_status.mod_installed {
+                                mods::install_collectibles_mod(&dir)
+                            } else {
+                                Ok(())
+                            };
+                            match done {
+                                Ok(()) => {
+                                    self.game_cfg.collectibles = on;
+                                    if self.persist_changes {
+                                        let _ = self.game_cfg.save(&self.user_dir);
+                                    }
+                                    self.sync_to_game();
+                                    self.mod_status = mods::compute_status(&self.game_cfg, None);
+                                    self.ui_state.mod_status_label = if self.mod_status.all_ready() {
+                                        i18n::tr(self.lang, "MOD LISTO", "MOD READY").to_string()
+                                    } else {
+                                        i18n::tr(self.lang, "CONFIGURAR MOD", "SETUP MOD").to_string()
+                                    };
+                                    if self.mod_status.mod_installed {
+                                        let msg = if on {
+                                            i18n::tr(self.lang, "Coleccionables en el minimapa activados. Si el juego está abierto, reinicialo", "Minimap collectibles on. If the game is open, restart it")
+                                        } else {
+                                            i18n::tr(self.lang, "Coleccionables en el minimapa desactivados. Si el juego está abierto, reinicialo", "Minimap collectibles off. If the game is open, restart it")
+                                        };
+                                        self.show_toast(msg, false);
+                                    }
+                                }
+                                Err(e) => self.show_toast(&e, true),
+                            }
+                            ui_repaint = true;
+                        }
                         if actions.uninstall_tracker_mod {
                             let dir = PathBuf::from(&self.mod_status.vise_dir);
-                            match mods::uninstall_tracker_mod(&dir) {
+                            let pics = self.data_dir.join("mod_trofeos");
+                            match mods::uninstall_tracker_mod(&dir).and_then(|()| mods::uninstall_trophies_mod(&dir, &pics)).and_then(|()| mods::uninstall_collectibles_mod(&dir)) {
                                 Ok(()) => {
                                     self.mod_status = mods::compute_status(&self.game_cfg, None);
                                     self.ui_state.mod_status_label = i18n::tr(self.lang, "CONFIGURAR MOD", "SETUP MOD").to_string();
@@ -3230,8 +3460,11 @@ impl ApplicationHandler<AppEvent> for App {
                         }
                         if actions.install_phone_mod {
                             let dir = PathBuf::from(&self.mod_status.vise_dir);
-                            match mods::install_phone_mod(&dir, &self.found_ids, self.lang.code()) {
+                            let (photo_dir, names) = (self.data_dir.join("fotos"), self.pois.phone_photos());
+                            let photos = mods::PhonePhotos { dir: &photo_dir, names: &names };
+                            match mods::install_phone_mod(&dir, &self.found_ids, self.lang.code(), photos) {
                                 Ok(()) => {
+                                    self.sync_to_game();
                                     self.mod_status = mods::compute_status(&self.game_cfg, None);
                                     self.show_toast(
                                         i18n::tr(self.lang, "App del teléfono instalada", "Phone app installed"),
@@ -3365,7 +3598,7 @@ impl ApplicationHandler<AppEvent> for App {
                             if !waiting_photo {
                                 self.capture_frames_after_load += 1;
                             }
-                            let needed = if self.cli.preset_county.is_some() { 25 } else { 3 };
+                            let needed = if self.cli.preset_county.is_some() || self.cli.hover_county.is_some() { 25 } else { 3 };
                             if !waiting_photo && self.capture_frames_after_load >= needed {
                                 if let Some(ref pos_path) = self.cli.positions_path {
                                     if let Ok(m) = ui::kit::MEASURE.lock()

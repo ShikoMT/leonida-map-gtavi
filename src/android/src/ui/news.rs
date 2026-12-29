@@ -10,65 +10,57 @@ use crate::scroll::show_vertical_clipped;
 use egui::{Color32, CornerRadius, Order, Rect, Sense, pos2, vec2};
 
 /// Version these news belong to (a small fix without news does not change it).
-pub const VERSION: &str = "3.0.0";
+pub const VERSION: &str = "3.1.0";
 
 /// Icon, title and text (Spanish, English).
 type Card = (&'static str, [&'static str; 2], [&'static str; 2]);
-const CARDS: [Card; 7] = [
+const CARDS: [Card; 6] = [
     (
-        "c_map",
-        ["App hecha de nuevo", "Rebuilt app"],
+        "t_star",
+        ["Trofeos y logros", "Trophies"],
         [
-            "Ahora es una app **nativa**, sin una página web adentro: el zoom, los filtros y los paneles se mueven más fluidos.",
-            "It is now a **native** app, with no web page inside: zoom, filters and panels move more smoothly.",
-        ],
-    ),
-    (
-        "c_pad",
-        ["Estilo GTA", "GTA style"],
-        [
-            "En **Configuración → Idioma** podés elegir el estilo **GTA**, que se ve como el menú del juego.",
-            "In **Settings → Language** you can choose the **GTA** style, which looks like the game's menu.",
-        ],
-    ),
-    (
-        "c_target",
-        ["Resumen y progreso", "Brief and progress"],
-        [
-            "Las misiones secretas paso a paso, lo que podés perderte en cada **capítulo** y cuánto te falta de cada cosa.",
-            "Secret missions step by step, what you can miss in each **chapter** and how much is left of everything.",
-        ],
-    ),
-    (
-        "gest_open_filters",
-        ["Paneles a los costados", "Side panels"],
-        [
-            "Deslizá desde el borde **izquierdo** para los filtros y desde el **derecho** para los botones. El mapa queda libre.",
-            "Swipe from the **left** edge for the filters and from the **right** one for the buttons. The map stays clear.",
-        ],
-    ),
-    (
-        "gest_rotate",
-        ["Gestos nuevos", "New gestures"],
-        [
-            "Girá e incliná el mapa con dos dedos, y tocalo **dos veces** para volver a verlo completo.",
-            "Rotate and tilt the map with two fingers, and **double-tap** it to see it all again.",
+            "Los **55** en Progreso, con lo que hay que hacer para cada uno. Los ocultos se destapan al tocarlos.",
+            "All **55** in Progress, with what to do for each. Hidden ones are revealed when you tap them.",
         ],
     ),
     (
         "t_pc",
-        ["Conectado con tu PC", "Connected to your PC"],
+        ["Se marcan desde el juego", "Marked from the game"],
         [
-            "En **Configuración → Tu PC** pasás tu progreso y ves en vivo dónde estás, con la hora del juego.",
-            "In **Settings → Your PC** you share your progress and see where you are live, with the game's time.",
+            "Si usás los mods en la PC, los trofeos y coleccionables que conseguís llegan al celular al **sincronizar**.",
+            "If you use the mods on your PC, the trophies and collectibles you get reach your phone when you **sync**.",
         ],
     ),
     (
-        "gest_move",
-        ["Horizontal y tablet", "Landscape and tablet"],
+        "c_target",
+        ["2.827 lugares más", "2,827 more places"],
         [
-            "La app se acomoda al girar el celular y aprovecha la pantalla grande de una tablet.",
-            "The app adapts when you turn the phone and makes use of a tablet's bigger screen.",
+            "Ahora son **9.046**: botellas, laboratorios, piezas de Wyman, vuelos de cuchillo, vehículos y más.",
+            "Now **9,046**: bottles, labs, Wyman parts, knife flights, vehicles and more.",
+        ],
+    ),
+    (
+        "c_bulb",
+        ["Más fotos", "More photos"],
+        [
+            "Casi **5.000** lugares muestran cómo es lo que buscás, y cada vehículo tiene la suya.",
+            "Almost **5,000** places show what you are looking for, and every vehicle has its own photo.",
+        ],
+    ),
+    (
+        "c_map",
+        ["Condados con contorno", "County borders"],
+        [
+            "Al elegir un **condado** se ve su borde completo y el resto se oscurece. Los íconos usan los colores del juego.",
+            "Choose a **county** to see its full border while the rest goes dark. Icons use the game's colors.",
+        ],
+    ),
+    (
+        "t_globe",
+        ["Idioma en General", "Language in General"],
+        [
+            "El idioma y el estilo del cartel de trofeos están ahora en **Configuración → General**.",
+            "The language and the trophy pop-up style are now in **Settings → General**.",
         ],
     ),
 ];

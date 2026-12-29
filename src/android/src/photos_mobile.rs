@@ -42,6 +42,8 @@ pub struct MobilePhotoCache {
     covers_dir: Option<PathBuf>,
     covers: HashSet<String>,
     app_covers: HashSet<String>,
+    /// The app carries the pictures of the trophies
+    pub trophies: bool,
     tx: Sender<(String, Option<ColorImage>)>,
     rx: Receiver<(String, Option<ColorImage>)>,
 }
@@ -70,7 +72,9 @@ impl MobilePhotoCache {
             .read_string("portadas/lista.txt")
             .map(|t| t.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect())
             .unwrap_or_default();
+        let trophies = assets.read_string("trofeos/lista.txt").is_ok();
         Self {
+            trophies,
             assets,
             user_dir,
             textures: HashMap::new(),
@@ -199,7 +203,7 @@ impl MobilePhotoCache {
         self.covers.contains(safe) || self.app_covers.contains(safe)
     }
 
-    /// Small version of a picture: `<file>`, `gris:<file>`, `user:<poi id>` or `portada:<name>`.
+    /// Small version of a picture: `<file>`, `gris:<file>`, `user:<poi id>`, `portada:<name>` or `trofeo:<id>`.
     pub fn mini(&mut self, what: &str, on_ready: impl FnOnce() + Send + 'static) -> Option<(egui::TextureId, [usize; 2])> {
         let key = format!("mini:{what}");
         self.tick += 1;
@@ -225,7 +229,10 @@ impl MobilePhotoCache {
         let grey = what.starts_with("gris:");
         let asset = match what.strip_prefix("portada:") {
             Some(n) => format!("portadas/{n}.jpg"),
-            None => format!("fotos/{}", what.trim_start_matches("gris:")),
+            None => match what.strip_prefix("trofeo:") {
+                Some(n) => format!("trofeos/{n}.jpg"),
+                None => format!("fotos/{}", what.trim_start_matches("gris:")),
+            },
         };
         let (assets, tx) = (self.assets.clone(), self.tx.clone());
         thread::spawn(move || {

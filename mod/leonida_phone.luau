@@ -48,45 +48,120 @@ function Dg.text(str, x, y, o)
     return Draw.text(str, x, y, oo)
 end
 
-local DATA_VERSION = "84884f0b7b007b78"
+local DATA_VERSION = "8d447110c019fd79"
 local ICON_PATH = "leonida_map/icon.png"
+
+-- Etiquetas de color de los avisos: { es, en, r, g, b del borde, r, g, b del texto }
+local PILLS = {
+    { "Guarida enemiga (zona amarilla)", "Enemy hideout (yellow zone)", 0.969, 0.788, 0.282, 0.996, 0.941, 0.541 },
+    { "Oculto en garaje / contenedor", "Hidden in garage / container", 0.431, 0.906, 0.718, 0.655, 0.953, 0.816 },
+    { "Radio de zona / evento", "Zone / event radius", 0.490, 0.827, 0.988, 0.729, 0.902, 0.992 },
+    { "Misión / carrera / recompensa", "Mission / race / reward", 0.847, 0.706, 0.996, 0.914, 0.835, 1.000 },
+    { "Perdible · Prólogo", "Missable · Prologue", 1.000, 0.478, 0.541, 1.000, 0.816, 0.847 },
+    { "Perdible · Cap. 1", "Missable · Cap. 1", 1.000, 0.478, 0.541, 1.000, 0.816, 0.847 },
+    { "Perdible · Cap. 2", "Missable · Cap. 2", 1.000, 0.478, 0.541, 1.000, 0.816, 0.847 },
+    { "Perdible · Cap. 3", "Missable · Cap. 3", 1.000, 0.478, 0.541, 1.000, 0.816, 0.847 },
+    { "Perdible · Cap. 4", "Missable · Cap. 4", 1.000, 0.478, 0.541, 1.000, 0.816, 0.847 },
+    { "Perdible · Cap. 5", "Missable · Cap. 5", 1.000, 0.478, 0.541, 1.000, 0.816, 0.847 },
+}
+-- Tipo de lugar que va abajo en el aviso: { es, en }
+local SUBS = {
+    { "Rompecabezas Snapmatic · 1010", "Rompecabezas Snapmatic · 1010" },
+    { "Secreto Oculto · Contenedor", "Hidden Secret · Container" },
+    { "Zona de Caza · Fauna y Legendarios", "Hunting Area · Fauna and Legendaries" },
+    { "Arma Única · Prólogo", "Unique Weapon · Prologue" },
+    { "Arma Única · Cap. 1", "Unique Weapon · Ch. 1" },
+    { "Vehículo Único · Cap. 1", "Unique Vehicle · Chap. 1" },
+    { "Misiones Secundarias · Cap. 1", "Misiones Secundarias · Cap. 1" },
+    { "Arma Única · Cap. 2", "Unique Weapon · Ch. 2" },
+    { "Vehículo Único · Cap. 2", "Unique Vehicle · Chap. 2" },
+    { "Arma Única · Cap. 3", "Unique Weapon · Ch. 3" },
+    { "Misión y Vehículo · Cap. 3", "Mission and Vehicle · Chap. 3" },
+    { "Muy Perdible · Cap. 4", "Very Missable · Ch. 4" },
+    { "Vehículos Únicos · Cap. 4", "Unique Vehicles · Chap. 4" },
+    { "Arma Única · Cap. 4", "Unique Weapon · Ch. 4" },
+    { "Vehículo Único · Cap. 4", "Unique Vehicle · Chap. 4" },
+    { "Aviso del Juego · Cap. 5", "Game Notice · Ch. 5" },
+    { "Arma Única · Guarida", "Unique Weapon Lair" },
+    { "Arma Única · Secreto", "Unique Weapon · Secret" },
+    { "Arma Única · Submarina", "Unique Weapon Underwater" },
+    { "Arma Única · Armería", "Unique Weapon Armory" },
+    { "Arma Única · Galería", "Unique Weapon Gallery" },
+    { "Tesoro Submarino · Naufragio", "Underwater Treasure · Shipwreck" },
+    { "Tesoro Submarino · Kenton", "Underwater Treasure Kenton" },
+    { "Animal Legendario (1 de 8) · Hábitat", "Legendary Animal (1 of 8) · Habitat" },
+    { "Garaje / Punto Fijo", "Garage / Fixed Point" },
+    { "Misión / Recompensa", "Mission/Reward" },
+    { "Evento / Encuentro", "Evento / Encuentro" },
+    { "Guarida Enemiga", "Enemy Lair" },
+    { "Contenedor SCOOP", "SCOOP Container" },
+    { "Caja fuerte con teclado", "Safe with keypad" },
+    { "Caja fuerte de banco", "Bank safe" },
+    { "Caja fuerte de joyería", "Jewelry safe" },
+    { "Caja fuerte de empeño", "Pawn safe" },
+    { "Caja fuerte (Centro Comercial)", "Safe (Shopping Center)" },
+    { "Caja fuerte trasera (2 cajas)", "Rear safe (2 boxes)" },
+    { "Puerta de almacén (Brian)", "Warehouse door (Brian)" },
+    { "Puerta de escondite (V12)", "Hiding Door (V12)" },
+    { "Puerta de estacionamiento policial", "Police parking gate" },
+    { "Puerta de almacén (Auto Único)", "Warehouse door (Unique Car)" },
+    { "Puerta de almacén (Recompensa 1010)", "Warehouse Door (Reward 1010)" },
+    { "Clave secreta (\"No le jales\")", "Secret key (\"Don't pull him\")" },
+    { "Puerta de garaje (Auto Único)", "Garage door (Single Auto)" },
+    { "Caja fuerte (Burg Industries)", "Safe (Burg Industries)" },
+    { "Caja fuerte del muelle (Rhett)", "Dock Safe (Rhett)" },
+    { "Caja fuerte", "Safe" },
+    { "Puerta con teclado", "Keypad door" },
+}
 
 -- { id, es, en, r, g, b, rare }
 local CATS = {
-    { "portal", "Portal de Vice City (Subestaciones)", "Vice City Portal (Substations)", 1.000, 0.361, 0.659, true, "Recorré las 12 subestaciones LPL en orden siguiendo la línea rosa. En cada una buscá el tablero eléctrico, cartel o pista del acertijo para avanzar en el misterio del Portal de Vice City.", "I went through the 12 LPL substations in order following the pink line. In each one, look for the electrical panel, sign or puzzle clue to advance in the mystery of the Vice City Portal." },
+    { "portal", "Portal de Vice City (Subestaciones)", "Vice City Portal", 1.000, 0.361, 0.659, true, "Primero activá la electricidad en la torre de radio de Badger, en Key Lento: sin eso las subestaciones no cuentan. Después seguí la línea rosa: 12 subestaciones en orden, cada una con su botón o palanca (D, A, W o un punto). El final está en la central eléctrica T. H., de 19:00 a 6:00. Sin viaje rápido, sin taxis y sin cambiar de personaje.", "First turn on the power at the Badger radio tower in Key Lento: without it the substations do not count. Then follow the pink line: 12 substations in order, each with its own button or lever (D, A, W or a dot). The finish is at the T.H. Power Station, from 7 PM to 6 AM. No fast travel, no taxis and no switching characters." },
     { "misterios", "Misterios paso a paso", "Step-by-step Mysteries", 0.561, 0.722, 1.000, true, "Misterios que se resuelven por pasos: tocá un icono para ver sus pasos numerados y la línea.", "Mysteries solved in steps: tap an icon to see its numbered steps and the line." },
-    { "cartas", "Cartas coleccionables", "Trading Cards", 1.000, 0.812, 0.337, true, "Son 480 cartas. Algunas pueden salir en más de un lugar, y 13 están dentro de cajas fuertes.", "There are 480 cards. Some can show up in more than one place, and 13 are inside safes." },
-    { "doblones", "Doblones de oro", "Gold Doubloons", 1.000, 0.827, 0.302, true, "Están bajo el agua: llevá equipo de buceo para los más profundos.", "They are underwater: bring diving gear for the deepest ones." },
-    { "listas", "Listas de reproducción únicas", "Unique Playlists", 0.780, 0.608, 1.000, true, "Listas de reproducción únicas para la radio.", "Unique playlists for the radio." },
-    { "libros", "Intercambios de libros", "Book Swaps", 0.608, 0.890, 0.561, true, "Bibliotecas de calle: se puede sacar un libro.", "Street libraries: you can take a book." },
-    { "revistas", "Revistas", "Magazines", 0.498, 0.820, 1.000, true, "Cada revista puede aparecer en 2 o 3 lugares.", "Each magazine can show up in 2 or 3 places." },
-    { "estilo", "Revistas de estilo", "Style Magazines", 1.000, 0.624, 0.420, true, "Escanealas con WAiNK para desbloquear peinados, barbas, maquillajes y tatuajes.", "Scan them with WAiNK to unlock hairstyles, beards, makeup and tattoos." },
-    { "relojes", "Relojes de lujo", "Luxury Watches", 0.910, 0.765, 0.353, true, "Están dentro de su estuche.", "They are inside their case." },
+    { "cartas", "Cartas coleccionables", "Trading Cards", 0.988, 0.831, 0.384, true, "Son 480 cartas. Algunas pueden salir en más de un lugar, y 13 están dentro de cajas fuertes.", "There are 480 cards. Some can show up in more than one place, and 13 are inside safes." },
+    { "doblones", "Doblones de oro", "Gold Doubloons", 0.988, 0.831, 0.384, true, "Están bajo el agua: llevá equipo de buceo para los más profundos.", "They are underwater: bring diving gear for the deepest ones." },
+    { "listas", "Listas de reproducción únicas", "Unique Playlists", 0.961, 0.965, 0.980, true, "Listas de reproducción únicas para la radio.", "Unique playlists for the radio." },
+    { "libros", "Intercambios de libros", "Book Swaps", 0.961, 0.965, 0.980, true, "Bibliotecas de calle: se puede sacar un libro.", "Street libraries: you can take a book." },
+    { "revistas", "Revistas", "Magazines", 0.988, 0.831, 0.384, true, "Cada revista puede aparecer en 2 o 3 lugares.", "Each magazine can show up in 2 or 3 places." },
+    { "estilo", "Revistas de estilo", "Style Magazines", 0.988, 0.831, 0.384, true, "Escanealas con WAiNK para desbloquear peinados, barbas, maquillajes y tatuajes.", "Scan them with WAiNK to unlock hairstyles, beards, makeup and tattoos." },
+    { "relojes", "Relojes de lujo", "Luxury Watches", 0.988, 0.831, 0.384, true, "Están dentro de su estuche.", "They are inside their case." },
     { "flamencos", "Flamencos con cocaína", "Cocaine Flamingos", 1.000, 0.435, 0.710, true, "Rompelos con un golpe para sacar el paquete. Hay 125: se piden 100 para el 100 % del juego.", "Break them with a hit to get the package. There are 125: you need 100 for 100% completion." },
-    { "ahol", "Grafitis de Ahol", "Ahol Street Art", 1.000, 0.812, 0.337, true, "Buscá el objeto pintado en la calle y escanealo con el teléfono. Son 112.", "Find the painted object on the street and scan it with your phone. There are 112." },
+    { "ahol", "Grafitis de Ahol", "Ahol Street Art", 0.961, 0.965, 0.980, true, "Buscá el objeto pintado en la calle y escanealo con el teléfono. Son 112.", "Find the painted object on the street and scan it with your phone. There are 112." },
     { "scoop_contenedor", "Contenedores SCOOP", "SCOOP Containers", 0.980, 0.800, 0.082, false, "Se abren con la Herramienta de Corte: cortá el candado. Lo que hay adentro puede cambiar.", "Open them with the Cutting Tool: cut the padlock. What is inside can change." },
     { "scoop_cajon", "Cajones SCOOP", "SCOOP Crates", 0.788, 0.545, 0.294, false, "Son de madera: se rompen a golpes, sin herramienta.", "They are made of wood: break them with a few hits, no tool needed." },
     { "perdibles", "Perdibles por Capítulo", "Missables by Chapter", 1.000, 0.478, 0.541, true, "Ítem, arma o misión que podés perder si avanzás al siguiente capítulo o terminás la misión sin recogerlo.", "Item, weapon or mission that you can lose if you advance to the next chapter or finish the mission without collecting it." },
-    { "armas_unicas", "Armas Únicas", "Unique Weapons", 0.969, 0.788, 0.282, true, "Variante de arma única del compendio de GTA VI. Guardala en tu vehículo o refugio para que no se sobrescriba.", "Single weapon variant from the GTA VI compendium. Keep it in your vehicle or shelter so it doesn't get overwritten." },
-    { "saltos", "Saltos Acrobáticos", "Stunt Jumps", 0.969, 0.725, 0.333, false, "Tomá carrera con un auto rápido o moto hacia la rampa marcada y aterrizá prolijo en la zona de caída para completar el Salto Acrobático.", "Race a fast car or motorcycle towards the marked ramp and land neatly in the drop zone to complete the Stunt Jump." },
-    { "vuelo", "Bajo el Puente y Vuelo Acrobático", "Under the Bridge & Knife Flights", 0.486, 0.878, 0.957, true, "Volá con un avión ágil o helicóptero atravesando el pasaje bajo el puente o entre los edificios a la altura indicada sin tocar la estructura ni el agua.", "Fly with an agile plane or helicopter crossing the passage under the bridge or between the buildings at the indicated height without touching the structure or the water." },
-    { "saltos_base", "Saltos Base (Paracaídas)", "Base Jumps (Parachute)", 0.553, 0.835, 0.984, true, "Subí hasta la azotea o estructura elevada (usá helicóptero o acceso del edificio), equipá el paracaídas y saltá hacia la zona de aterrizaje.", "Climb to the rooftop or elevated structure (use helicopter or building access), equip your parachute, and jump to the landing zone." },
-    { "secretos", "Secretos y Easter Eggs", "Secrets & Easter Eggs", 0.894, 0.761, 1.000, true, "Ubicación de Easter Egg o escena oculta (ExCon). Acercate a pie y explorá bien los alrededores en busca de pistas, tallados, códigos o encuentros especiales.", "Easter Egg or hidden scene location (ExCon). Approach on foot and explore the surrounding area for clues, carvings, codes, or special encounters." },
-    { "submarino", "Misterios Submarinos y Naufragios", "Underwater Mysteries & Shipwrecks", 0.486, 0.878, 0.957, true, "Llevá equipo de buceo o un sumergible para explorar estos restos bajo el mar. Revisá el fondo y el interior del naufragio buscando botín, tesoros o pistas.", "Bring scuba gear or a submersible to explore these remains under the sea. Search the bottom and interior of the shipwreck looking for loot, treasure or clues." },
-    { "pistas", "Pistas, Meteoritos y Eventos", "Clues, Meteorites & Events", 0.847, 0.722, 1.000, true, "Inspeccioná la escena de cerca: según el evento podés sacar foto con Snapmatic, recoger fragmentos de meteorito (vendibles en casas de empeño) o abrir escondites.", "Inspect the scene closely: depending on the event, you can take a photo with Snapmatic, collect meteorite fragments (saleable at pawn shops) or open caches." },
+    { "armas_unicas", "Armas Únicas", "Unique Weapons", 0.988, 0.831, 0.384, true, "Variante de arma única del compendio de GTA VI. Guardala en tu vehículo o refugio para que no se sobrescriba.", "Single weapon variant from the GTA VI compendium. Keep it in your vehicle or shelter so it doesn't get overwritten." },
+    { "saltos", "Saltos Acrobáticos", "Stunt Jumps", 0.961, 0.965, 0.980, false, "Tomá carrera con un auto rápido o moto hacia la rampa marcada y aterrizá prolijo en la zona de caída para completar el Salto Acrobático.", "Race a fast car or motorcycle towards the marked ramp and land neatly in the drop zone to complete the Stunt Jump." },
+    { "vuelo", "Vuelos de cuchillo", "Knife Flights", 0.961, 0.965, 0.980, true, "Pasá de costado, con las alas en vertical, entre los edificios.", "Fly on your side, wings vertical, between the buildings." },
+    { "saltos_base", "Saltos Base (Paracaídas)", "Base Jumps", 0.961, 0.965, 0.980, true, "Subí hasta la azotea o estructura elevada (usá helicóptero o acceso del edificio), equipá el paracaídas y saltá hacia la zona de aterrizaje.", "Climb to the rooftop or elevated structure (use helicopter or building access), equip your parachute, and jump to the landing zone." },
+    { "secretos", "Secretos y Easter Eggs", "Secrets & Easter Eggs", 0.725, 0.604, 1.000, true, "Ubicación de Easter Egg o escena oculta (ExCon). Acercate a pie y explorá bien los alrededores en busca de pistas, tallados, códigos o encuentros especiales.", "Easter Egg or hidden scene location (ExCon). Approach on foot and explore the surrounding area for clues, carvings, codes, or special encounters." },
+    { "submarino", "Misterios Submarinos y Naufragios", "Underwater Mysteries", 0.961, 0.965, 0.980, true, "Llevá equipo de buceo o un sumergible para explorar estos restos bajo el mar. Revisá el fondo y el interior del naufragio buscando botín, tesoros o pistas.", "Bring scuba gear or a submersible to explore these remains under the sea. Search the bottom and interior of the shipwreck looking for loot, treasure or clues." },
+    { "pistas", "Pistas, Meteoritos y Eventos", "Clues & Events", 0.961, 0.965, 0.980, true, "Inspeccioná la escena de cerca: según el evento podés sacar foto con Snapmatic, recoger fragmentos de meteorito (vendibles en casas de empeño) o abrir escondites.", "Inspect the scene closely: depending on the event, you can take a photo with Snapmatic, collect meteorite fragments (saleable at pawn shops) or open caches." },
     { "cajas_fuertes", "Cajas Fuertes, Claves y Puertas", "Safes, Codes & Doors", 0.961, 0.820, 0.361, false, "Activá \" Con Clave\" para ver las cajas fuertes, puertas y garajes con su código. Códigos del juego sin lugar exacto todavía: 3101 (encargo de Yasmani) · 2727 (garaje del Vamos, en Grayson) · 120113 (garaje de La Vieja, al oeste de Ambrosia) · 1578, 8120 y 7654 (nota de Javon y Kade).", "Turn on \" With Code\" to see safes, doors and garages with their code. Codes from the game with no exact place yet: 3101 (Yasmani's job) · 2727 (Vamos garage, in Grayson) · 120113 (La Vieja's garage, west of Ambrosia) · 1578, 8120 and 7654 (Javon and Kade's note)." },
-    { "guaridas", "Guaridas y Bases Criminales", "Hideouts & Criminal Bases", 0.961, 0.545, 0.580, true, "Base controlada por una banda rival. Despejá a los enemigos o infiltrate para saquear el botín de la guarida y desbloquear su vehículo único.", "Base controlled by a rival gang. Clear out enemies or infiltrate to loot the lair's loot and unlock its unique vehicle." },
-    { "veh_raros", "Vehículos Únicos (Por Método)", "Unique Vehicles (By Method)", 0.961, 0.835, 0.392, true, "Vehículo único de colección. Verificá la condición abajo: muchos requieren despejar la guarida, activar el evento ExCon/callejero o pasar en determinado horario.", "Unique collector's vehicle. Check the condition below: many require clearing the hideout, activating the ExCon/street event, or passing at a certain time." },
-    { "pesca_caza", "Pesca, Caza y Legendarios", "Fishing, Hunting & Legendary", 0.596, 0.894, 0.816, true, "Llevá caña de pescar (en puntos de pesca) o rifle de caza (en reservas) para capturar especies de la zona y completar el registro de fauna.", "Bring a fishing rod (in fishing spots) or a hunting rifle (in reserves) to capture species in the area and complete the fauna record." },
-    { "atms", "Cajeros Automáticos (ATM)", "ATMs", 0.690, 0.910, 0.737, false, "Acercate al cajero automático para depositar o retirar efectivo de tu cuenta.", "Go to the ATM to deposit or withdraw cash from your account." },
-    { "arcades", "Máquinas Arcade", "Arcade Machines", 0.839, 0.722, 1.000, true, "Entrá al local y acercate al gabinete arcade para jugar el minijuego retro.", "Enter the store and approach the arcade cabinet to play the retro minigame." },
+    { "guaridas", "Guaridas y Bases Criminales", "Gang Hideouts", 0.988, 0.831, 0.384, true, "Base controlada por una banda rival. Despejá a los enemigos o infiltrate para saquear el botín de la guarida y desbloquear su vehículo único.", "Base controlled by a rival gang. Clear out enemies or infiltrate to loot the lair's loot and unlock its unique vehicle." },
+    { "veh_raros", "Vehículos Únicos (Por Método)", "Unique Vehicles", 0.988, 0.831, 0.384, true, "Vehículo único de colección. Verificá la condición abajo: muchos requieren despejar la guarida, activar el evento ExCon/callejero o pasar en determinado horario.", "Unique collector's vehicle. Check the condition below: many require clearing the hideout, activating the ExCon/street event, or passing at a certain time." },
+    { "pesca_caza", "Pesca, Caza y Legendarios", "Fishing, Hunting & Legendary", 0.773, 0.627, 0.961, true, "Llevá caña de pescar (en puntos de pesca) o rifle de caza (en reservas) para capturar especies de la zona y completar el registro de fauna.", "Bring a fishing rod (in fishing spots) or a hunting rifle (in reserves) to capture species in the area and complete the fauna record." },
+    { "atms", "Cajeros Automáticos (ATM)", "ATMs", 0.961, 0.965, 0.980, false, "Acercate al cajero automático para depositar o retirar efectivo de tu cuenta.", "Go to the ATM to deposit or withdraw cash from your account." },
+    { "arcades", "Máquinas Arcade", "Arcade Machines", 0.961, 0.965, 0.980, true, "Entrá al local y acercate al gabinete arcade para jugar el minijuego retro.", "Enter the store and approach the arcade cabinet to play the retro minigame." },
     { "misiones", "Misiones e Historia", "Missions & Story", 0.961, 0.812, 0.278, false, "Punto de inicio de misión de historia o encuentro secundario. Si todavía no aparece en el juego, avanzá en la historia principal o probá otro horario.", "Starting point for story mission or side encounter. If it still doesn't appear in the game, progress through the main story or try another time slot." },
+    { "puentes", "Bajo el puente", "Under the Bridge", 0.961, 0.965, 0.980, false, "Pasá volando por debajo del puente sin tocarlo.", "Fly under the bridge without touching it." },
+    { "drones", "Carreras de drones", "Drone Races", 0.620, 0.710, 0.961, false, "Carrera con dron por puntos de control.", "Drone race through checkpoints." },
+    { "aros", "Aros de básquet", "Basketball Hoops", 0.961, 0.965, 0.980, false, "Acercate al aro para jugar.", "Walk up to the hoop to play." },
+    { "meditacion", "Meditación", "Meditation", 0.773, 0.627, 0.961, false, "Lugar para meditar.", "Meditation spot." },
+    { "tiro", "Galerías de tiro", "Shooting Ranges", 0.620, 0.710, 0.961, false, "Desafíos de puntería.", "Shooting challenges." },
+    { "carreras", "Carreras", "Races", 0.620, 0.710, 0.961, false, "Punto de inicio de la carrera.", "Race starting point." },
+    { "waink", "WAiNK", "WAiNK", 0.988, 0.373, 0.631, false, "Sacale una foto con WAiNK para registrarlo.", "Scan it with WAiNK to register it." },
+    { "laboratorios", "Laboratorios de piedritas", "Kitty Litter Labs", 0.773, 0.627, 0.961, true, "Laboratorio de drogas sintéticas. Se habilitan con la historia.", "Synthetic drug lab. They unlock as the story moves on." },
+    { "botellas", "Mensajes en botellas", "Messages in Bottles", 0.988, 0.831, 0.384, true, "Botella con un mensaje adentro, en la orilla.", "Bottle with a message inside, by the shore." },
+    { "wyman", "Piezas de Wyman", "Wyman's Car Parts", 0.773, 0.627, 0.961, true, "Pieza para que Wyman reconstruya un auto clásico.", "Part for Wyman to rebuild a classic car." },
+    { "pedidos", "Pedidos de vehículos", "Vehicle Requests", 0.773, 0.627, 0.961, false, "El auto que te piden Moses o Randy. Aparece cuando llega el pedido.", "The car Moses or Randy asks for. It shows up once you get the request." },
+    { "atuendos", "Ropa para encontrar", "Clothing Pickups", 0.988, 0.831, 0.384, true, "Prenda para agarrar.", "Clothing pickup." },
 }
 
 -- { id, categoria, x, y, z, nombre_es, nombre_en? }
 -- Los puntos viven en scripts/lib/leonida_phone_data_N.luau (VISE limita cada archivo a 256 KB).
 local POIS = {}
-for _, part in ipairs({ require("leonida_phone_data_1"), require("leonida_phone_data_2"), require("leonida_phone_data_3"), require("leonida_phone_data_4"), require("leonida_phone_data_5"), require("leonida_phone_data_6"), require("leonida_phone_data_7") }) do
+for _, part in ipairs({ require("leonida_phone_data_1"), require("leonida_phone_data_2"), require("leonida_phone_data_3"), require("leonida_phone_data_4"), require("leonida_phone_data_5"), require("leonida_phone_data_6"), require("leonida_phone_data_7"), require("leonida_phone_data_8") }) do
     for i = 1, #part do
         POIS[#POIS + 1] = part[i]
     end
@@ -108,6 +183,7 @@ local S = {
     pending = {},
     alerts = true,
     alert_style = 1,
+    chip_size = 2,
     radius_idx = 2,
     scope_idx = 1,
     zoom_idx = 2,
@@ -227,6 +303,7 @@ local function save_state()
         vise.storage.set("lang", S.lang)
         vise.storage.set("alerts", S.alerts)
         vise.storage.set("alert_style", S.alert_style)
+        vise.storage.set("chip_size", S.chip_size)
         vise.storage.set("radius_idx", S.radius_idx)
         vise.storage.set("scope_idx", S.scope_idx)
         vise.storage.set("zoom_idx", S.zoom_idx)
@@ -268,6 +345,10 @@ local function load_state()
         local st = vise.storage.get("alert_style")
         if st == 1 or st == 2 then
             S.alert_style = st
+        end
+        local cs = vise.storage.get("chip_size")
+        if cs == 1 or cs == 2 or cs == 3 then
+            S.chip_size = cs
         end
         local r = vise.storage.get("radius_idx")
         if type(r) == "number" and RADII[r] ~= nil then
@@ -415,9 +496,10 @@ local function in_scope(ci, scope_idx)
     return c[7] == true
 end
 
--- Aviso sutil propio: una tarjetita chica a la derecha que entra, queda unos
--- segundos y se va. Lo dibuja draw_chip() desde el HUD.
-local CHIP_TIME = 5.0
+-- Aviso propio: la tarjeta del mapa, con la foto del lugar, a la derecha. Entra, queda unos
+-- segundos y se va. La dibuja draw_chip() con los sprites del juego: la capa de VISE (vise.ui) no
+-- muestra imágenes cuando hay generación de cuadros.
+local CHIP_TIME = 6.0
 local chip = nil
 
 local function show_chip(kind, p, line2, extra)
@@ -1010,6 +1092,16 @@ local function home_rows()
             save_state()
         end,
     }
+    rows[#rows + 1] = {
+        kind = "choice",
+        label = T("Tamaño del aviso", "Alert size"),
+        choices = S.lang == "en" and { "Small", "Medium", "Large" } or { "Chico", "Mediano", "Grande" },
+        value = S.chip_size,
+        on_change = function(v)
+            S.chip_size = math.floor(v)
+            save_state()
+        end,
+    }
     local radii = {}
     for i = 1, #RADII do
         radii[i] = RADII[i] .. " m"
@@ -1210,7 +1302,11 @@ local function text(x, y, str, c, font, alpha)
     vise.ui.draw_text(x, y, str, c[1], c[2], c[3], alpha or c[4] or 1, font)
 end
 
+-- font: una letra de vise.ui, o { tamaño, estilo } para lo que se dibuja dentro del juego
 local function text_w(str, font, fallback_px)
+    if type(font) == "table" then
+        return Draw.measure(str, font[1], font[2])
+    end
     local ok, w = pcall(vise.ui.measure_text, str, font)
     if ok and type(w) == "number" and w > 0 then
         return w
@@ -1472,6 +1568,7 @@ local BLOCK = {
 }
 local CATS_PATH = "leonida_map/cats.png"
 local CATS2_PATH = "leonida_map/cats2.png" -- categorías 17 a 32
+local CATS3_PATH = "leonida_map/cats3.png" -- categorías 33 a 48
 -- ui.png: tarjeta blanca redondeada (0,0 a 512,96) e ícono de la app (0,128 a 256,384).
 -- Una tarjeta es un solo sprite (el juego muestra 360 por cuadro entre todos los scripts).
 local UI_PATH = "leonida_map/ui.png"
@@ -1575,8 +1672,9 @@ local function load_pics()
         return
     end
     pics.tried = true
-    pics.cats = Draw.picture(CATS_PATH, "leonida_cats_v3")
-    pics.cats2 = Draw.picture(CATS2_PATH, "leonida_cats2_v3")
+    pics.cats = Draw.picture(CATS_PATH, "leonida_cats_v4")
+    pics.cats2 = Draw.picture(CATS2_PATH, "leonida_cats2_v4")
+    pics.cats3 = Draw.picture(CATS3_PATH, "leonida_cats3_v4")
     pics.ui = Draw.picture(UI_PATH, "leonida_ui_v2")
 end
 
@@ -1589,13 +1687,16 @@ local function card(x, y, w, h, c)
     end
 end
 
--- Ícono de la categoría (dos hojas de 4x4); sin la hoja, un cuadrado del color del pin.
+-- Ícono de la categoría (tres hojas de 4x4); sin la hoja, un cuadrado del color del pin.
 local function cat_icon(ci, x, y, size)
     local sheet = nil
-    if ci ~= nil and ci >= 1 and ci <= 32 then
-        sheet = ci <= 16 and pics.cats or pics.cats2
-        if ci > 16 and pics.cats2 == nil then
-            sheet = nil
+    if ci ~= nil and ci >= 1 then
+        if ci <= 16 then
+            sheet = pics.cats
+        elseif ci <= 32 then
+            sheet = pics.cats2
+        elseif ci <= 48 then
+            sheet = pics.cats3
         end
     end
     if sheet ~= nil then
@@ -2163,6 +2264,9 @@ local function register_tile()
     end
 end
 
+local chip_frame
+local photos = {}
+
 vise.on_tick(function(dt)
     local step = dt
     if type(step) ~= "number" or step ~= step or step <= 0 or step > 0.5 then
@@ -2295,18 +2399,100 @@ vise.on_tick(function(dt)
             end
         end
     end
+    if not app.visible and not rt_closing then
+        chip_frame(step)
+    end
 end)
 
-local function chip_text(x, y, str, c, font, a)
-    vise.ui.draw_text(x, y, str, c[1], c[2], c[3], a, font)
+-- En un bloque aparte: Luau admite hasta 200 nombres locales por nivel.
+do
+local UPPER = {
+    ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ü"] = "Ü", ["ñ"] = "Ñ", ["ç"] = "Ç",
+    ["à"] = "À", ["è"] = "È", ["ê"] = "Ê", ["ã"] = "Ã", ["õ"] = "Õ",
+}
+local function upper(str)
+    str = string.upper(str)
+    for low, up in pairs(UPPER) do
+        str = string.gsub(str, low, up)
+    end
+    return str
+end
+
+local PHOTO_W, PHOTO_H = 448, 208
+local CHIP_W = 345
+local CHIP_SCALE = { 0.68, 0.84, 1.0 }
+
+-- Fotos cargadas en el juego: quedan las últimas y se devuelven las más viejas.
+local PHOTOS_KEPT = 4
+local photos_gen = nil
+
+local function free_photo(ph)
+    pcall(vise.gameui.picture_release, ph.key)
+end
+
+local function load_photo(stem)
+    local g = vise.gameui
+    if stem == nil or type(g) ~= "table" or type(g.picture_load) ~= "function" then
+        return nil
+    end
+    -- Si el juego reinició su interfaz, las que había ya no valen
+    local ok_gen, gen = pcall(function() return g.generation() end)
+    if ok_gen and gen ~= photos_gen then
+        photos_gen = gen
+        photos = {}
+    end
+    for i = 1, #photos do
+        if photos[i].stem == stem then
+            local ph = table.remove(photos, i)
+            photos[#photos + 1] = ph
+            return ph
+        end
+    end
+    local name = "leonida_foto_" .. string.gsub(stem, "[^%w]", "_")
+    local ok, key, why = pcall(g.picture_load, "leonida_map/fotos/" .. stem .. ".jpg", name)
+    if not ok or type(key) ~= "string" then
+        vise.log("leonida_phone: aviso sin foto (" .. stem .. "): " .. tostring(ok and why or key))
+        return nil
+    end
+    local ph = { stem = stem, key = key, name = name }
+    photos[#photos + 1] = ph
+    if #photos > PHOTOS_KEPT then
+        free_photo(table.remove(photos, 1))
+    end
+    return ph
+end
+
+local function mix(c, k, a)
+    return { 16 + (c[1] * 255 - 16) * k, 15 + (c[2] * 255 - 15) * k, 30 + (c[3] * 255 - 30) * k, a }
 end
 
 local function draw_chip()
     if chip == nil then
         return
     end
+    local p = chip.p
+    if (chip.kind == "near" and not S.alerts) or S.found[p[1]] then
+        chip = nil
+        return
+    end
+    if not chip.ready then
+        -- La letra del juego puede tardar un momento la primera vez: sin esperar, cambiaría a la vista
+        chip.wait = chip.wait or clock
+        if type(Draw.font_source) == "function" and Draw.font_source() ~= "game" and clock - chip.wait < 3 then
+            return
+        end
+        chip.ready = true
+        chip.photo = load_photo(p[13])
+        chip.born = clock
+        return
+    end
+    local s = CHIP_SCALE[S.chip_size] or 1
+    local vw, vh = Draw.width(), Draw.height()
+    local f_title, f_pill, f_small = { 21 * s, "bold" }, { 15.5 * s, "bold" }, { 16.5 * s, "plain" }
+    local W = math.floor(CHIP_W * s)
+    local ph_h = math.floor(W * PHOTO_H / PHOTO_W)
     local age = clock - chip.born
-    if age > CHIP_TIME or (chip.kind == "near" and not S.alerts) or S.found[chip.p[1]] then
+    if age > CHIP_TIME then
         chip = nil
         return
     end
@@ -2318,73 +2504,113 @@ local function draw_chip()
         a = (CHIP_TIME - age) / 0.6
     end
     local ease = 1 - (1 - math.min(1, age / 0.35)) ^ 3
-    local s, vw, vh = ui_scale()
-    ensure_fonts(s)
-    local p = chip.p
-    -- "Nombre — Categoría": el nombre arriba; distancia y categoría abajo.
+
+    -- "Nombre — Categoría": arriba va solo el nombre.
     local name = poi_name(p)
-    local catn = nil
     local cut = string.find(name, " — ", 1, true)
     if cut ~= nil then
-        catn = string.sub(name, cut + string.len(" — "))
         name = string.sub(name, 1, cut - 1)
     end
-    local line2 = chip.line2
-    if chip.kind == "near" then
-        line2 = dist_text(p)
-        if catn ~= nil then
-            line2 = line2 .. "  ·  " .. catn
-        end
-    end
-    local maxw = 300 * s
-    name = fit(name, fonts.bold, maxw, 9 * s)
-    line2 = fit(line2, fonts.small, maxw + 40 * s, 7 * s)
-    local badge = ""
-    if chip.extra > 0 then
-        badge = "+" .. chip.extra
-    end
-    local w1 = text_w(name, fonts.bold, 9 * s)
-    local w2 = text_w(line2, fonts.small, 7 * s)
-    local bw = 0
-    if badge ~= "" then
-        bw = text_w(badge, fonts.small, 7 * s) + 16 * s
-    end
-    local pad = 14 * s
-    local dot = 9 * s
-    local W = math.floor(pad + dot + 12 * s + math.max(w1 + (bw > 0 and bw + 8 * s or 0), w2) + pad)
-    local H = math.floor(56 * s)
-    local x = math.floor(vw - W - 36 * s + (1 - ease) * 40 * s)
-    local y = math.floor(vh * 0.30)
-    local c = cat_rgb(p[2])
-    local cr, cg, cb = c[1] / 255, c[2] / 255, c[3] / 255
+    local en = S.lang == "en"
+    local cat = CATS[p[2]]
+    local sub = SUBS[p[15] or 0]
+    local kind_text = sub ~= nil and (en and sub[2] or sub[1]) or (en and cat[3] or cat[2])
+    kind_text = string.gsub(kind_text, "%s*%b()$", "")
+    local dist = chip.kind == "near" and dist_text(p) or ""
+
+    -- Etiqueta: al llegar, qué hacer; si no, la del lugar o el paso.
+    local pill, pc, pt = nil, nil, nil
     if chip.kind == "arrive" then
-        cr, cg, cb = BRAND[1], BRAND[2], BRAND[3]
+        pill = T("Llegaste · marcalo en el teléfono", "You're here · mark it on your phone")
+        pc, pt = BRAND, { 1.0, 0.84, 0.92 }
+    elseif PILLS[p[14] or 0] ~= nil then
+        local e = PILLS[p[14]]
+        pill = en and e[2] or e[1]
+        pc, pt = { e[3], e[4], e[5] }, { e[6], e[7], e[8] }
+    elseif p[11] ~= nil then
+        pill = T("Paso ", "Step ") .. tostring(p[11]) .. "/" .. tostring(STEPS[chain_key(p)] or "?")
+        pc, pt = BRAND, { 1.0, 0.84, 0.92 }
     end
 
-    vise.ui.draw_rect(x, y + 3 * s, W, H, 0, 0, 0, 0.22 * a, 14 * s)
-    vise.ui.draw_rect(x, y, W, H, 0.06, 0.05, 0.09, 0.74 * a, 14 * s)
-    vise.ui.draw_rect_outline(x, y, W, H, 1, 1, 1, 0.08 * a, 14 * s, 1 * s)
-    -- Acento fino del color de la categoría a la izquierda.
-    vise.ui.draw_rect(x, y + 12 * s, 3 * s, H - 24 * s, cr, cg, cb, 0.9 * a, 2 * s)
-    local dx = x + pad
-    local dy = y + H / 2 - dot / 2 - 9 * s
-    vise.ui.draw_rect(dx, dy, dot, dot, cr, cg, cb, a, dot / 2)
-    local tx = dx + dot + 12 * s
-    chip_text(tx, y + 9 * s, name, C_TEXT, fonts.bold, 0.96 * a)
-    local c2 = chip.kind == "arrive" and { BRAND[1], BRAND[2], BRAND[3] } or C_MUTED
-    chip_text(tx, y + 31 * s, line2, c2, fonts.small, 0.92 * a)
-    if bw > 0 then
-        local bx = tx + w1 + 8 * s
-        vise.ui.draw_rect(bx, y + 11 * s, bw, 19 * s, 1, 1, 1, 0.10 * a, 9 * s)
-        chip_text(bx + 8 * s, y + 12 * s, badge, C_MUTED, fonts.small, 0.9 * a)
+    local pad = 17 * s
+    local inner = W - pad * 2
+    local dw = dist ~= "" and text_w(dist, f_small) or 0
+    local l1, l2 = wrap2(upper(name), f_title, inner - (dw > 0 and dw + 12 * s or 0))
+    local top = chip.photo ~= nil and ph_h or 0
+    local H = math.floor(top + 13 * s + (l2 ~= nil and 48 or 24) * s + (pill ~= nil and 34 * s or 0) + 10 * s + 1 + 41 * s)
+    local x = vw - W - 36 + (1 - ease) * 40
+    local y = math.floor(vh * 0.24)
+    local r = 5 * s
+    local function put(tx, ty, str, c, font, al, max)
+        Draw.text(str, tx, ty, { size = font[1], face = font[2], color = { c[1] * 255, c[2] * 255, c[3] * 255, al or 1 }, max_width = max })
+    end
+
+    Draw.set_alpha(a)
+    Draw.shadow(x, y + 3, W, H, 12 * s, { 0, 0, 0, 0.35 })
+    Draw.round_rect(x - 1, y - 1, W + 2, H + 2, r + 1, { 66, 64, 82, 0.90 })
+    Draw.round_rect(x, y, W, H, r, { 16, 15, 30, 0.92 })
+    if chip.photo ~= nil then
+        Draw.image(chip.photo, x, y, W, ph_h, { 255, 255, 255, 1 })
+    end
+
+    local tx = x + pad
+    local ty = y + top + 13 * s
+    put(tx, ty, l1, C_TEXT, f_title)
+    if dw > 0 then
+        put(x + W - pad - dw, ty + 3 * s, dist, { 0.82, 0.86, 0.97 }, f_small, 0.85)
+    end
+    ty = ty + 24 * s
+    if l2 ~= nil then
+        put(tx, ty, l2, C_TEXT, f_title, 1, inner)
+        ty = ty + 24 * s
+    end
+    if pill ~= nil then
+        ty = ty + 7 * s
+        pill = upper(pill)
+        -- Si no entra, primero achica la letra
+        f_pill[1] = f_pill[1] * math.clamp((inner - 20 * s) / math.max(1, text_w(pill, f_pill)), 0.75, 1)
+        pill = fit(pill, f_pill, inner - 19 * s)
+        local w = text_w(pill, f_pill) + 20 * s
+        Draw.round_rect(tx, ty, w, 27 * s, 5 * s, mix(pc, 0.70, 1))
+        Draw.round_rect(tx + 1, ty + 1, w - 2, 27 * s - 2, 4 * s, mix(pc, 0.22, 1))
+        put(tx + 10 * s, ty + 5 * s, pill, pt, f_pill)
+        ty = ty + 27 * s
+    end
+    ty = ty + 10 * s
+    Draw.rect(tx, ty, inner, 1, { 255, 255, 255, 0.14 })
+    ty = ty + 8 * s
+    local size = 25 * s
+    local pin = Draw.picture("leonida_map/pins/" .. cat[1] .. ".png", "leonida_pin_" .. cat[1])
+    if pin ~= nil then
+        Draw.image(pin, tx, ty, size, size, { 255, 255, 255, 1 })
+    else
+        Draw.shape("circle", tx + 7 * s, ty + 7 * s, 11 * s, 11 * s, cat_rgb(p[2]))
+    end
+    local more = chip.extra > 0 and T("+" .. chip.extra .. " cerca", "+" .. chip.extra .. " nearby") or ""
+    local mw = more ~= "" and text_w(more, f_small) or 0
+    put(tx + 33 * s, ty + 4 * s, kind_text, { 0.84, 0.87, 0.96 }, f_small, 0.92, inner - 33 * s - (mw > 0 and mw + 12 * s or 0))
+    if mw > 0 then
+        put(x + W - pad - mw, ty + 4 * s, more, { 0.84, 0.87, 0.96 }, f_small, 0.65)
     end
 end
 
-vise.ui.on_hud(function()
-    -- Con el teléfono abierto el aviso no hace falta.
-    if not app.visible then
-        pcall(draw_chip)
+-- Un aviso por cuadro, con el teléfono cerrado (abierto no hace falta).
+chip_frame = function(dt)
+    if chip == nil or app.visible then
+        return
     end
+    Draw.begin_frame(dt)
+    local ok, err = pcall(draw_chip)
+    Draw.set_alpha(1)
+    Draw.end_frame()
+    if not ok then
+        chip = nil
+        vise.log("leonida_phone: aviso: " .. tostring(err))
+    end
+end
+end -- avisos
+
+vise.ui.on_hud(function()
     if not app.visible or not use_panel then
         return
     end
@@ -2392,6 +2618,9 @@ vise.ui.on_hud(function()
 end)
 
 vise.on_unload(function()
+    for i = 1, #photos do
+        pcall(vise.gameui.picture_release, photos[i].key)
+    end
     set_overlay(false)
     pcall(give_back)
     if rt.id ~= nil and rt.attached and valid(rt.entity) then

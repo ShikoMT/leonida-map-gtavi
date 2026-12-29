@@ -15,6 +15,13 @@ pub fn cover_key(story: &str) -> String {
     format!("{COVER_PREFIX}{}", sanitize_photo_id(story))
 }
 
+/// La misma, chica: reducida de más se ve dentada en una tarjeta.
+const SMALL_COVER_PREFIX: &str = "portadita:";
+
+pub fn small_cover_key(story: &str) -> String {
+    format!("{SMALL_COVER_PREFIX}{}", sanitize_photo_id(story))
+}
+
 pub fn sanitize_photo_id(poi_id: &str) -> String {
     poi_id
         .chars()
@@ -213,7 +220,7 @@ impl PhotoCache {
             self.in_flight.insert(rel_path.to_string());
             let full_path = if let Some(safe) = rel_path.strip_prefix("grande:").unwrap_or(rel_path).strip_prefix(USER_PHOTO_PREFIX) {
                 self.user_photos_dir.join(format!("{safe}.jpg"))
-            } else if let Some(name) = rel_path.strip_prefix(COVER_PREFIX) {
+            } else if let Some(name) = rel_path.strip_prefix(COVER_PREFIX).or_else(|| rel_path.strip_prefix(SMALL_COVER_PREFIX)) {
                 let file = format!("{name}.jpg");
                 let own = self.covers_dir.join(&file);
                 if own.is_file() { own } else { self.fotos_dir.with_file_name("portadas").join(file) }
@@ -357,6 +364,7 @@ fn decode_photo_file(path: &PathBuf, rel_path: &str, max: u32) -> Result<Decoded
     let kind = rel_path.split_once(':').map_or("", |v| v.0);
     let max = match kind {
         "gris" | "chica" => 460,
+        "portadita" => 128,
         "grisg" | "grande" => MAX_PHOTO_DIM,
         _ if img.height() > img.width() => MAX_PHOTO_DIM,
         _ => max,

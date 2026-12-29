@@ -297,6 +297,9 @@ pub struct CountyData {
     pub borders: Vec<CountyBorder>,
     pub counties: Vec<CountyInfo>,
     pub areas: CountyAreas,
+    /// Contorno cerrado de cada condado: [x, y, z]. Los vecinos comparten los mismos puntos.
+    #[serde(default)]
+    pub outlines: HashMap<String, Vec<[f32; 3]>>,
 }
 
 /// Smoothly blurred occupancy mask for one county, rendered as a single UV-mapped quad
@@ -309,6 +312,35 @@ pub struct CountyField {
     pub alpha: Vec<u8>,
 }
 
+/// Tramo de límite. `s`: metros recorridos hasta sus dos puntas, para que el punteado siga en las curvas.
+#[repr(C)]
+#[derive(Copy, Clone, bytemuck::Pod, bytemuck::Zeroable)]
+pub struct BorderVert {
+    pub p0: [f32; 3],
+    pub p1: [f32; 3],
+    pub side_t: [f32; 2],
+    pub s: [f32; 2],
+}
+
+/// Límites listos para dibujar: todos juntos y después cada condado solo.
+pub struct BorderLines {
+    pub verts: Vec<BorderVert>,
+    pub all: std::ops::Range<u32>,
+    pub one: HashMap<String, std::ops::Range<u32>>,
+}
+
+fn inside(x: f32, y: f32, poly: &[[f32; 3]]) -> bool {
+    let mut r = false;
+    let mut b = poly[poly.len() - 1];
+    for &a in poly {
+        if (a[1] > y) != (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] {
+            r = !r;
+        }
+        b = a;
+    }
+    r
+}
+
 /// Vertex for constant screen-width dashed border segments extruded in `overlay.wgsl`.
 #[repr(C)]
 #[derive(Copy, Clone, bytemuck::Pod, bytemuck::Zeroable)]
@@ -319,9 +351,21 @@ pub struct ScreenLineVert {
 }
 
 impl CountyData {
-    /// Condado (posición en `counties`) del punto. Las zonas no cubren calles ni agua,
-    /// así que se toma la más cercana.
+    fn outline(&self, id: &str) -> Option<&[[f32; 3]]> {
+        self.outlines.get(id).map(|o| o.as_slice()).filter(|o| o.len() > 2)
+    }
+
+    /// Condado que tiene el punto adentro de su contorno (en el mar, ninguno).
+    pub fn inside_at(&self, x: f32, y: f32) -> Option<&str> {
+        self.counties.iter().find(|c| self.outline(&c.id).is_some_and(|o| inside(x, y, o))).map(|c| c.id.as_str())
+    }
+
+    /// Condado (posición en `counties`) del punto. Afuera de todos los contornos, el de la zona
+    /// más cercana.
     pub fn index_at(&self, x: f32, y: f32) -> Option<usize> {
+        if let Some(i) = self.counties.iter().position(|c| self.outline(&c.id).is_some_and(|o| inside(x, y, o))) {
+            return Some(i);
+        }
         let a = &self.areas;
         let (col, row) = (((x - a.x0) / a.cell).floor() as i32, ((a.y1 - y) / a.cell).floor() as i32);
         let mut best = (i32::MAX, None);
@@ -365,6 +409,10 @@ impl CountyData {
             z0 = z0.min(-(a.y1 - r[0] as f32 * a.cell));
             z1 = z1.max(-(a.y1 - (r[0] + 1) as f32 * a.cell));
         }
+        for p in self.outline(id).into_iter().flatten() {
+            (x0, x1) = (x0.min(p[0]), x1.max(p[0]));
+            (z0, z1) = (z0.min(-p[1]), z1.max(-p[1]));
+        }
         if x0 >= x1 || z0 >= z1 {
             return None;
         }
@@ -381,126 +429,109 @@ impl CountyData {
         Some((target, dist))
     }
 
-    /// Builds a smooth, anti-aliased occupancy texture (`R8Unorm`) + single quad per county
-    /// so county hover/selection shading has organic, staircase-free boundaries at any zoom.
-    pub fn build_smooth_area_fields(&self) -> Vec<CountyField> {
-        let c = self.areas.cell;
-        let x_orig = self.areas.x0;
-        let y_orig = self.areas.y1;
-        let y_h = 3.0_f32;
-        const PAD: i32 = 4;
-
-        let mut out = Vec::with_capacity(self.areas.runs.len());
-        for (id, runs) in &self.areas.runs {
-            if runs.len() < 3 {
-                continue;
-            }
-            let (mut r_min, mut r_max) = (i32::MAX, i32::MIN);
-            let (mut c_min, mut c_max) = (i32::MAX, i32::MIN);
-            for ch in runs.chunks_exact(3) {
-                r_min = r_min.min(ch[0]);
-                r_max = r_max.max(ch[0]);
-                c_min = c_min.min(ch[1]);
-                c_max = c_max.max(ch[2]);
-            }
-            if r_min > r_max || c_min > c_max {
-                continue;
-            }
-            let r0 = r_min - PAD;
-            let c0 = c_min - PAD;
-            let w = (c_max - c_min + 1 + 2 * PAD) as usize;
-            let h = (r_max - r_min + 1 + 2 * PAD) as usize;
-            let mut buf = vec![0.0_f32; w * h];
-            for ch in runs.chunks_exact(3) {
-                let row = (ch[0] - r0) as usize;
-                let ca = (ch[1] - c0) as usize;
-                let cb = (ch[2] - c0) as usize;
-                let base = row * w;
-                for col in ca..=cb {
-                    buf[base + col] = 1.0;
+    /// Máscara de cada condado: cuánto de cada celda queda adentro del contorno. El sombreador
+    /// oscurece lo de afuera, por eso el cuadrado se estira mucho más allá del mapa.
+    pub fn build_area_fields(&self) -> Vec<CountyField> {
+        const CELL: f32 = 16.0;
+        const SUB: usize = 4;
+        const FAR: f32 = 120_000.0;
+        let mut out = Vec::new();
+        for c in &self.counties {
+            let Some(o) = self.outline(&c.id) else { continue };
+            let (mut lo, mut hi) = ([f32::INFINITY; 2], [f32::NEG_INFINITY; 2]);
+            for p in o {
+                for i in 0..2 {
+                    lo[i] = lo[i].min(p[i]);
+                    hi[i] = hi[i].max(p[i]);
                 }
             }
-
-            // 3 passes of separable [1, 2, 1]/4 Gaussian blur turns blocky grid cells into
-            // a smooth continuous signed-like field; smoothstep(0.42, 0.58) in the shader
-            // recovers a crisp, smooth contour with zero staircase steps.
-            let mut tmp = vec![0.0_f32; w * h];
-            for _ in 0..3 {
-                // Horizontal pass
-                for y in 0..h {
-                    let row = y * w;
-                    for x in 1..(w - 1) {
-                        tmp[row + x] =
-                            0.25 * buf[row + x - 1] + 0.5 * buf[row + x] + 0.25 * buf[row + x + 1];
+            // Un marco vacío: el borde de la textura se repite hacia afuera
+            let (x0, y1) = (lo[0] - 3.0 * CELL, hi[1] + 3.0 * CELL);
+            let w = ((hi[0] - x0) / CELL).ceil() as usize + 3;
+            let h = ((y1 - lo[1]) / CELL).ceil() as usize + 3;
+            let mut sum = vec![0u16; w * h];
+            let step = CELL / SUB as f32;
+            let mut cross: Vec<f32> = Vec::new();
+            for sy in 0..h * SUB {
+                let y = y1 - (sy as f32 + 0.5) * step;
+                cross.clear();
+                let mut b = o[o.len() - 1];
+                for &a in o {
+                    if (a[1] > y) != (b[1] > y) {
+                        cross.push((b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]);
                     }
+                    b = a;
                 }
-                // Vertical pass
-                for y in 1..(h - 1) {
-                    let row = y * w;
-                    for x in 0..w {
-                        buf[row + x] =
-                            0.25 * tmp[row - w + x] + 0.5 * tmp[row + x] + 0.25 * tmp[row + w + x];
+                cross.sort_by(f32::total_cmp);
+                for pair in cross.chunks_exact(2) {
+                    let from = ((pair[0] - x0) / step - 0.5).ceil().max(0.0) as usize;
+                    let to = (((pair[1] - x0) / step - 0.5).ceil().max(0.0) as usize).min(w * SUB);
+                    for sx in from..to {
+                        sum[sy / SUB * w + sx / SUB] += 1;
                     }
                 }
             }
-
-            let alpha: Vec<u8> = buf
-                .into_iter()
-                .map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8)
-                .collect();
-
-            let wx0 = x_orig + c0 as f32 * c;
-            let wx1 = x_orig + (c0 + w as i32) as f32 * c;
-            let wz0 = -(y_orig - r0 as f32 * c);
-            let wz1 = -(y_orig - (r0 + h as i32) as f32 * c);
-
-            let quad_verts = [
-                [wx0, y_h, wz0, 0.0, 0.0],
-                [wx0, y_h, wz1, 0.0, 1.0],
-                [wx1, y_h, wz1, 1.0, 1.0],
-                [wx0, y_h, wz0, 0.0, 0.0],
-                [wx1, y_h, wz1, 1.0, 1.0],
-                [wx1, y_h, wz0, 1.0, 0.0],
-            ];
-            out.push(CountyField {
-                id: id.clone(),
-                quad_verts,
-                width: w as u32,
-                height: h as u32,
-                alpha,
-            });
+            let full = (SUB * SUB) as u32;
+            let alpha = sum.into_iter().map(|v| (v as u32 * 255 / full) as u8).collect();
+            let (wf, hf) = (w as f32 * CELL, h as f32 * CELL);
+            let at = |x: f32, y: f32| [x, 3.0, -y, (x - x0) / wf, (y1 - y) / hf];
+            let (a, b, c2, d) = (at(-FAR, FAR), at(-FAR, -FAR), at(FAR, -FAR), at(FAR, FAR));
+            out.push(CountyField { id: c.id.clone(), quad_verts: [a, b, c2, a, c2, d], width: w as u32, height: h as u32, alpha });
         }
         out
     }
 
-    /// Builds screen-space-extruded dashed border vertices so county borders keep a uniform
-    /// pixel thickness regardless of zoom distance.
-    pub fn build_border_line_verts(&self) -> Vec<ScreenLineVert> {
+    /// Límites de ancho y punteado parejos en pantalla. En la vista de todos, el borde que comparten
+    /// dos condados va una sola vez.
+    pub fn build_border_lines(&self) -> BorderLines {
         let mut verts = Vec::new();
-        for border in &self.borders {
-            let pts = &border.pts;
-            if pts.len() < 2 {
-                continue;
-            }
-            for i in 0..pts.len() - 1 {
-                let a = Vec3::new(pts[i][0], pts[i][2].max(6.0) + 12.0, -pts[i][1]);
-                let b = Vec3::new(pts[i + 1][0], pts[i + 1][2].max(6.0) + 12.0, -pts[i + 1][1]);
-                if (b - a).length_squared() < 1.0 {
+        let mut line = |pts: &[[f32; 3]], closed: bool, skip: &dyn Fn(f32, f32) -> bool| {
+            let from = verts.len() as u32;
+            let mut s = 0.0;
+            for i in 0..pts.len() - !closed as usize {
+                let (p, q) = (pts[i], pts[(i + 1) % pts.len()]);
+                let a = Vec3::new(p[0], p[2].max(6.0) + 12.0, -p[1]);
+                let b = Vec3::new(q[0], q[2].max(6.0) + 12.0, -q[1]);
+                let l = (b - a).length();
+                if l < 0.5 || skip((p[0] + q[0]) * 0.5, (p[1] + q[1]) * 0.5) {
+                    s += l;
                     continue;
                 }
-                // Sub-segment dash: 66% drawn, 34% gap
-                let p0 = a.to_array();
-                let p1 = a.lerp(b, 0.66).to_array();
-                verts.push(ScreenLineVert { p0, p1, side_t: [-1.0, 0.0] });
-                verts.push(ScreenLineVert { p0, p1, side_t: [1.0, 0.0] });
-                verts.push(ScreenLineVert { p0, p1, side_t: [1.0, 1.0] });
-                verts.push(ScreenLineVert { p0, p1, side_t: [-1.0, 0.0] });
-                verts.push(ScreenLineVert { p0, p1, side_t: [1.0, 1.0] });
-                verts.push(ScreenLineVert { p0, p1, side_t: [-1.0, 1.0] });
+                for side_t in [[-1.0, 0.0], [1.0, 0.0], [1.0, 1.0], [-1.0, 0.0], [1.0, 1.0], [-1.0, 1.0]] {
+                    verts.push(BorderVert { p0: a.to_array(), p1: b.to_array(), side_t, s: [s, s + l] });
+                }
+                s += l;
             }
+            from..verts.len() as u32
+        };
+        let shapes: Vec<(&str, &[[f32; 3]])> = self.counties.iter().filter_map(|c| Some((c.id.as_str(), self.outline(&c.id)?))).collect();
+        // Datos viejos, sin contornos: las líneas sueltas
+        if shapes.is_empty() {
+            for b in self.borders.iter().filter(|b| b.pts.len() > 1) {
+                line(&b.pts, false, &|_, _| false);
+            }
+            let all = 0..verts.len() as u32;
+            return BorderLines { verts, all, one: HashMap::new() };
         }
-        verts
+        let mut end = 0;
+        for (i, (_, o)) in shapes.iter().enumerate() {
+            end = line(o, true, &|x, y| shapes[..i].iter().any(|(_, t)| on_outline(x, y, t))).end;
+        }
+        let one = shapes.iter().map(|(id, o)| (id.to_string(), line(o, true, &|_, _| false))).collect();
+        BorderLines { verts, all: 0..end, one }
     }
+}
+
+/// El punto cae sobre el contorno (a menos de 3 m).
+fn on_outline(x: f32, y: f32, o: &[[f32; 3]]) -> bool {
+    let p = glam::Vec2::new(x, y);
+    (0..o.len()).any(|i| {
+        let (a, b) = (o[i], o[(i + 1) % o.len()]);
+        let (a, b) = (glam::Vec2::new(a[0], a[1]), glam::Vec2::new(b[0], b[1]));
+        let d = b - a;
+        let t = ((p - a).dot(d) / d.length_squared().max(1e-6)).clamp(0.0, 1.0);
+        (a + d * t).distance_squared(p) < 9.0
+    })
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -534,12 +565,33 @@ mod tests {
         assert!(!hits.is_empty(), "Expected street matches for 'vice'");
 
         let counties = CountyData::load(Path::new("datos")).expect("counties load");
-        let fields = counties.build_smooth_area_fields();
+        let fields = counties.build_area_fields();
         assert_eq!(fields.len(), counties.counties.len());
         assert!(fields.iter().all(|f| !f.alpha.is_empty()));
 
-        let border_verts = counties.build_border_line_verts();
-        assert!(!border_verts.is_empty());
-        assert_eq!(border_verts.len() % 6, 0);
+        let lines = counties.build_border_lines();
+        assert_eq!(lines.one.len(), counties.counties.len());
+        assert!(lines.all.len() > 0 && lines.verts.len() % 6 == 0);
+        // Lo compartido va una vez: todos juntos tienen menos tramos que la suma de cada uno
+        assert!(lines.all.len() < lines.one.values().map(|r| r.len()).sum::<usize>());
+        // Con datos sin contornos quedan las líneas sueltas
+        let old = CountyData { outlines: HashMap::new(), ..counties.clone() }.build_border_lines();
+        assert!(old.one.is_empty() && old.all.len() > 0);
+
+        assert!(counties.inside_at(-90000.0, 0.0).is_none(), "en el mar no hay condado");
+        for (id, x, y) in [("leonard", -1179.0, 3741.0), ("vicedale", 1586.0, 1879.0)] {
+            assert_eq!(counties.inside_at(x, y), Some(id));
+        }
+        // Adentro de cada condado y en ninguno más
+        for (x, y, id) in [(1500.0, -1500.0, "vicedale"), (-6300.0, 3600.0, "kelly"), (-1500.0, 5000.0, "leonard"), (-3500.0, 7600.0, "lummox"), (-7100.0, -7000.0, "mariana")] {
+            let i = counties.index_at(x, y).unwrap();
+            assert_eq!(counties.counties[i].id, id);
+            assert_eq!(counties.outlines.values().filter(|o| inside(x, y, o)).count(), 1);
+        }
+        // La máscara es del condado: su centro lleno y el marco vacío
+        for f in &fields {
+            assert!(f.alpha.contains(&255));
+            assert!(f.alpha[..f.width as usize].iter().all(|v| *v == 0));
+        }
     }
 }

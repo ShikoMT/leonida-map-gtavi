@@ -28,6 +28,14 @@ pub struct UserProgress {
     pub extra: BTreeMap<String, Value>,
 }
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum SaveChange {
+    Same,
+    First,
+    New,
+    Back,
+}
+
 fn default_empty_array() -> Value {
     Value::Array(Vec::new())
 }
@@ -259,6 +267,39 @@ impl UserProgress {
         };
     }
 
+    /// Partida del juego a la que pertenece lo encontrado; vacía hasta conocer una.
+    pub fn save_id(&self) -> &str {
+        self.extra.get("partida").and_then(Value::as_str).unwrap_or("")
+    }
+
+    /// Cambia a la lista de la partida `id`. Los trofeos son de la persona y quedan siempre.
+    pub fn enter_save(&mut self, id: &str, found: &mut HashSet<String>) -> SaveChange {
+        let old = self.save_id().to_owned();
+        if old == id {
+            return SaveChange::Same;
+        }
+        let mut mine: Vec<String> = found.iter().filter(|f| !f.starts_with("trofeo:")).cloned().collect();
+        mine.sort();
+        let saves = self.extra.entry("partidas".to_owned()).or_insert_with(|| Value::Object(Default::default()));
+        if !saves.is_object() {
+            *saves = Value::Object(Default::default());
+        }
+        let saves = saves.as_object_mut().unwrap();
+        // La primera se queda con lo que había; la copia "previa" guarda esa lista tal cual estaba
+        saves.insert(if old.is_empty() { "previa".to_owned() } else { old.clone() }, mine.into());
+        let back = saves.remove(id);
+        self.extra.insert("partida".to_owned(), id.into());
+        if old.is_empty() {
+            return SaveChange::First;
+        }
+        found.retain(|f| f.starts_with("trofeo:"));
+        let known = back.is_some();
+        for f in back.iter().filter_map(Value::as_array).flatten().filter_map(Value::as_str) {
+            found.insert(f.to_owned());
+        }
+        if known { SaveChange::Back } else { SaveChange::New }
+    }
+
     pub fn splash_enabled(&self) -> bool {
         self.extra
             .get("splashEnabled")
@@ -287,6 +328,28 @@ impl UserProgress {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_save_keeps_its_own_list() {
+        let set = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<HashSet<String>>();
+        let mut p = UserProgress::default();
+        let mut f = set(&["carta_1", "trofeo:trust"]);
+        assert_eq!(p.enter_save("pa", &mut f), SaveChange::First);
+        assert_eq!(f, set(&["carta_1", "trofeo:trust"]));
+        assert_eq!(p.extra["partidas"]["previa"], serde_json::json!(["carta_1"]));
+        assert_eq!(p.enter_save("pa", &mut f), SaveChange::Same);
+        f.insert("carta_2".into());
+        assert_eq!(p.enter_save("pb", &mut f), SaveChange::New);
+        assert_eq!(f, set(&["trofeo:trust"]));
+        f.insert("carta_9".into());
+        f.insert("trofeo:t".into());
+        // Lo guardado sobrevive a escribir y leer el archivo
+        p = UserProgress::from_text(&serde_json::to_string(&p).unwrap()).unwrap();
+        assert_eq!(p.enter_save("pa", &mut f), SaveChange::Back);
+        assert_eq!(f, set(&["carta_1", "carta_2", "trofeo:trust", "trofeo:t"]));
+        assert_eq!(p.enter_save("pb", &mut f), SaveChange::Back);
+        assert_eq!(f, set(&["carta_9", "trofeo:trust", "trofeo:t"]));
+    }
 
     #[test]
     fn progress_survives_a_damaged_file() {

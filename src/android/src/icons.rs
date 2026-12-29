@@ -562,6 +562,23 @@ mod tests {
     }
 
     #[test]
+    fn our_own_icons_are_centred() {
+        for name in ["hospital", "fire", "egg", "portal", "vest", "parking", "ufo"] {
+            let px = rasterize_svg_bytes(&std::fs::read(format!("datos/icons/custom_{name}.svg")).unwrap(), 256).unwrap();
+            let (mut lo, mut hi) = ([256usize; 2], [0usize; 2]);
+            for i in (0..256 * 256).filter(|i| px[i * 4 + 3] > 127) {
+                for (k, v) in [i % 256, i / 256].into_iter().enumerate() {
+                    lo[k] = lo[k].min(v);
+                    hi[k] = hi[k].max(v);
+                }
+            }
+            for k in 0..2 {
+                assert!((lo[k] + hi[k]).abs_diff(255) <= 4, "{name}: eje {k} va de {} a {}", lo[k], hi[k]);
+            }
+        }
+    }
+
+    #[test]
     fn all_76_icons_match_iconos_correctos_pixel_by_pixel() {
         let ref_dir = Path::new("referencia/iconos_correctos");
         let tabla_text = std::fs::read_to_string(ref_dir.join("tabla.json"))
@@ -632,7 +649,9 @@ mod tests {
             max_menu_diff = max_menu_diff.max(d_menu);
             max_mapa_diff = max_mapa_diff.max(d_mapa);
 
-            if d_menu > 6.0 || d_mapa > 6.0 {
+            // Estos dos se volvieron a dibujar a propósito.
+            let redrawn = matches!(row.icono.as_str(), "custom_portal.svg" | "custom_ufo.svg");
+            if !redrawn && (d_menu > 6.0 || d_mapa > 6.0) {
                 failures.push(format!(
                     "{}: diff_menu={:.2}/255, diff_mapa={:.2}/255 (forma={}, icono={})",
                     row.clave, d_menu, d_mapa, row.forma, row.icono

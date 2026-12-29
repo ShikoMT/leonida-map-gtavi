@@ -13,11 +13,18 @@ pub enum Lang {
 }
 
 impl Lang {
+    /// The ones that can be chosen in Settings, in that order.
+    pub const ALL: [Lang; 2] = [Lang::Es, Lang::En];
+
     pub fn from_code(s: &str) -> Self {
-        if s.eq_ignore_ascii_case("en") {
-            Lang::En
-        } else {
-            Lang::Es
+        Self::ALL.into_iter().find(|l| s.eq_ignore_ascii_case(l.code())).unwrap_or_default()
+    }
+
+    /// Its name in its own language
+    pub fn name(self) -> &'static str {
+        match self {
+            Lang::Es => "Español",
+            Lang::En => "English",
         }
     }
 
@@ -157,10 +164,10 @@ pub const UI_STRINGS: &[(&str, &str, &str)] = &[
     // Settings modal
     ("set_title", "Configuración", "Settings"),
     ("set_sub", "Leonida Map · Mapa Interactivo", "Leonida Map · Interactive Map"),
-    ("set_tab_lang", "Idioma", "Language"),
+    ("set_tab_lang", "General", "General"),
     ("set_tab_upd", "Actualizaciones", "Updates"),
     ("set_tab_host", "Celular", "Phone"),
-    ("set_lang_desc", "Elegí el idioma de toda la aplicación. Se guarda solo.", "Choose the language of the whole app. It is saved automatically."),
+    ("set_lang_desc", "Idioma, aspecto y avisos de la app. Se guarda solo.", "Language, look and notices of the app. Saved automatically."),
     ("set_when_opening", "AL ABRIR", "WHEN OPENING"),
     ("set_splash_title", "Logo animado", "Animated logo"),
     ("set_splash_sub", "Muestra la intro de Leonida Map mientras carga el mapa", "Plays the Leonida Map intro while the map loads"),
@@ -315,7 +322,36 @@ impl I18n {
             "perdibles" => "Missables by Chapter",
             "armas_unicas" => "Unique Weapons",
             "saltos" => "Stunt Jumps",
-            "vuelo" => "Aerial Stunts",
+            "vuelo" => "Knife Flights",
+            "puentes" => "Under the Bridge",
+            "drones" => "Drone Races",
+            "aros" => "Basketball Hoops",
+            "billar" => "Pool Tables",
+            "meditacion" => "Meditation",
+            "golf" => "Golf & Mini Golf",
+            "tiro" => "Shooting Ranges",
+            "carreras" => "Races",
+            "waink" => "WAiNK",
+            "peristas" => "Fences",
+            "colectivo" => "Bus Stops",
+            "trenes" => "Train & Metro",
+            "ferry" => "Ferry",
+            "helipuertos" => "Helipads",
+            "estacionamientos" => "Covered Parking",
+            "concesionarios" => "Car Dealerships",
+            "alquiler" => "Vehicle Rentals",
+            "paracaidas" => "Parachutes",
+            "chalecos" => "Body Armor",
+            "hospitales" => "Hospitals",
+            "bomberos" => "Fire Stations",
+            "policia" => "Police Stations",
+            "laboratorios" => "Kitty Litter Labs",
+            "botellas" => "Messages in Bottles",
+            "wyman" => "Wyman's Car Parts",
+            "pedidos" => "Vehicle Requests",
+            "atuendos" => "Clothing Pickups",
+            "aeropuertos" => "Airports & Airfields",
+            "aparicion" => "Vehicle Spawns",
             "saltos_base" => "Base Jumps",
             "secretos" => "Secrets & Easter Eggs",
             "submarino" => "Underwater Mysteries",
@@ -444,6 +480,21 @@ mod tests {
     use crate::menu::{FilterState, LM_GROUPS};
     use crate::pois::PoiDatabase;
     use std::collections::HashSet;
+
+    #[test]
+    fn places_are_in_english_once_their_emojis_are_gone() {
+        let i18n = I18n::load(Path::new("datos"));
+        let pois = PoiDatabase::load(Path::new("datos")).expect("pois");
+        let spanish = [" con ", " desde ", " del ", " para ", "Entrá", "Buscá", "Condado", "Río "];
+        for it in &pois.items {
+            for s in [&it.n, &it.r, &it.d, &it.h] {
+                let en = i18n.poi(Lang::En, s);
+                // Hay nombres propios en español que el juego deja igual en inglés.
+                let same = i18n.poi_en.contains_key(s.as_str());
+                assert!(same || en != s.as_str() || !spanish.iter().any(|w| s.contains(w)), "{}: {s}", it.id);
+            }
+        }
+    }
 
     #[test]
     fn zero_untranslated_ui_keys_groups_and_rows_in_english() {

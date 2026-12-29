@@ -9,73 +9,73 @@ use crate::i18n::{Lang, tr};
 use egui::{Color32, Rect, pos2, vec2};
 
 /// Versión de estas novedades (una corrección chica sin novedades no la cambia).
-pub const VERSION: &str = "3.0.0";
+pub const VERSION: &str = "3.1.0";
 
 /// Icono, color, título y texto (español, inglés).
 type Card = (&'static str, (u8, u8, u8), [&'static str; 2], [&'static str; 2]);
 const CARDS: [Card; 8] = [
     (
-        "c_live", (255, 207, 86),
-        ["App hecha de nuevo", "Rebuilt app"],
+        "c_map", (255, 122, 182),
+        ["Coleccionables en el juego", "Collectibles in the game"],
         [
-            "Ahora es un programa **nativo de Windows**, sin un navegador adentro. El mapa se mueve más fluido, también mientras jugás.",
-            "It is now a **native Windows** program, with no browser inside. The map moves more smoothly, also while you play.",
+            "Los que tenés cerca salen en el **minimapa** del juego. Al agarrar uno desaparece y se marca solo en el mapa.",
+            "The ones near you show up on the game's **minimap**. Pick one up and it goes away and gets marked on the map.",
         ],
     ),
     (
-        "c_pad", (255, 122, 182),
-        ["Estilo GTA", "GTA style"],
+        "c_cup", (255, 207, 86),
+        ["Trofeos y logros", "Trophies"],
         [
-            "Con el botón **GTA** de la lista, la app se ve como el menú del juego. Volvés con el botón **Clásico**.",
-            "With the **GTA** button in the list, the app looks like the game's menu. Go back with the **Classic** button.",
+            "Los **55** en Progreso, con lo que hay que hacer. Al ganar uno salta un cartel de **PS5**, **Xbox** o **Steam**.",
+            "All **55** in Progress, with what to do for each. Earn one and a **PS5**, **Xbox** or **Steam** pop-up shows up.",
         ],
     ),
     (
-        "c_route", (192, 132, 252),
-        ["Resumen y progreso", "Brief and progress"],
+        "c_sync", (110, 231, 183),
+        ["Una lista por partida", "One list per save"],
         [
-            "Las misiones secretas paso a paso, lo que podés perderte en cada **capítulo** y cuánto te falta de cada cosa.",
-            "Secret missions step by step, what you can miss in each **chapter** and how much is left of everything.",
+            "Con el mod, cada **partida guardada** tiene sus coleccionables. Los trofeos se comparten entre todas.",
+            "With the mod, each **saved game** has its own collectibles. Trophies are shared by all of them.",
         ],
     ),
     (
-        "c_float", (253, 186, 116),
-        ["Minimapa sobre el juego", "Minimap over the game"],
+        "c_pin", (125, 211, 252),
+        ["2.827 lugares más", "2,827 more places"],
         [
-            "La **ventana flotante** ahora es un minimapa: gira con vos y muestra la calle y el camino al destino.",
-            "The **floating window** is now a minimap: it turns with you and shows the street and the way to your waypoint.",
+            "Ahora son **9.046**: botellas, laboratorios, piezas de Wyman, vuelos de cuchillo, vehículos y más. Casi 5.000 con foto.",
+            "Now **9,046**: bottles, labs, Wyman parts, knife flights, vehicles and more. Almost 5,000 have a photo.",
         ],
     ),
     (
-        "c_target", (125, 211, 252),
-        ["Elegí un punto con un clic", "Pick a spot with one click"],
+        "c_flag", (192, 132, 252),
+        ["Condados a la vista", "Counties at a glance"],
         [
-            "Tocá cualquier lugar del mapa: aparece un pin celeste y ahí fijás el **destino** o creás un **marcador**.",
-            "Click anywhere on the map: a blue pin shows up and you can set a **waypoint** or create a **marker** there.",
+            "Alejá el mapa y pasá el mouse: el **condado** se ilumina con su contorno. Los íconos usan los colores del juego.",
+            "Zoom out and move the mouse: the **county** lights up with its border. Icons use the game's colors.",
         ],
     ),
     (
-        "c_cam", (255, 140, 198),
-        ["Cartas en 3D", "3D cards"],
+        "c_target", (253, 186, 116),
+        ["Prender solo lo que importa", "Show only what matters"],
         [
-            "Abrí una carta coleccionable en grande y girala con el **mouse** para verla de los dos lados.",
-            "Open a trading card full size and turn it with the **mouse** to see both sides.",
+            "El botón **Coleccionables** de la lista prende todo lo que suma a la colección, sin las actividades.",
+            "The **Collectibles** button in the list turns on everything that counts for the collection, without activities.",
         ],
     ),
     (
-        "c_radar2", (110, 231, 183),
-        ["Límite de FPS", "FPS limit"],
+        "c_live", (255, 140, 198),
+        ["Avisos del teléfono", "Phone alerts"],
         [
-            "Elegí cuántos cuadros usa el mapa para dejarle más placa al juego, y mostrá un **medidor** si querés.",
-            "Choose how many frames the map uses to leave more GPU for the game, and show a **meter** if you like.",
+            "Los avisos de cercanía de la app del **iFruit** tienen diseño nuevo, con foto, y se pueden achicar o apagar.",
+            "Nearby alerts from the **iFruit** app have a new look, with a photo, and can be made smaller or turned off.",
         ],
     ),
     (
-        "c_map", (196, 181, 253),
-        ["Todo más a mano", "Everything closer"],
+        "c_pad", (196, 181, 253),
+        ["Instalá los mods de nuevo", "Install the mods again"],
         [
-            "Las capas del mapa están en **Configuración**, las ventanas se mueven y los menús andan con las **flechas**.",
-            "Map layers are in **Settings**, windows can be moved and menus work with the **arrow keys**.",
+            "En **Juego y mods → Mapa en vivo**, tocá **Actualizar** con el juego cerrado. Cada mod se puede apagar.",
+            "In **Game and mods → Live map**, click **Update** with the game closed. Each mod can be turned off.",
         ],
     ),
 ];

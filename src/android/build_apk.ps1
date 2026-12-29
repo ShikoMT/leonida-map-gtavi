@@ -46,7 +46,13 @@ New-Item -ItemType Directory -Force -Path `
 Copy-Item "datos\pois.json", "datos\labels_es.json", "datos\streets.json", "datos\county_borders.json", "datos\i18n_en.json" "$assetsDir\"
 Copy-Item "datos\icons\*" "$assetsDir\icons\" -Recurse
 Copy-Item "datos\fotos\*" "$assetsDir\fotos\" -Recurse
+if ($Final) {
+    # Las fotos de otros sitios son solo para la copia del dueno
+    node "..\Leonida Map Nativo\sin_fotos_web.cjs" "$assetsDir"
+    if ($LASTEXITCODE -ne 0) { throw "Quedaron fotos de otros sitios" }
+}
 Copy-Item "datos\portadas\*" "$assetsDir\portadas\"
+Copy-Item "datos_prueba\trofeos" "$assetsDir\trofeos" -Recurse
 Copy-Item "datos_movil\*" "$assetsDir\movil\" -Recurse
 Copy-Item "recursos\fuentes\Montserrat-SemiBold.ttf", "recursos\fuentes\Montserrat-Bold.ttf" "$assetsDir\fuentes\"
 

@@ -12,6 +12,7 @@ pub mod poi_card;
 pub mod news;
 pub mod splash;
 pub mod svg_data;
+pub mod trophy_card;
 
 use crate::android_bridge::ScreenInsets;
 use crate::assets::AssetStore;
@@ -220,6 +221,9 @@ pub struct UiActions {
     pub close_drawer: bool,
     pub close_sheet: bool,
     pub set_lang: Option<Lang>,
+    pub toggle_trophy: Option<&'static str>,
+    /// Something of Settings changed and has to be saved
+    pub settings_changed: bool,
     pub toggle_splash: bool,
     pub toggle_perf_mode: bool,
     pub toggle_gta: bool,
@@ -348,6 +352,9 @@ pub struct MobileUiState {
     pub temp_pin_anim: Option<(f32, f32, Instant)>,
 
     pub toast_msg: Option<(String, Instant)>,
+    pub trophy_cards: trophy_card::TrophyCards,
+    /// The list of languages is unfolded
+    pub lang_menu: bool,
     pub hit_rects: UiHitRects,
     pub recorder: LayoutRecorder,
     pub atlas_tex: Option<TextureHandle>,
@@ -396,6 +403,8 @@ impl Default for MobileUiState {
             splash: SplashState::default(),
             temp_pin_anim: None,
             toast_msg: None,
+            trophy_cards: Default::default(),
+            lang_menu: false,
             hit_rects: UiHitRects::default(),
             recorder: LayoutRecorder::default(),
             atlas_tex: None,
@@ -531,6 +540,7 @@ impl MobileUiState {
             active = true;
         }
 
+        active |= self.trophy_cards.busy();
         if let Some((_, t0)) = &self.toast_msg {
             if t0.elapsed().as_secs_f32() >= 2.6 {
                 self.toast_msg = None;
@@ -1244,6 +1254,10 @@ impl MobileUiState {
                 });
         }
 
+        let below = Rect::from_min_max(pos2(safe.min.x, safe.min.y + topbar_h), safe.max);
+        // Each console keeps its own corners, also in the GTA style
+        kit::skinned(false, || trophy_card::show(ctx, &mut self.trophy_cards, photos, lang, below, wake_photo.clone()));
+
         // 11) Benchmark HUD pill (only during active benchmark)
         if let Some(status) = bench_status {
             egui::Area::new(egui::Id::new("mobile_bench_hud"))
@@ -1740,6 +1754,29 @@ mod tests {
                 frame(&mut ui);
                 ui.gta.prog_stats = true;
                 frame(&mut ui);
+                ui.gta.go(GtaTab::Progress);
+                ui.gta.prog_trophies = true;
+                for f in 0..7 {
+                    ui.gta.trophy_filter = f;
+                    frame(&mut ui);
+                }
+                ui.gta.trophy_filter = 0;
+                for t in &crate::trophies::ALL {
+                    ui.gta.trophy_sel = Some(t.id);
+                    frame(&mut ui);
+                }
+                for s in trophy_card::Style::ALL {
+                    ui.trophy_cards.style = s;
+                    ui.trophy_cards.show_sample();
+                    ui.trophy_cards.fixed = Some(2.0);
+                    frame(&mut ui);
+                }
+                ui.trophy_cards.drop_samples();
+                ui.gta.back();
+                while ui.gta.prog_trophies {
+                    ui.gta.back();
+                }
+                assert!(ui.gta.page_open());
                 ui.gta.go(GtaTab::Progress);
                 for group in 0..crate::menu::LM_GROUPS.len() {
                     ui.gta.prog_group = Some(group);

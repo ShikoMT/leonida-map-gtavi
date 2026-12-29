@@ -3,6 +3,7 @@
 
 use super::kit::{self, F, Grad, T, rgba, white};
 use super::win::{self, B, MUTED, Tab, rect, sys};
+use super::trophy_card::Style;
 use super::{LayoutRecorder, UiActions, UiState};
 use crate::i18n::{I18n, Lang, tr};
 use crate::pacing::FpsLimit;
@@ -82,7 +83,7 @@ pub fn show_settings_modal(
         let host_tip = i18n.ui(lang, "host_tip");
         let tip_h = win::tip_h(&p, bw, false, host_tip);
         let content = match ui_state.settings_tab {
-            SettingsTab::Lang => lh + 235.0 + perf_h,
+            SettingsTab::Lang => lh + 314.0 + perf_h,
             SettingsTab::Map => lh + 235.0,
             SettingsTab::Updates => lh + 309.0,
             SettingsTab::Host => lh + 390.0 + tip_h,
@@ -108,7 +109,7 @@ pub fn show_settings_modal(
         let bx = w.min.x + 21.0;
         let seg = rect(bx, w.min.y + 72.3, bw, 42.0);
         let tabs = [
-            Tab { icon: "t_globe", label: i18n.ui(lang, "set_tab_lang"), id: "#set-tab-btn-lang", dot: None },
+            Tab { icon: "gear", label: i18n.ui(lang, "set_tab_lang"), id: "#set-tab-btn-lang", dot: None },
             Tab { icon: "layers", label: i18n.ui(lang, "set_tab_map"), id: "#set-tab-btn-map", dot: None },
             Tab { icon: "t_phone2", label: i18n.ui(lang, "set_tab_host"), id: "#set-tab-btn-host", dot: None },
             Tab { icon: "t_sync", label: i18n.ui(lang, "set_tab_upd"), id: "#set-tab-btn-upd", dot: ui_state.has_update().then_some(("#set-tab-upd-dot", false)) },
@@ -117,6 +118,7 @@ pub fn show_settings_modal(
         let sel = KINDS.iter().position(|k| *k == ui_state.settings_tab).unwrap_or(0);
         if let Some(i) = win::seg(ui, &p, seg, &tabs, sel, 8.0, recorder) {
             ui_state.settings_tab = KINDS[i];
+            ui_state.lang_menu = false;
         }
 
         // Pie con Ko-fi
@@ -162,45 +164,29 @@ pub fn show_settings_modal(
         let p = ui.painter().clone();
         kit::para(&p, pos2(bx, by), bw, 19.5, &win::lead(lead_txt));
 
+        let mut lang_at = None;
         match ui_state.settings_tab {
             SettingsTab::Lang => {
                 recorder.record("#set-tab-lang", rect(bx, by, bw, content));
                 recorder.record("#set-lang-desc", rect(bx, by, bw, 19.5));
-                let gy = by + lh + 14.0;
-                let cw = (bw - 12.0) * 0.5;
-                for (i, (kind, id, mono, name)) in [
-                    (Lang::Es, "#set-lang-es", "ES", "Español"),
-                    (Lang::En, "#set-lang-en", "EN", "English"),
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    let r = rect(bx + i as f32 * (cw + 12.0), gy, cw, 76.0);
-                    recorder.record(id, r);
-                    let resp = win::click(ui, r);
-                    let on = lang == kind;
-                    let m = Rect::from_min_size(pos2(r.min.x + 17.0, r.min.y + 17.0), vec2(42.0, 42.0));
-                    if on {
-                        kit::grad(&p, r, 12, &[Grad::Linear(135.0, &[(0.0, (255, 79, 154, 0.16)), (1.0, (168, 85, 247, 0.12))])]);
-                        kit::border(&p, r, 12, rgba(255, 120, 190, 0.7));
-                        kit::border(&p, r.shrink(1.0), 11, rgba(255, 79, 154, 0.25));
-                        kit::grad(&p, m, 21, &[Grad::Linear(135.0, win::PINK_VIOLET)]);
-                        let t = Rect::from_min_size(pos2(r.max.x - 35.0, r.center().y - 10.0), vec2(20.0, 20.0));
-                        kit::grad(&p, t, 10, &[Grad::Linear(135.0, win::PINK_VIOLET)]);
-                        win::check(&p, t.center(), 1.0, Stroke::new(2.0_f32, Color32::WHITE));
-                    } else {
-                        kit::fill(&p, r, 12, white(if resp.hovered() { 0.07 } else { 0.04 }));
-                        kit::border(&p, r, 12, win::LINE);
-                        kit::fill(&p, m, 21, white(0.08));
-                    }
-                    kit::txc(&p, m, mono, T(F::M900, 14.0, 0.56), Color32::WHITE);
-                    kit::txl(&p, r.min.x + 73.0, r.center().y, name, T(F::M800, 15.0, 0.0), Color32::WHITE);
-                    if resp.clicked() && !on {
-                        actions.set_lang = Some(kind);
-                    }
+                let r = rect(bx, by + lh + 14.0, bw, 52.0);
+                win::rows_box(&p, r);
+                kit::svg(&p, "t_globe", Rect::from_center_size(pos2(r.min.x + 25.0, r.center().y), vec2(18.0, 18.0)), white(0.85));
+                kit::txl(&p, r.min.x + 46.0, r.center().y, tr(lang, "Idioma", "Language"), T(F::M700, 13.0, 0.0), Color32::WHITE);
+                let sel = rect(r.max.x - 179.0, r.min.y + 9.0, 170.0, 34.0);
+                recorder.record("#set-lang", sel);
+                let resp = win::click(ui, sel);
+                let open = ui_state.lang_menu;
+                kit::fill(&p, sel, 9, white(if resp.hovered() || open { 0.12 } else { 0.07 }));
+                kit::border(&p, sel, 9, if open { rgba(255, 120, 190, 0.7) } else { white(0.16) });
+                kit::txl(&p, sel.min.x + 13.0, sel.center().y, lang.name(), T(F::M700, 12.5, 0.0), Color32::WHITE);
+                let (c, d) = (pos2(sel.max.x - 18.0, sel.center().y), if open { -2.5 } else { 2.5 });
+                p.line(vec![c + vec2(-5.0, -d), c + vec2(0.0, d), c + vec2(5.0, -d)], Stroke::new(1.8_f32, white(0.8)));
+                if resp.clicked() {
+                    ui_state.lang_menu = !open;
                 }
-
-                let y = gy + 96.0;
+                lang_at = Some(sel);
+                let y = r.max.y + 20.0;
                 win::label(&p, bx, y, i18n.ui(lang, "set_when_opening"));
                 style_controls(ui, &p, bx + bw, y + 7.0, lang, ui_state, actions);
                 let r = rect(bx, y + 22.0, bw, 61.0);
@@ -229,6 +215,32 @@ pub fn show_settings_modal(
                 if hit.clicked() {
                     ui_state.perf_mode = !ui_state.perf_mode;
                     actions.perf_mode_changed = true;
+                    actions.settings_changed = true;
+                }
+
+                let y = r.max.y + 20.0;
+                win::label(&p, bx, y, tr(lang, "Trofeos", "Trophies"));
+                trophy_controls(ui, &p, bx + bw, y + 7.0, lang, ui_state, actions);
+                let r = rect(bx, y + 22.0, bw, 61.0);
+                win::rows_box(&p, r);
+                let c = &mut ui_state.trophy_cards;
+                let sub = match (c.on, c.choice, c.game) {
+                    (false, ..) => tr(lang, "Apagada: al ganar uno sale solo un aviso corto de texto", "Off: when you earn one you only get a short text notice").to_owned(),
+                    (true, None, Some(g)) => format!("{} {}", tr(lang, "Salta cuando ganás uno mientras jugás. En el juego usás", "Pops up when you earn one while playing. In the game you use"), g.name()),
+                    _ => tr(lang, "Salta cuando ganás uno mientras jugás, con la app abierta", "Pops up when you earn one while playing, with the app open").to_owned(),
+                };
+                win::row_text(&p, r.min.x + 15.0, r.min.y + 1.0, tr(lang, "Tarjeta de trofeo", "Trophy card"), &sub);
+                let t = rect(r.max.x - 61.0, r.min.y + 17.5, 46.0, 26.0);
+                recorder.record("#set-trophy-toggle", t);
+                let hit = win::click(ui, t);
+                kit::toggle(&p, t, c.on);
+                if hit.clicked() {
+                    c.on = !c.on;
+                    if c.on {
+                        c.show_sample();
+                    } else {
+                        c.drop_samples();
+                    }
                     actions.settings_changed = true;
                 }
             }
@@ -419,8 +431,14 @@ pub fn show_settings_modal(
             }
         }
         ui.set_clip_rect(old_clip);
+        if let Some(sel) = lang_at.filter(|_| ui_state.lang_menu) {
+            lang_list(ui, screen, sel, lang, ui_state, recorder, actions);
+        }
         (w, close)
     });
+    if !ui_state.show_settings_modal || close {
+        ui_state.lang_menu = false;
+    }
     if close || ui_state.show_help_modal {
         ui_state.show_settings_modal = false;
     }
@@ -439,26 +457,84 @@ fn status_rows(p: &egui::Painter, r: Rect, rows: &[(&str, &str, String, u8)], re
     }
 }
 
+/// Lista de idiomas debajo de su botón. Tapa lo de atrás: un clic afuera la cierra y nada más.
+fn lang_list(ui: &mut egui::Ui, screen: Rect, sel: Rect, lang: Lang, ui_state: &mut UiState, recorder: &mut LayoutRecorder, actions: &mut UiActions) {
+    const ROW: f32 = 36.0;
+    let out = ui.interact(screen, ui.id().with("lang_out"), egui::Sense::click());
+    let p = ui.painter().with_clip_rect(screen);
+    let h = Lang::ALL.len() as f32 * ROW + 10.0;
+    let y = if sel.max.y + 6.0 + h > screen.max.y - 8.0 { sel.min.y - 6.0 - h } else { sel.max.y + 6.0 };
+    let r = rect(sel.min.x, y, sel.width(), h);
+    kit::shadow(&p, r, 11, 10, 26, rgba(0, 0, 0, 0.6));
+    kit::fill(&p, r, 11, Color32::from_rgb(29, 24, 50));
+    kit::border(&p, r, 11, white(0.16));
+    for (i, l) in Lang::ALL.into_iter().enumerate() {
+        let o = rect(r.min.x + 5.0, r.min.y + 5.0 + i as f32 * ROW, r.width() - 10.0, ROW);
+        recorder.record(&format!("#set-lang-{}", l.code()), o);
+        let resp = win::click(ui, o);
+        let on = l == lang;
+        if on {
+            kit::fill(&p, o, 8, rgba(255, 79, 154, 0.2));
+        } else if resp.hovered() {
+            kit::fill(&p, o, 8, white(0.09));
+        }
+        kit::txl(&p, o.min.x + 10.0, o.center().y, l.name(), T(F::M700, 12.5, 0.0), if on || resp.hovered() { Color32::WHITE } else { white(0.8) });
+        if on {
+            win::check(&p, pos2(o.max.x - 15.0, o.center().y), 0.9, Stroke::new(2.0_f32, Color32::from_rgb(255, 122, 182)));
+        }
+        if resp.clicked() {
+            ui_state.lang_menu = false;
+            if !on {
+                actions.set_lang = Some(l);
+            }
+        }
+    }
+    if out.clicked() {
+        ui_state.lang_menu = false;
+    }
+}
+
+/// Botón chico de opción, de derecha a izquierda desde `x`.
+fn chip(ui: &mut egui::Ui, p: &egui::Painter, x: &mut f32, cy: f32, s: &str, on: bool) -> bool {
+    let t = T(F::M700, 10.5, 0.0);
+    let w = (t.width(p, s) + 14.0).round();
+    *x -= w;
+    let r = rect(*x, cy - 10.0, w, 20.0);
+    *x -= 4.0;
+    let resp = win::click(ui, r);
+    if on {
+        kit::grad(p, r, 6, &[Grad::Linear(100.0, kit::PILL)]);
+    } else {
+        kit::fill(p, r, 6, white(if resp.hovered() { 0.12 } else { 0.06 }));
+        kit::border(p, r, 6, white(0.12));
+    }
+    kit::txc(p, r, s, t, if on || resp.hovered() { Color32::WHITE } else { white(0.72) });
+    resp.clicked()
+}
+
+/// Estilo de la tarjeta de trofeo. Elegir uno muestra un ejemplo.
+fn trophy_controls(ui: &mut egui::Ui, p: &egui::Painter, right: f32, cy: f32, lang: Lang, ui_state: &mut UiState, actions: &mut UiActions) {
+    let mut x = right;
+    let c = &mut ui_state.trophy_cards;
+    let all = [Some(Style::Steam), Some(Style::Xbox), Some(Style::Ps5), None];
+    for st in all {
+        let s = st.map_or(tr(lang, "Igual que el juego", "Same as the game"), Style::name);
+        if chip(ui, p, &mut x, cy, s, c.on && c.choice == st) {
+            c.choice = st;
+            c.on = true;
+            c.show_sample();
+            actions.settings_changed = true;
+        }
+    }
+}
+
 /// Límite de FPS y medidor (solo de la app nativa), a la derecha del rótulo "Rendimiento".
 /// Aspecto de las barras: el de siempre o el del juego.
 fn style_controls(ui: &mut egui::Ui, p: &egui::Painter, right: f32, cy: f32, lang: Lang, ui_state: &mut UiState, actions: &mut UiActions) {
-    let t = T(F::M700, 10.5, 0.0);
     let mut x = right;
     for (s, gta) in [("GTA", true), (tr(lang, "Clásico", "Classic"), false)] {
-        let w = (t.width(p, s) + 14.0).round();
-        x -= w;
-        let r = rect(x, cy - 10.0, w, 20.0);
-        x -= 4.0;
-        let resp = win::click(ui, r);
         let on = ui_state.gta.on == gta;
-        if on {
-            kit::grad(p, r, 6, &[Grad::Linear(100.0, kit::PILL)]);
-        } else {
-            kit::fill(p, r, 6, white(if resp.hovered() { 0.12 } else { 0.06 }));
-            kit::border(p, r, 6, white(0.12));
-        }
-        kit::txc(p, r, s, t, if on || resp.hovered() { Color32::WHITE } else { white(0.72) });
-        if resp.clicked() && !on {
+        if chip(ui, p, &mut x, cy, s, on) && !on {
             ui_state.switch_style(gta);
             ui_state.gta.go(super::gta::GtaTab::Map);
             actions.settings_changed = true;
@@ -468,24 +544,8 @@ fn style_controls(ui: &mut egui::Ui, p: &egui::Painter, right: f32, cy: f32, lan
 }
 
 fn fps_controls(ui: &mut egui::Ui, p: &egui::Painter, right: f32, cy: f32, lang: Lang, ui_state: &mut UiState, actions: &mut UiActions) {
-    let t = T(F::M700, 10.5, 0.0);
     let mut x = right;
-    let mut chip = |ui: &mut egui::Ui, s: &str, on: bool| {
-        let w = (t.width(p, s) + 14.0).round();
-        x -= w;
-        let r = rect(x, cy - 10.0, w, 20.0);
-        x -= 4.0;
-        let resp = win::click(ui, r);
-        if on {
-            kit::grad(p, r, 6, &[Grad::Linear(100.0, kit::PILL)]);
-        } else {
-            kit::fill(p, r, 6, white(if resp.hovered() { 0.12 } else { 0.06 }));
-            kit::border(p, r, 6, white(0.12));
-        }
-        kit::txc(p, r, s, t, if on || resp.hovered() { Color32::WHITE } else { white(0.72) });
-        resp.clicked()
-    };
-    if chip(ui, tr(lang, "Medidor", "Meter"), ui_state.show_fps_meter) {
+    if chip(ui, p, &mut x, cy, tr(lang, "Medidor", "Meter"), ui_state.show_fps_meter) {
         ui_state.show_fps_meter = !ui_state.show_fps_meter;
         actions.fps_meter_changed = true;
         actions.settings_changed = true;
@@ -497,7 +557,7 @@ fn fps_controls(ui: &mut egui::Ui, p: &egui::Painter, right: f32, cy: f32, lang:
             FpsLimit::Unlimited => tr(lang, "Sin límite", "Unlimited").to_owned(),
         };
         let on = ui_state.fps_limit == lim;
-        if chip(ui, &s, on) && !on {
+        if chip(ui, p, &mut x, cy, &s, on) && !on {
             ui_state.fps_limit = lim;
             actions.set_fps_limit = Some(lim);
             actions.settings_changed = true;
@@ -707,6 +767,7 @@ pub fn show_game_mods_modal(
     let violet = Color32::from_rgb(192, 132, 252);
     let yellow = Color32::from_rgb(255, 207, 86);
     let green = Color32::from_rgb(52, 211, 153);
+    let gold = Color32::from_rgb(253, 186, 116);
     let phone = ui_state.mod_tab == ModTab::Phone;
     let (lead, cards) = if phone {
         (
@@ -715,7 +776,7 @@ pub fn show_game_mods_modal(
                 "Una app **Leonida Map** dentro del iFruit del personaje, dibujada en la pantalla del teléfono. Se sincroniza sola con este mapa.",
                 "A **Leonida Map** app inside your character's iFruit, drawn on the phone screen. It syncs with this map by itself.",
             ),
-            [
+            vec![
                 ("c_live", pink, tr(lang, "Cerca tuyo", "Near you"), tr(lang, "Los secretos más cercanos con su ícono y distancia.", "Closest secrets with their icon and distance.")),
                 ("c_flag", violet, tr(lang, "GPS en un toque", "GPS in one tap"), tr(lang, "Poné cualquier punto de destino sin salir del juego.", "Set any waypoint without leaving the game.")),
                 ("c_route", yellow, tr(lang, "Ruta del Portal", "Portal route"), tr(lang, "Paso a paso. Al marcar uno, el GPS salta al siguiente.", "Step by step. Marking one advances GPS to the next.")),
@@ -726,14 +787,16 @@ pub fn show_game_mods_modal(
         (
             tr(
                 lang,
-                "El script **leonida_tracker.luau** conecta el juego con este mapa.",
-                "The **leonida_tracker.luau** script connects the game with this map.",
+                "Conecta el juego con este mapa y te avisa los trofeos. Se instala todo junto, con un solo botón.",
+                "Connects the game with this map and tells you about trophies. It all installs together, with one button.",
             ),
-            [
+            vec![
                 ("c_pin", pink, tr(lang, "Tu ubicación en vivo", "Your live location"), tr(lang, "El mapa te sigue mientras jugás.", "The map follows you while playing.")),
                 ("c_flag", violet, tr(lang, "GPS desde el mapa", "GPS from the map"), tr(lang, "Elegí un punto y aparece como destino en el juego.", "Pick any point and it sets a waypoint in-game.")),
                 ("sun", yellow, tr(lang, "Día y noche", "Day & night"), tr(lang, "El mapa usa la hora del juego.", "The map matches in-game time.")),
                 ("c_radar", green, tr(lang, "Radar de cercanía", "Proximity radar"), tr(lang, "Muestra los secretos sin encontrar a tu alrededor.", "Alerts on unfound secrets nearby.")),
+                ("c_cup", gold, tr(lang, "Trofeos y logros", "Trophies and achievements"), tr(lang, "Al ganar uno salta el cartel de PS5, Xbox o Steam, y queda marcado en Progreso.", "When you earn one, the PS5, Xbox or Steam pop-up shows, and it gets marked in Progress.")),
+                ("c_map", pink, tr(lang, "Coleccionables", "Collectibles"), tr(lang, "Los que tenés cerca salen en el minimapa, y al agarrarlos se marcan solos.", "Nearby ones show on the minimap, and get marked when you pick them up.")),
             ],
         )
     };
@@ -742,14 +805,19 @@ pub fn show_game_mods_modal(
         "En el juego, abrí el teléfono y buscá el ícono **Leonida Map**. Si no aparece, reiniciá el juego una vez.",
         "In the game, open the phone and look for the **Leonida Map** icon. If it doesn't show up, restart the game once.",
     );
+    let track_tip = tr(
+        lang,
+        "Los mods solo **leen** el juego y ponen el destino que elegís: no cambian tu partida ni desbloquean trofeos. En el juego, **Shift + Fin** cambia el cartel entre PS5, Xbox y Steam.",
+        "The mods only **read** the game and set the waypoint you pick: they don't change your save or unlock trophies. In the game, **Shift + End** switches the pop-up between PS5, Xbox and Steam.",
+    );
     let close = win::modal(ctx, "mods_modal", |ui, p| {
         let bw = 558.0_f32.min(screen.width() - 66.0);
         let lead_h = win::lead_h(&p, bw, lead);
         let cards_h = win::cards_h(&p, bw, &cards);
-        let tip_h = win::tip_h(&p, bw, true, phone_tip);
+        let tip_h = win::tip_h(&p, bw, true, if phone { phone_tip } else { track_tip });
         let content = match ui_state.mod_tab {
             ModTab::Game => 494.3,
-            ModTab::Tracker => (lead_h + 14.0 + cards_h + 159.0).max((screen.height() - 230.0).min(470.0) - 38.0),
+            ModTab::Tracker => lead_h + 14.0 + cards_h + 173.0 + 122.0 + tip_h,
             ModTab::Phone => lead_h + 14.0 + cards_h + 173.0 + tip_h,
         };
         let (w, fade) = win::tabbed(ctx, "mods", ui_state.mod_tab as usize, screen, bw + 42.0, 132.3 + content + 86.0);
@@ -766,7 +834,7 @@ pub fn show_game_mods_modal(
         let seg = rect(bx, w.min.y + 72.3, bw, 42.0);
         recorder.record("#mm-seg", seg);
         let game_ok = mod_status.vise_found && !mod_status.game_exe.is_empty();
-        let track_ok = mod_status.mod_installed && mod_status.mod_up_to_date;
+        let track_ok = mod_status.mod_installed && mod_status.mod_up_to_date && mod_status.extras_ok();
         let phone_ok = mod_status.phone_installed && mod_status.phone_up_to_date;
         let tabs = [
             Tab { icon: "t_pad", label: tr(lang, "Juego", "Game"), id: "", dot: Some(("#mm-sd-game", game_ok)) },
@@ -893,7 +961,7 @@ pub fn show_game_mods_modal(
             win::cards(ui, &p, bx, y, bw, &cards);
             let y = y + cards_h + 20.0;
             win::label(&p, bx, y, tr(lang, "Estado", "Status"));
-            let r = rect(bx, y + 22.0, bw, 61.0);
+            let r = rect(bx, y + 22.0, bw, if phone { 61.0 } else { 183.0 });
             win::rows_box(&p, r);
             let (inst, fresh, file, sub_id, st_id, in_id, un_id) = if phone {
                 (mod_status.phone_installed, mod_status.phone_up_to_date, "leonida_phone.luau", "#mm-phone-sub", "#mm-st-phone", "#mm-phone-install", "#mm-phone-uninstall")
@@ -917,9 +985,59 @@ pub fn show_game_mods_modal(
                     tr(lang, g("No instalado", "No instalada"), "Not installed"), 3, tr(lang, "Instalar en GTA VI", "Install in GTA VI"),
                 )
             };
-            win::row_text(&p, r.min.x + 15.0, r.min.y + 1.0, file, sub);
+            // En el mapa en vivo cada fila dice qué hace el mod; el estado queda en la etiqueta
+            let (title, sub) = if phone {
+                (file, sub)
+            } else {
+                (
+                    tr(lang, "Mapa en vivo", "Live map"),
+                    tr(lang, "Le pasa al mapa tu posición, la hora y el destino", "Sends the map your position, the time and your waypoint"),
+                )
+            };
+            win::row_text(&p, r.min.x + 15.0, r.min.y + 1.0, title, sub);
             recorder.record(sub_id, rect(r.min.x + 15.0, r.min.y + 32.0, T(F::V600, 11.5, 0.0).width(&p, sub), 15.0));
-            win::badge(&p, r.max.x - 15.0, r.center().y, pill, tone, st_id, recorder);
+            win::badge(&p, r.max.x - 15.0, r.min.y + 30.5, pill, tone, st_id, recorder);
+            let act = if !phone && inst && fresh && !mod_status.extras_ok() { tr(lang, "Actualizar", "Update") } else { act };
+            if !phone {
+                let m = mod_status;
+                let extras = [
+                    (
+                        tr(lang, "Avisos de trofeos", "Trophy alerts"),
+                        tr(lang, "Cartel al ganar uno, y se marca solo en el mapa", "Pop-up when you earn one, and it gets marked on the map"),
+                        (m.trophies_on, m.trophies_installed, m.trophies_up_to_date), "#mm-trophies", "#mm-st-trophies",
+                    ),
+                    (
+                        tr(lang, "Coleccionables en el minimapa", "Collectibles on the minimap"),
+                        if ui_state.minimap_empty {
+                            tr(lang, "Están apagados en los filtros: no se ve ninguno", "Switched off in the filters: none will show")
+                        } else {
+                            tr(lang, "Se ven los que tenés prendidos en los filtros", "Shows the ones switched on in the filters")
+                        },
+                        (m.collectibles_on, m.collectibles_installed, m.collectibles_up_to_date), "#mm-col", "#mm-st-col",
+                    ),
+                ];
+                for (n, (title, sub, (on, there, fresh), id, st)) in extras.into_iter().enumerate() {
+                    let y = r.min.y + 61.0 * (n + 1) as f32;
+                    win::row_line(&p, r, y);
+                    win::row_text(&p, r.min.x + 15.0, y + 1.0, title, sub);
+                    let sw = rect(r.max.x - 57.0, y + 19.0, 42.0, 24.0);
+                    recorder.record(id, sw);
+                    kit::toggle(&p, sw, on);
+                    if win::click(ui, sw.expand(8.0)).clicked() {
+                        if n == 0 { actions.toggle_trophies_mod = true } else { actions.toggle_collectibles_mod = true }
+                    }
+                    let (s, tone) = if !on {
+                        (tr(lang, "Apagados", "Off"), 0)
+                    } else if fresh {
+                        (tr(lang, "Actualizados", "Up to date"), 1)
+                    } else if there {
+                        (tr(lang, "Versión vieja", "Outdated"), 2)
+                    } else {
+                        (tr(lang, "No instalados", "Not installed"), 3)
+                    };
+                    win::badge(&p, sw.min.x - 12.0, y + 31.0, s, tone, st, recorder);
+                }
+            }
 
             let y = r.max.y + 16.0;
             let un = tr(lang, "Desinstalar", "Uninstall");
@@ -936,9 +1054,7 @@ pub fn show_game_mods_modal(
                     if phone { actions.uninstall_phone_mod = true } else { actions.uninstall_tracker_mod = true }
                 }
             }
-            if phone {
-                win::tip(&p, rect(bx, a.max.y + 14.0, bw, tip_h), Some(("c_info", white(0.85))), phone_tip);
-            }
+            win::tip(&p, rect(bx, a.max.y + 14.0, bw, tip_h), Some(("c_info", white(0.85))), if phone { phone_tip } else { track_tip });
         }
         ui.set_clip_rect(old_clip);
         (w, close)
@@ -1057,6 +1173,8 @@ mod tests {
         let mut s = UiState { show_settings_modal: true, settings_tab: SettingsTab::Map, ..Default::default() };
         let mut layers = crate::world_data::LayerVisibility::default();
         let mut time = 0.0;
+        let rec = std::cell::RefCell::new(LayoutRecorder { active: true, ..Default::default() });
+        let chosen = std::cell::Cell::new(None);
         let mut tap = |s: &mut UiState, layers: &mut crate::world_data::LayerVisibility, x: f32, y: f32| {
             let pos = pos2(x, y);
             let press = |pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
@@ -1069,7 +1187,9 @@ mod tests {
                     ..Default::default()
                 };
                 let _ = ctx.run(raw, |ctx| {
-                    show_settings_modal(ctx, s, Lang::Es, &i18n, layers, &mut LayoutRecorder::default(), &mut UiActions::default());
+                    let mut act = UiActions::default();
+                    show_settings_modal(ctx, s, Lang::Es, &i18n, layers, &mut rec.borrow_mut(), &mut act);
+                    chosen.set(chosen.get().or(act.set_lang));
                 });
             }
         };
@@ -1078,5 +1198,30 @@ mod tests {
         assert_eq!(layers.roads, !was);
         tap(&mut s, &mut layers, 1006.0, 254.0);
         assert!(s.show_help_modal && !s.show_settings_modal);
+
+        // La lista de idiomas se abre, y un clic afuera cierra solo la lista
+        s.show_help_modal = false;
+        s.show_settings_modal = true;
+        s.settings_tab = SettingsTab::Lang;
+        let mid = |id: &str| {
+            let r = &rec.borrow().items[id];
+            (r.x + r.w * 0.5, r.y + r.h * 0.5)
+        };
+        // La pestaña termina de abrirse
+        for _ in 0..4 {
+            tap(&mut s, &mut layers, 800.0, 230.0);
+        }
+        let (x, y) = mid("#set-lang");
+        tap(&mut s, &mut layers, x, y);
+        assert!(s.lang_menu);
+        tap(&mut s, &mut layers, 20.0, 20.0);
+        assert!(!s.lang_menu && s.show_settings_modal && chosen.get().is_none());
+        // Elegir el otro no toca lo que hay debajo de la lista
+        let style = s.gta.on;
+        tap(&mut s, &mut layers, x, y);
+        let (x, y) = mid("#set-lang-en");
+        tap(&mut s, &mut layers, x, y);
+        assert_eq!(chosen.get(), Some(Lang::En));
+        assert!(!s.lang_menu && s.gta.on == style);
     }
 }

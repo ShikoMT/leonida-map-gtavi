@@ -289,6 +289,8 @@ impl LeonidaApp {
             self.layers = LayerVisibility { buildings: b, roads: r, labels: l, borders: o };
         }
         let saved = |k: &str| progress.extra.get(k);
+        self.ui.trophy_cards.on = saved("trophyCard").and_then(|v| v.as_bool()).unwrap_or(true);
+        self.ui.trophy_cards.style = saved("trophyCardStyle").and_then(|v| v.as_str()).and_then(crate::ui::trophy_card::Style::from_code).unwrap_or_default();
         self.ui.pc.address = saved("pcAddress").and_then(|v| v.as_str()).unwrap_or("").to_string();
         self.ui.pc.live_on = saved("pcLive").and_then(|v| v.as_bool()).unwrap_or(false);
         let _ = lan::DEVICE.set(android_bridge::device_name());
@@ -419,6 +421,8 @@ impl LeonidaApp {
                 w.progress.extra.insert("newsSeen".into(), news::VERSION.into());
             }
             w.progress.set_gta_style(self.ui.gta.on);
+            w.progress.extra.insert("trophyCard".into(), self.ui.trophy_cards.on.into());
+            w.progress.extra.insert("trophyCardStyle".into(), self.ui.trophy_cards.style.code().into());
             w.progress.extra.insert("dockHidden".into(), self.ui.gta.dock_hidden.into());
             w.progress.extra.insert("dockTools".into(), self.ui.gta.dock_tools.into());
             w.progress.extra.insert("pcAddress".into(), self.ui.pc.address.clone().into());
@@ -717,9 +721,12 @@ impl LeonidaApp {
                 LanEvent::Synced(Ok((at, all))) => {
                     self.ui.pc.busy = false;
                     self.pc_connected(at);
+                    let mut trophies = Vec::new();
                     if let Some(w) = &mut self.world {
                         let ids: Vec<String> = all.found.iter().cloned().collect();
-                        let before = w.found_ids.len();
+                        let places = |ids: &HashSet<String>| ids.iter().filter(|id| !id.starts_with("trofeo:")).count();
+                        let before = places(&w.found_ids);
+                        let new_trophies = crate::trophies::known(ids.iter().filter(|id| !w.found_ids.contains(*id)));
                         // Added to what is here now: something may have been marked while it was travelling
                         w.found_ids.extend(resolve_found_with_aliases(&ids, &build_alias_map(&w.pois)));
                         for (k, v) in &all.notes {
@@ -731,9 +738,10 @@ impl LeonidaApp {
                         if self.ui.marker_editor.is_none() {
                             w.markers = all.markers.clone();
                         }
+                        trophies = new_trophies;
                         w.filters.recount(&w.pois, &w.found_ids);
                         self.synced_print = w.mine().print();
-                        let (new, total) = (w.found_ids.len() - before, w.found_ids.len());
+                        let (new, total) = (places(&w.found_ids) - before, places(&w.found_ids));
                         self.ui.pc_synced = true;
                         self.lan.watch_progress(Some(&all));
                         self.pc_note(
@@ -745,7 +753,15 @@ impl LeonidaApp {
                     self.pois_dirty = true;
                     self.chains_dirty = true;
                     self.save_progress();
-                    self.ui.show_toast(tr(lang, "Progreso sincronizado con la PC", "Progress synced with the PC"));
+                    let mut msg = tr(lang, "Progreso sincronizado con la PC", "Progress synced with the PC").to_string();
+                    // A few come with their card; the first time there may be dozens
+                    if self.ui.trophy_cards.on && trophies.len() <= 3 {
+                        trophies.iter().for_each(|id| self.ui.trophy_cards.push(id));
+                    } else if !trophies.is_empty() {
+                        let what = if trophies.len() == 1 { tr(lang, "trofeo", "trophy") } else { tr(lang, "trofeos", "trophies") };
+                        msg = format!("{msg} · {} {what}", trophies.len());
+                    }
+                    self.ui.show_toast(msg);
                 }
                 LanEvent::Synced(Err(why)) => {
                     self.ui.pc.busy = false;
@@ -909,13 +925,23 @@ impl LeonidaApp {
                     g.brief = (!arg.is_empty()).then(|| arg.to_owned());
                     g.brief_sel = None;
                 }
+                "tarjeta" => {
+                    let cards = &mut self.ui.trophy_cards;
+                    cards.style = crate::ui::trophy_card::Style::from_code(arg).unwrap_or_default();
+                    cards.show_sample();
+                    cards.fixed = Some(2.0);
+                }
                 "config" => {
+                    self.ui.lang_menu = arg.ends_with('i');
+                    let n = arg.trim_end_matches('i').parse::<usize>().ok();
                     self.ui.active_modal = ActiveModal::Settings(n.unwrap_or(0).min(3));
                     self.ui.settings_pill_pos = n.unwrap_or(0).min(3) as f32;
                 }
                 "progreso" => {
                     g.go(GtaTab::Progress);
                     g.prog_stats = arg == "stats";
+                    g.prog_trophies = arg.starts_with("trofeo");
+                    g.trophy_sel = arg.strip_prefix("trofeo-").and_then(crate::trophies::by_id).map(|t| t.id);
                     g.prog_group = n;
                 }
                 _ => {}
@@ -1977,6 +2003,21 @@ impl LeonidaApp {
         }
         if let Some(new_lang) = ui_actions.set_lang {
             self.ui.lang = new_lang;
+            self.save_progress();
+            keep_animating = true;
+        }
+        if let Some(id) = ui_actions.toggle_trophy {
+            android_bridge::haptic(false);
+            if let Some(w) = &mut self.world {
+                let key = crate::trophies::key(id);
+                if !w.found_ids.remove(&key) {
+                    w.found_ids.insert(key);
+                }
+            }
+            self.save_progress();
+            keep_animating = true;
+        }
+        if ui_actions.settings_changed {
             self.save_progress();
             keep_animating = true;
         }

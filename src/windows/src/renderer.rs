@@ -46,6 +46,7 @@ struct OverlayUniforms {
     view_proj: [[f32; 4]; 4],
     color: [f32; 4],
     flags: [f32; 4],
+    extra: [f32; 4],
 }
 
 const OVERLAY_ALIGN: u64 = 256;
@@ -57,6 +58,8 @@ struct CountyMesh {
     vertex_count: u32,
     field_bg: wgpu::BindGroup,
     _field_tex: wgpu::Texture,
+    /// Su contorno dentro de `border_vertex_buf`
+    border: std::ops::Range<u32>,
     opacity: f32,
 }
 
@@ -120,11 +123,14 @@ pub struct Renderer {
     overlay_pipeline: wgpu::RenderPipeline,
     county_field_pipeline: wgpu::RenderPipeline,
     border_line_pipeline: wgpu::RenderPipeline,
+    border_pipeline: wgpu::RenderPipeline,
     overlay_uniform_buf: wgpu::Buffer,
     overlay_bind_group: wgpu::BindGroup,
     county_meshes: Vec<CountyMesh>,
     border_vertex_buf: wgpu::Buffer,
-    border_vertex_count: u32,
+    border_all: std::ops::Range<u32>,
+    /// Cuánto se ven los límites de todos (se apagan cuando hay uno elegido)
+    border_all_on: f32,
     chain_lines: Vec<ChainLineMesh>,
 
     egui_renderer: egui_wgpu::Renderer,
@@ -802,8 +808,41 @@ impl Renderer {
                 cache: None,
             });
 
+        // Límites de condados: igual que la anterior, con el recorrido para el punteado
+        let border_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("border_pipeline"),
+            layout: Some(&overlay_pipeline_layout),
+            vertex: wgpu::VertexState {
+                module: &overlay_shader,
+                entry_point: Some("vs_border"),
+                buffers: &[wgpu::VertexBufferLayout {
+                    array_stride: std::mem::size_of::<crate::world_data::BorderVert>() as u64,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2, 3 => Float32x2],
+                }],
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &overlay_shader,
+                entry_point: Some("fs_border"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format,
+                    blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(),
+            multiview: None,
+            cache: None,
+        });
+        let border_lines = counties.build_border_lines();
+        let border_verts = &border_lines.verts;
+
         let mut county_meshes = Vec::new();
-        for field in counties.build_smooth_area_fields() {
+        for field in counties.build_area_fields() {
             let ext = wgpu::Extent3d {
                 width: field.width.max(1),
                 height: field.height.max(1),
@@ -855,6 +894,7 @@ impl Renderer {
                 usage: wgpu::BufferUsages::VERTEX,
             });
             county_meshes.push(CountyMesh {
+                border: border_lines.one.get(&field.id).cloned().unwrap_or(0..0),
                 id: field.id,
                 vertex_buf: vbuf,
                 vertex_count: 6,
@@ -863,14 +903,12 @@ impl Renderer {
                 opacity: 0.0,
             });
         }
-        let border_verts = counties.build_border_line_verts();
-        let border_vertex_count = border_verts.len() as u32;
         let border_vertex_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("county_borders_vb"),
             contents: if border_verts.is_empty() {
-                &[0u8; std::mem::size_of::<crate::world_data::ScreenLineVert>()]
+                &[0u8; std::mem::size_of::<crate::world_data::BorderVert>()]
             } else {
-                bytemuck::cast_slice(&border_verts)
+                bytemuck::cast_slice(border_verts)
             },
             usage: wgpu::BufferUsages::VERTEX,
         });
@@ -913,11 +951,13 @@ impl Renderer {
             overlay_pipeline,
             county_field_pipeline,
             border_line_pipeline,
+            border_pipeline,
             overlay_uniform_buf,
             overlay_bind_group,
             county_meshes,
             border_vertex_buf,
-            border_vertex_count,
+            border_all: border_lines.all,
+            border_all_on: 1.0,
             chain_lines: Vec::new(),
             egui_renderer,
             blur,
@@ -1071,31 +1111,32 @@ impl Renderer {
         dt: f32,
         cam_dist: f32,
         selected_county: Option<&str>,
+        hovered_county: Option<&str>,
         show_borders: bool,
     ) -> bool {
-        let zoom_fade = ((cam_dist - 700.0) / 1800.0).clamp(0.0, 1.0);
+        // Bajo el mouse se marca solo con el mapa alejado: de cerca taparía lo que se está mirando
+        let zoom_fade = if selected_county.is_some() {
+            ((cam_dist - 700.0) / 1800.0).clamp(0.0, 1.0)
+        } else {
+            ((cam_dist - 3000.0) / 2000.0).clamp(0.0, 1.0)
+        };
+        let selected_county = selected_county.or(hovered_county);
         let alpha = 1.0 - 0.84_f32.powf(dt.clamp(0.0, 0.1) * 60.0);
         let mut animating = false;
-
-        for cm in &mut self.county_meshes {
-            let target = if !show_borders {
-                0.0
-            } else if selected_county == Some(cm.id.as_str()) {
-                0.20 * zoom_fade
-            } else {
-                0.0
-            };
-            let next = cm.opacity + (target - cm.opacity) * alpha;
-            if (next - target).abs() < 0.002 {
-                if (cm.opacity - target).abs() > 0.0 {
-                    cm.opacity = target;
-                    animating = true;
+        let mut go = |v: &mut f32, target: f32| {
+            if *v != target {
+                *v += (target - *v) * alpha;
+                if (*v - target).abs() < 0.004 {
+                    *v = target;
                 }
-            } else {
-                cm.opacity = next;
                 animating = true;
             }
+        };
+        for cm in &mut self.county_meshes {
+            let on = show_borders && selected_county == Some(cm.id.as_str());
+            go(&mut cm.opacity, if on { zoom_fade } else { 0.0 });
         }
+        go(&mut self.border_all_on, if selected_county.is_some() { 1.0 - zoom_fade } else { 1.0 });
         animating
     }
 
@@ -1238,7 +1279,7 @@ impl Renderer {
 
         // Pass 2: County shaded areas + county borders + dashed mystery/portal chain lines
         let has_shade = layers.borders && self.county_meshes.iter().any(|c| c.opacity > 0.003);
-        let draw_borders = layers.borders && self.border_vertex_count > 0;
+        let draw_borders = layers.borders && !self.border_all.is_empty();
         let has_chains = !self.chain_lines.is_empty() && !self.mini;
         if has_shade || draw_borders || has_chains {
             let vp_arr = vp.to_cols_array_2d();
@@ -1246,13 +1287,17 @@ impl Renderer {
             let mut slot = 0usize;
             let mut shade_draws: Vec<(usize, u32)> = Vec::new();
 
+            // Afuera del condado elegido: azul profundo de día, casi negro de noche
+            let (dn, dd) = ([0.027, 0.020, 0.082, 0.56_f32], [0.031, 0.129, 0.212, 0.46_f32]);
+            let shade: [f32; 4] = std::array::from_fn(|i| dn[i] + (dd[i] - dn[i]) * day);
             if has_shade {
                 for (i, cm) in self.county_meshes.iter().enumerate() {
                     if cm.opacity > 0.003 && slot < MAX_OVERLAY_SLOTS {
                         let u = OverlayUniforms {
                             view_proj: vp_arr,
-                            color: [1.0, 0.361, 0.659, cm.opacity], // #ff5ca8
+                            color: [shade[0], shade[1], shade[2], shade[3] * cm.opacity],
                             flags: [srgb_f, 0.0, 0.0, 0.0],
+                            extra: [0.0; 4],
                         };
                         self.queue.write_buffer(
                             &self.overlay_uniform_buf,
@@ -1265,31 +1310,33 @@ impl Renderer {
                 }
             }
 
-            let border_offset = if draw_borders && slot < MAX_OVERLAY_SLOTS {
-                // White dashed county borders matching reference 01_general.png
-                let border_alpha = if day >= 0.5 { 0.72 } else { 0.62 };
-                let u = OverlayUniforms {
-                    view_proj: vp_arr,
-                    color: [1.0, 1.0, 1.0, border_alpha],
-                    // Constant screen-space width regardless of camera distance
-                    flags: [
-                        srgb_f,
-                        self.config.width.max(1) as f32,
-                        self.config.height.max(1) as f32,
-                        1.0 * dpi_scale.max(1.0),
-                    ],
-                };
-                self.queue.write_buffer(
-                    &self.overlay_uniform_buf,
-                    slot as u64 * OVERLAY_ALIGN,
-                    bytemuck::bytes_of(&u),
-                );
-                let off = (slot as u64 * OVERLAY_ALIGN) as u32;
-                slot += 1;
-                Some(off)
-            } else {
-                None
-            };
+            // Primero los de todos y después el del elegido, cada uno con su opacidad
+            let mut border_draws: Vec<(std::ops::Range<u32>, u32)> = Vec::new();
+            if draw_borders {
+                let base = if day >= 0.5 { 0.80 } else { 0.66 };
+                let px = dpi_scale.max(1.0);
+                // Raya y hueco: entre 11 y 22 px. Salta de a doble para que no corran al hacer zoom.
+                let mpp = 2.0 * camera.distance * (crate::camera::FOV_Y_DEG.to_radians() * 0.5).tan()
+                    / self.config.height.max(1) as f32;
+                let period = (mpp * 11.0 * px).max(0.5).log2().ceil().exp2();
+                let mut lines = vec![(self.border_all.clone(), base * self.border_all_on, 1.0)];
+                lines.extend(self.county_meshes.iter().map(|c| (c.border.clone(), 0.96 * c.opacity, 1.2)));
+                for (range, a, half) in lines {
+                    if a < 0.003 || range.is_empty() || slot >= MAX_OVERLAY_SLOTS {
+                        continue;
+                    }
+                    let u = OverlayUniforms {
+                        view_proj: vp_arr,
+                        color: [1.0, 1.0, 1.0, a],
+                        flags: [srgb_f, self.config.width.max(1) as f32, self.config.height.max(1) as f32, half * px],
+                        extra: [period, 0.0, 0.0, 0.0],
+                    };
+                    let off = slot as u64 * OVERLAY_ALIGN;
+                    self.queue.write_buffer(&self.overlay_uniform_buf, off, bytemuck::bytes_of(&u));
+                    border_draws.push((range, off as u32));
+                    slot += 1;
+                }
+            }
 
             let mut chain_draws: Vec<(usize, u32)> = Vec::new();
             for (ci, cl) in self.chain_lines.iter().enumerate() {
@@ -1299,6 +1346,7 @@ impl Renderer {
                         view_proj: vp_arr,
                         color: [cl.color[0], cl.color[1], cl.color[2], 0.30],
                         flags: [srgb_f, self.config.width as f32, self.config.height as f32, 3.4],
+                        extra: [0.0; 4],
                     };
                     self.queue.write_buffer(
                         &self.overlay_uniform_buf,
@@ -1314,6 +1362,7 @@ impl Renderer {
                         view_proj: vp_arr,
                         color: [cl.color[0], cl.color[1], cl.color[2], 0.96],
                         flags: [srgb_f, self.config.width as f32, self.config.height as f32, 1.45],
+                        extra: [0.0; 4],
                     };
                     self.queue.write_buffer(
                         &self.overlay_uniform_buf,
@@ -1349,11 +1398,13 @@ impl Renderer {
                     pass.draw(0..cm.vertex_count, 0..1);
                 }
             }
-            if let Some(b_off) = border_offset {
-                pass.set_pipeline(&self.border_line_pipeline);
-                pass.set_bind_group(0, &self.overlay_bind_group, &[b_off]);
+            if !border_draws.is_empty() {
+                pass.set_pipeline(&self.border_pipeline);
                 pass.set_vertex_buffer(0, self.border_vertex_buf.slice(..));
-                pass.draw(0..self.border_vertex_count, 0..1);
+                for (range, dyn_off) in border_draws {
+                    pass.set_bind_group(0, &self.overlay_bind_group, &[dyn_off]);
+                    pass.draw(range, 0..1);
+                }
             }
             if !chain_draws.is_empty() {
                 pass.set_pipeline(&self.border_line_pipeline);

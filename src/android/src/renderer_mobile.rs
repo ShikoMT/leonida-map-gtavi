@@ -10,7 +10,7 @@ use crate::camera::{Camera, Frustum};
 use crate::icons::IconAtlas;
 use crate::mobile_format::{DecodedMobileChunk, MobileChunkKind, MobileVertex};
 use crate::streaming::{BLD_STREAM_MAX_DIST, ChunkStreamer};
-use crate::world_data::{CountyData, LayerVisibility, ScreenLineVert};
+use crate::world_data::{BorderVert, CountyData, LayerVisibility, ScreenLineVert};
 use bytemuck::{Pod, Zeroable};
 use glam::Vec3;
 use std::collections::{HashMap, HashSet};
@@ -80,6 +80,7 @@ struct OverlayUniforms {
     view_proj: [[f32; 4]; 4],
     color: [f32; 4],
     flags: [f32; 4],
+    extra: [f32; 4],
 }
 
 pub struct GpuMobileChunk {
@@ -248,6 +249,8 @@ pub struct GpuCountyField {
     pub id: String,
     pub vertex_buf: wgpu::Buffer,
     pub bind_group: wgpu::BindGroup,
+    /// Su contorno dentro de `border_vertex_buf`
+    pub border: std::ops::Range<u32>,
 }
 
 pub struct GpuScreenLineBatch {
@@ -329,12 +332,13 @@ pub struct MobileRenderer {
     atlas_rows: f32,
 
     border_line_pipeline: wgpu::RenderPipeline,
+    border_pipeline: wgpu::RenderPipeline,
     county_field_pipeline: wgpu::RenderPipeline,
     overlay_uniform_buf: wgpu::Buffer,
     overlay_uniform_align: u64,
     overlay_bind_group: wgpu::BindGroup,
     border_vertex_buf: wgpu::Buffer,
-    border_vertex_count: u32,
+    border_all: std::ops::Range<u32>,
     county_fields: Vec<GpuCountyField>,
     pub active_county_id: Option<String>,
     chain_line_batches: Vec<GpuScreenLineBatch>,
@@ -1002,8 +1006,9 @@ impl MobileRenderer {
             min_filter: wgpu::FilterMode::Linear,
             ..Default::default()
         });
+        let border_lines = counties.build_border_lines();
         let mut county_fields = Vec::new();
-        for cf in counties.build_smooth_area_fields() {
+        for cf in counties.build_area_fields() {
             let tex = device.create_texture(&wgpu::TextureDescriptor {
                 label: Some("county_field_tex"),
                 size: wgpu::Extent3d {
@@ -1058,6 +1063,7 @@ impl MobileRenderer {
                 usage: wgpu::BufferUsages::VERTEX,
             });
             county_fields.push(GpuCountyField {
+                border: border_lines.one.get(&cf.id).cloned().unwrap_or(0..0),
                 id: cf.id,
                 vertex_buf: vb,
                 bind_group: bg,
@@ -1110,14 +1116,43 @@ impl MobileRenderer {
             cache: None,
         });
 
-        let border_verts = counties.build_border_line_verts();
-        let border_vertex_count = border_verts.len() as u32;
+        // Límites de condados: con el recorrido, para que el punteado siga en las curvas
+        let border_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("border_pipeline"),
+            layout: Some(&overlay_pl),
+            vertex: wgpu::VertexState {
+                module: &overlay_shader,
+                entry_point: Some("vs_border"),
+                buffers: &[wgpu::VertexBufferLayout {
+                    array_stride: std::mem::size_of::<BorderVert>() as u64,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2, 3 => Float32x2],
+                }],
+                compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &overlay_shader,
+                entry_point: Some("fs_border"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: surface_format,
+                    blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+                compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(),
+            multiview: None,
+            cache: None,
+        });
+        let border_verts = &border_lines.verts;
         let border_vertex_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("county_borders_vb"),
             contents: if border_verts.is_empty() {
-                &[0u8; std::mem::size_of::<ScreenLineVert>()]
+                &[0u8; std::mem::size_of::<BorderVert>()]
             } else {
-                bytemuck::cast_slice(&border_verts)
+                bytemuck::cast_slice(border_verts)
             },
             usage: wgpu::BufferUsages::VERTEX,
         });
@@ -1179,12 +1214,13 @@ impl MobileRenderer {
             atlas_cols: atlas.cols as f32,
             atlas_rows: atlas.rows as f32,
             border_line_pipeline,
+            border_pipeline,
             county_field_pipeline,
             overlay_uniform_buf,
             overlay_uniform_align: overlay_align,
             overlay_bind_group,
             border_vertex_buf,
-            border_vertex_count,
+            border_all: border_lines.all,
             county_fields,
             active_county_id: None,
             chain_line_batches: Vec::new(),
@@ -1718,9 +1754,12 @@ impl MobileRenderer {
             .write_buffer(&self.poi_uniform_buf, 0, bytemuck::bytes_of(&poi_u));
 
         // Write dynamic overlay slots:
-        // Slot 0 = county borders, Slot 1 = active county smooth fill,
-        // Slots 2.. = chain halo+core & street route halo+core
-        let mut next_ov_slot = 2usize;
+        // Slot 0 = county borders, Slot 1 = outside of the active county, Slot 2 = its outline,
+        // Slots 3.. = chain halo+core & street route halo+core
+        let mut next_ov_slot = 3usize;
+        // Raya y hueco: entre 11 y 22 px. Salta de a doble para que no corran al hacer zoom.
+        let mpp = 2.0 * camera.distance * (crate::camera::FOV_Y_DEG.to_radians() * 0.5).tan() / swap_h.max(1) as f32;
+        let dash = (mpp * 11.0 * self.native_dpr).max(0.5).log2().ceil().exp2();
         let write_ov = |queue: &wgpu::Queue, slot: usize, color: [f32; 4], half_w_px: f32| {
             let ov_u = OverlayUniforms {
                 view_proj: vp.to_cols_array_2d(),
@@ -1731,6 +1770,7 @@ impl MobileRenderer {
                     swap_h as f32,
                     half_w_px,
                 ],
+                extra: [dash, 0.0, 0.0, 0.0],
             };
             queue.write_buffer(
                 &self.overlay_uniform_buf,
@@ -1738,12 +1778,27 @@ impl MobileRenderer {
                 bytemuck::bytes_of(&ov_u),
             );
         };
-        if layers.borders && self.border_vertex_count > 0 {
-            let border_alpha = if day >= 0.5 { 0.72 } else { 0.62 };
-            write_ov(&self.queue, 0, [1.0, 1.0, 1.0, border_alpha], 1.0 * self.native_dpr);
+        // El condado elegido queda con su contorno y lo de afuera se oscurece; de cerca se va
+        let picked = self.active_county_id.as_ref().and_then(|id| self.county_fields.iter().find(|f| f.id == *id)).filter(|_| layers.borders);
+        let near = ((camera.distance - 700.0) / 1800.0).clamp(0.0, 1.0);
+        let mut border_draws: Vec<(std::ops::Range<u32>, usize)> = Vec::new();
+        if layers.borders {
+            let base = if day >= 0.5 { 0.80 } else { 0.66 };
+            let all = if picked.is_some() { base * (1.0 - near) } else { base };
+            if all > 0.003 && !self.border_all.is_empty() {
+                write_ov(&self.queue, 0, [1.0, 1.0, 1.0, all], self.native_dpr);
+                border_draws.push((self.border_all.clone(), 0));
+            }
         }
-        if self.active_county_id.is_some() {
-            write_ov(&self.queue, 1, [0.94, 0.35, 0.58, 0.24], 1.0);
+        let picked = picked.filter(|_| near > 0.003);
+        if let Some(cf) = picked {
+            let (dn, dd) = ([0.027, 0.020, 0.082, 0.56_f32], [0.031, 0.129, 0.212, 0.46_f32]);
+            let shade: [f32; 4] = std::array::from_fn(|i| dn[i] + (dd[i] - dn[i]) * day);
+            write_ov(&self.queue, 1, [shade[0], shade[1], shade[2], shade[3] * near], 1.0);
+            if !cf.border.is_empty() {
+                write_ov(&self.queue, 2, [1.0, 1.0, 1.0, 0.96 * near], 1.2 * self.native_dpr);
+                border_draws.push((cf.border.clone(), 2));
+            }
         }
         let mut chain_slots: Vec<(usize, usize, usize)> = Vec::new();
         for (bi, batch) in self.chain_line_batches.iter().enumerate() {
@@ -2023,25 +2078,23 @@ impl MobileRenderer {
             pass.set_bind_group(0, &self.offscreen.blit_bg, &[]);
             pass.draw(0..3, 0..1);
 
-            if let Some(cid) = &self.active_county_id {
-                if let Some(cf) = self.county_fields.iter().find(|f| f.id == *cid) {
-                    pass.set_pipeline(&self.county_field_pipeline);
-                    pass.set_bind_group(
-                        0,
-                        &self.overlay_bind_group,
-                        &[self.overlay_uniform_align as u32],
-                    );
-                    pass.set_bind_group(1, &cf.bind_group, &[]);
-                    pass.set_vertex_buffer(0, cf.vertex_buf.slice(..));
-                    pass.draw(0..6, 0..1);
-                }
+            if let Some(cf) = picked {
+                pass.set_pipeline(&self.county_field_pipeline);
+                pass.set_bind_group(
+                    0,
+                    &self.overlay_bind_group,
+                    &[self.overlay_uniform_align as u32],
+                );
+                pass.set_bind_group(1, &cf.bind_group, &[]);
+                pass.set_vertex_buffer(0, cf.vertex_buf.slice(..));
+                pass.draw(0..6, 0..1);
             }
 
-            if layers.borders && self.border_vertex_count > 0 {
-                pass.set_pipeline(&self.border_line_pipeline);
-                pass.set_bind_group(0, &self.overlay_bind_group, &[0]);
+            for (range, slot) in &border_draws {
+                pass.set_pipeline(&self.border_pipeline);
+                pass.set_bind_group(0, &self.overlay_bind_group, &[(*slot as u64 * self.overlay_uniform_align) as u32]);
                 pass.set_vertex_buffer(0, self.border_vertex_buf.slice(..));
-                pass.draw(0..self.border_vertex_count, 0..1);
+                pass.draw(range.clone(), 0..1);
             }
 
             for &(bi, halo_s, core_s) in &chain_slots {
@@ -2118,24 +2171,22 @@ impl MobileRenderer {
                 pass.set_pipeline(&self.blit_pipeline);
                 pass.set_bind_group(0, &self.offscreen.blit_bg, &[]);
                 pass.draw(0..3, 0..1);
-                if let Some(cid) = &self.active_county_id {
-                    if let Some(cf) = self.county_fields.iter().find(|f| f.id == *cid) {
-                        pass.set_pipeline(&self.county_field_pipeline);
-                        pass.set_bind_group(
-                            0,
-                            &self.overlay_bind_group,
-                            &[self.overlay_uniform_align as u32],
-                        );
-                        pass.set_bind_group(1, &cf.bind_group, &[]);
-                        pass.set_vertex_buffer(0, cf.vertex_buf.slice(..));
-                        pass.draw(0..6, 0..1);
-                    }
+                if let Some(cf) = picked {
+                    pass.set_pipeline(&self.county_field_pipeline);
+                    pass.set_bind_group(
+                        0,
+                        &self.overlay_bind_group,
+                        &[self.overlay_uniform_align as u32],
+                    );
+                    pass.set_bind_group(1, &cf.bind_group, &[]);
+                    pass.set_vertex_buffer(0, cf.vertex_buf.slice(..));
+                    pass.draw(0..6, 0..1);
                 }
-                if layers.borders && self.border_vertex_count > 0 {
-                    pass.set_pipeline(&self.border_line_pipeline);
-                    pass.set_bind_group(0, &self.overlay_bind_group, &[0]);
+                for (range, slot) in &border_draws {
+                    pass.set_pipeline(&self.border_pipeline);
+                    pass.set_bind_group(0, &self.overlay_bind_group, &[(*slot as u64 * self.overlay_uniform_align) as u32]);
                     pass.set_vertex_buffer(0, self.border_vertex_buf.slice(..));
-                    pass.draw(0..self.border_vertex_count, 0..1);
+                    pass.draw(range.clone(), 0..1);
                 }
                 for &(bi, halo_s, core_s) in &chain_slots {
                     let batch = &self.chain_line_batches[bi];

@@ -128,6 +128,19 @@ pub struct PoiDatabase {
 }
 
 impl PoiDatabase {
+    /// Fotos de los lugares que lleva la app del teléfono del juego (los que se siguen), sin repetir.
+    pub fn phone_photos(&self) -> Vec<&str> {
+        let mut v: Vec<&str> = self
+            .items
+            .iter()
+            .filter(|i| self.cat_index.get(&i.c).is_some_and(|&c| self.categories[c].trackable))
+            .filter_map(|i| i.img.as_deref())
+            .collect();
+        v.sort_unstable();
+        v.dedup();
+        v
+    }
+
     pub fn load(data_dir: &Path) -> Result<Self, String> {
         let path = data_dir.join("pois.json");
         let text = std::fs::read_to_string(&path)

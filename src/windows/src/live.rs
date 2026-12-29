@@ -62,6 +62,14 @@ impl Default for LiveState {
 pub enum LiveEvent {
     State(LiveState),
     PhoneFound { id: String, found: bool },
+    /// Partida que el juego tiene cargada
+    Save(String),
+    /// Trofeo que el juego ya da por ganado
+    Trophy(&'static str),
+    /// Recién ganado: va con tarjeta
+    NewTrophy(&'static str),
+    /// Estilo de cartel elegido en el juego
+    TrophyStyle(String),
 }
 
 fn now_ms() -> u64 {
@@ -130,7 +138,16 @@ pub fn parse_time_line(line: &str) -> Option<(u32, u32)> {
     }
 }
 
+/// "LEONIDA_PARTIDA <id>": lo que se escriba después es de esa partida.
+fn parse_save_line(line: &str) -> Option<&str> {
+    let id = line[line.find("LEONIDA_PARTIDA ")? + 16..].split_whitespace().next()?;
+    (id.starts_with('p') && id.len() < 24 && id.bytes().all(|b| b.is_ascii_alphanumeric())).then_some(id)
+}
+
 pub fn parse_found_line(line: &str) -> Option<(String, bool)> {
+    if let Some(i) = line.find("LEONIDA_FALTA ") {
+        return Some((line[i + 14..].split_whitespace().next()?.to_string(), false));
+    }
     let idx = line.find("LEONIDA_FOUND ")?;
     let mut parts = line[idx + 14..].split_whitespace();
     let flag = parts.next()?;
@@ -140,6 +157,31 @@ pub fn parse_found_line(line: &str) -> Option<(String, bool)> {
     }
     let found = flag == "1" || flag.eq_ignore_ascii_case("true");
     Some((id.to_string(), found))
+}
+
+/// Trofeos de todo el registro: el mod los escribe al cargar la partida y el resto del registro
+/// puede haber crecido mucho desde entonces.
+fn trophies_in(log: &Path) -> (Vec<&'static str>, Option<String>, Option<String>) {
+    use std::io::BufRead;
+    let Ok(f) = File::open(log) else { return Default::default() };
+    let mut style = None;
+    let mut save = None;
+    let mut out: Vec<&'static str> = Vec::new();
+    for line in std::io::BufReader::new(f).split(b'\n').map_while(Result::ok) {
+        let line = String::from_utf8_lossy(&line);
+        if let Some(s) = crate::trophies::parse_style_line(&line) {
+            style = Some(s.to_owned());
+        }
+        if let Some(id) = parse_save_line(&line) {
+            save = Some(id.to_owned());
+        }
+        if let Some(id) = crate::trophies::parse_line(&line) {
+            if !out.contains(&id) {
+                out.push(id);
+            }
+        }
+    }
+    (out, style, save)
 }
 
 fn lua_quote(s: &str) -> String {
@@ -274,16 +316,17 @@ pub fn write_waypoint_cmd(
     Ok(seq)
 }
 
-/// Writes `scripts/leonida_phone_sync.luau` whenever `leonida_phone.luau` is installed.
-pub fn write_phone_sync(found_ids: &HashSet<String>, lang_code: &str, game_dir: &Path) {
+/// Writes `scripts/leonida_phone_sync.luau` whenever the phone app or the minimap collectibles are installed.
+/// `hide`: categories switched off in the filters, for the minimap.
+pub fn write_phone_sync(found_ids: &HashSet<String>, lang_code: &str, hide: &str, save: &str, game_dir: &Path) {
     let scripts_dir = game_dir.join("scripts");
-    if !scripts_dir.join("leonida_phone.luau").is_file() {
+    if !["leonida_phone.luau", "leonida_coleccionables.luau"].iter().any(|f| scripts_dir.join(f).is_file()) {
         return;
     }
     let mut found: Vec<&str> = found_ids
         .iter()
         .map(|s| s.as_str())
-        .filter(|s| !s.contains(','))
+        .filter(|s| !s.contains(',') && !s.starts_with("trofeo:"))
         .collect();
     found.sort_unstable();
     let lang = if lang_code.eq_ignore_ascii_case("en") {
@@ -293,8 +336,8 @@ pub fn write_phone_sync(found_ids: &HashSet<String>, lang_code: &str, game_dir: 
     };
     let seq = now_ms();
     let content = format!(
-        r#"-- Auto-generado por Leonida Map: encontrados e idioma para la app del teléfono (leonida_phone.luau).
-local SYNC = {{ seq = "{seq}", lang = "{lang}", found = {found} }}
+        r#"-- Auto-generado por Leonida Map: encontrados, idioma y filtros para los mods de Leonida Map.
+local SYNC = {{ seq = "{seq}", lang = "{lang}", found = {found}, hide = {hide}, partida = {save} }}
 local sent = false
 vise.events.on("leonida:sync_request", function()
     sent = false
@@ -306,7 +349,9 @@ vise.on_tick(function()
     end
 end)
 "#,
-        found = lua_quote(&found.join(","))
+        found = lua_quote(&found.join(",")),
+        hide = lua_quote(hide),
+        save = lua_quote(save)
     );
     let p = scripts_dir.join("leonida_phone_sync.luau");
     let tmp = scripts_dir.join("leonida_phone_sync.luau.tmp");
@@ -513,9 +558,34 @@ impl LiveTracker {
                     let mut latest_pos: Option<(f64, f64, f64, f64)> = None;
                     let mut dirty = false;
 
-                    if !is_backlog {
+                    if is_backlog {
+                        let (ids, style, save) = trophies_in(&vise_log);
+                        if let Some(id) = save {
+                            let _ = tx.send(LiveEvent::Save(id));
+                        }
+                        if let Some(s) = style {
+                            let _ = tx.send(LiveEvent::TrophyStyle(s));
+                        }
+                        for id in ids {
+                            let _ = tx.send(LiveEvent::Trophy(id));
+                        }
+                        on_update();
+                    } else {
                         for line in &lines {
-                            if let Some((id, found)) = parse_found_line(line) {
+                            let ev = crate::trophies::parse_new_line(line)
+                                .map(LiveEvent::NewTrophy)
+                                .or_else(|| crate::trophies::parse_line(line).map(LiveEvent::Trophy))
+                                .or_else(|| crate::trophies::parse_style_line(line).map(|s| LiveEvent::TrophyStyle(s.to_owned())));
+                            if let Some(ev) = ev {
+                                let _ = tx.send(ev);
+                                on_update();
+                            }
+                        }
+                        for line in &lines {
+                            if let Some(id) = parse_save_line(line) {
+                                let _ = tx.send(LiveEvent::Save(id.to_owned()));
+                                on_update();
+                            } else if let Some((id, found)) = parse_found_line(line) {
                                 let _ = tx.send(LiveEvent::PhoneFound { id, found });
                                 on_update();
                             }
@@ -925,7 +995,14 @@ mod tests {
                 woke2.store(true, Ordering::SeqCst);
             }),
         );
-        std::thread::sleep(Duration::from_millis(120));
+        // Lo que esté escrito antes de la primera lectura cuenta como viejo
+        for _ in 0..250 {
+            if tracker.shared_state.lock().unwrap().log_found {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(tracker.shared_state.lock().unwrap().log_found, "The log was never read");
 
         // Append live telemetry lines
         {
@@ -936,7 +1013,10 @@ mod tests {
                   LEONIDA_TIME 14 30\n\
                   LEONIDA_WP -1000.0 500.0 10.0\n\
                   LEONIDA_WP_OK 42 SET -1000.0 500.0 10.0\n\
-                  LEONIDA_FOUND 1 portal_01\n",
+                  LEONIDA_FOUND 1 portal_01\n\
+                  [INFO] leonida_trofeos: estilo steam\n\
+                  [INFO] LEONIDA_TROFEO_NUEVO trust\n\
+                  [INFO] LEONIDA_TROFEO trust\n",
             )
             .unwrap();
             f.flush().unwrap();
@@ -944,6 +1024,8 @@ mod tests {
 
         let mut got_pos = false;
         let mut got_found = false;
+        let mut got_trophy = false;
+        let mut seen: Vec<String> = Vec::new();
         for _ in 0..40 {
             for ev in tracker.poll_events() {
                 match ev {
@@ -960,16 +1042,25 @@ mod tests {
                         assert!(found);
                         got_found = true;
                     }
+                    LiveEvent::TrophyStyle(s) => seen.push(s),
+                    LiveEvent::NewTrophy(id) => seen.push(format!("nuevo {id}")),
+                    LiveEvent::Trophy(id) => {
+                        seen.push(id.to_owned());
+                        got_trophy = true;
+                    }
                     _ => {}
                 }
             }
-            if got_pos && got_found {
+            if got_pos && got_found && got_trophy {
                 break;
             }
             std::thread::sleep(Duration::from_millis(40));
         }
         assert!(got_pos, "Expected live LEONIDA_POS event");
         assert!(got_found, "Expected live LEONIDA_FOUND event");
+        assert!(got_trophy, "Expected live LEONIDA_TROFEO event");
+        assert_eq!(seen, ["steam", "nuevo trust", "trust"]);
+        assert_eq!(trophies_in(&log_path), (vec!["trust"], Some("steam".to_owned()), None));
 
         // Truncate vise.log (simulating game restart) and write a fresh position
         fs::write(&log_path, "LEONIDA_POS -3000.0 1500.0 10.0 0.0\n").unwrap();
@@ -999,10 +1090,15 @@ mod tests {
         fs::write(tmp.join("scripts/leonida_phone.luau"), "-- phone").unwrap();
         let mut fset = HashSet::new();
         fset.insert("portal_01".to_string());
-        write_phone_sync(&fset, "en", &tmp);
+        write_phone_sync(&fset, "en", "aros,saltos", "p0a1b2c", &tmp);
         let sync_txt = fs::read_to_string(tmp.join("scripts/leonida_phone_sync.luau")).unwrap();
         assert!(sync_txt.contains("lang = \"en\""));
         assert!(sync_txt.contains("portal_01"));
+        assert!(sync_txt.contains("hide = \"aros,saltos\""));
+        assert!(sync_txt.contains("partida = \"p0a1b2c\""));
+        assert_eq!(parse_save_line("[INFO] LEONIDA_PARTIDA p0a1b2c"), Some("p0a1b2c"));
+        assert_eq!(parse_save_line("LEONIDA_PARTIDA ../x"), None);
+        assert_eq!(parse_found_line("[INFO] LEONIDA_FALTA carta_1"), Some(("carta_1".to_owned(), false)));
 
         // Stationary interpolation returns false (0 redraws when idle)
         let mut pv = PlayerVisual::default();

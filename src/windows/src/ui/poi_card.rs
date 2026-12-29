@@ -147,6 +147,12 @@ pub fn js_round(v: f32) -> i64 {
     (v as f64 + 0.5).floor() as i64
 }
 
+/// El pin del lugar: con su ícono propio si lo tiene, si no el de su fila.
+pub fn draw_item_pin(p: &Painter, ui_state: &UiState, key: &str, item: &PoiItem, r: Rect) {
+    let own = item.ic.as_deref().map(|ic| format!("{key}#{ic}")).filter(|k| ui_state.thumb_uvs.contains_key(k));
+    draw_pin(p, ui_state, own.as_deref().unwrap_or(key), r);
+}
+
 pub fn draw_pin(p: &Painter, ui_state: &UiState, key: &str, r: Rect) {
     if let (Some(tex), Some(&uv)) = (&ui_state.thumb_atlas, ui_state.thumb_uvs.get(key)) {
         p.image(tex.id(), r, uv, Color32::WHITE);
@@ -250,6 +256,8 @@ pub fn show_poi_card_and_lightbox(
                         tr(lang, " (Mi captura)", " (My screenshot)")
                     } else if img.starts_with("cartas/") {
                         ""
+                    } else if img.starts_with("web_") {
+                        tr(lang, " (Foto de una guía)", " (Photo from a guide)")
                     } else {
                         tr(lang, " (Referencia del juego)", " (In-game reference)")
                     };
@@ -353,7 +361,7 @@ fn card(
         let h = bh.max(dh).max(26.0);
         let cy = y + h * 0.5;
         let row_key = filters.row_of(item).map_or(item.c.as_str(), |r| r.key.as_str());
-        draw_pin(&p, ui_state, row_key, Rect::from_min_size(pos2(x, (cy - 13.0).round()), vec2(26.0, 26.0)));
+        draw_item_pin(&p, ui_state, row_key, item, Rect::from_min_size(pos2(x, (cy - 13.0).round()), vec2(26.0, 26.0)));
         if bg.rows.len() == 1 {
             seg(&p, x + 31.0, cy, &badge, bt, Color32::WHITE);
         } else {
@@ -633,11 +641,15 @@ fn card(
                 tr(lang, "Mi captura in-game", "My in-game screenshot")
             } else if img.starts_with("mod_") {
                 tr(lang, "Así se ve en el juego", "What it looks like in game")
+            } else if img.starts_with("web_") {
+                tr(lang, "Foto de una guía", "Photo from a guide")
             } else {
                 tr(lang, "Referencia del juego", "In-game reference")
             };
             let t = T(F::Black, 9.5, 0.38);
-            let tag = rect(r.min.x + 6.0, r.max.y - 25.8, t.width(&p, s) + 16.0, 19.8);
+            // En las de guías va arriba: abajo suele estar la firma del autor
+            let ty = if official && img.starts_with("web_") { r.min.y + 6.0 } else { r.max.y - 25.8 };
+            let tag = rect(r.min.x + 6.0, ty, t.width(&p, s) + 16.0, 19.8);
             kit::fill(&p, tag, 3, rgba(12, 10, 26, 0.84));
             let (br, fg) = if official {
                 (rgba(73, 209, 160, 0.55), Color32::from_rgb(156, 245, 213))

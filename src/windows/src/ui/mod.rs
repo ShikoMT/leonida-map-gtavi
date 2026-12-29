@@ -15,6 +15,7 @@ pub mod overlays;
 pub mod poi_card;
 pub mod svg_data;
 pub mod top_bar;
+pub mod trophy_card;
 
 pub use layout_record::LayoutRecorder;
 pub use markers::{CustomMarker, LocationInfoState, MarkerEditorState, WaypointState};
@@ -77,11 +78,15 @@ pub struct UiState {
     pub mini: minimap::MiniView,
     pub show_settings_modal: bool,
     pub settings_tab: SettingsTab,
+    /// Lista de idiomas desplegada
+    pub lang_menu: bool,
     pub show_help_modal: bool,
     /// Novedades de la versión (sola al actualizar, o desde Configuración)
     pub show_news: bool,
     pub help_tab: HelpTab,
     pub show_game_mods_modal: bool,
+    /// Los filtros tienen apagado todo lo que se ve en el minimapa
+    pub minimap_empty: bool,
     pub mod_tab: ModTab,
     pub show_play_setup_modal: bool,
     pub confirm_reset_progress: bool,
@@ -136,6 +141,7 @@ pub struct UiState {
     pub marker_editor: Option<MarkerEditorState>,
     pub location_info: Option<LocationInfoState>,
     pub toast: Option<(String, bool, std::time::Instant)>,
+    pub trophy_cards: trophy_card::TrophyCards,
 
     pub fps_limit: FpsLimit,
     pub show_fps_meter: bool,
@@ -173,10 +179,12 @@ impl Default for UiState {
             mini: Default::default(),
             show_settings_modal: false,
             settings_tab: SettingsTab::Lang,
+            lang_menu: false,
             show_help_modal: false,
             show_news: false,
             help_tab: HelpTab::Features,
             show_game_mods_modal: false,
+            minimap_empty: false,
             mod_tab: ModTab::Game,
             show_play_setup_modal: false,
             confirm_reset_progress: false,
@@ -220,6 +228,7 @@ impl Default for UiState {
             marker_editor: None,
             location_info: None,
             toast: None,
+            trophy_cards: Default::default(),
             fps_limit: FpsLimit::Monitor,
             show_fps_meter: false,
             fps_resting: false,
@@ -243,6 +252,7 @@ pub struct UiActions {
     pub fly_to_poi: Option<usize>,
     pub fly_to_world: Option<(glam::Vec3, f32)>,
     pub toggle_found_poi: Option<usize>,
+    pub toggle_trophy: Option<&'static str>,
     pub toggle_hide_found: bool,
     pub find_nearest_unfound: bool,
     pub start_portal_tour: bool,
@@ -284,6 +294,8 @@ pub struct UiActions {
     pub pick_game_exe: bool,
     pub install_tracker_mod: bool,
     pub uninstall_tracker_mod: bool,
+    pub toggle_trophies_mod: bool,
+    pub toggle_collectibles_mod: bool,
     pub install_phone_mod: bool,
     pub uninstall_phone_mod: bool,
     pub toggle_floating: bool,
@@ -387,12 +399,23 @@ fn ensure_row_thumbs(
     ctx: &egui::Context,
     ui_state: &mut UiState,
     filters: &FilterState,
+    pois: &PoiDatabase,
     atlas: &IconAtlas,
 ) {
     if ui_state.thumb_atlas.is_some() {
         return;
     }
-    let count = (filters.rows.len() + LM_GROUPS.len()).max(1);
+    // Una miniatura por fila del menú y otra por cada lugar con ícono propio (`fila#ícono`)
+    let mut list: Vec<(String, &str, usize)> = filters.rows.iter().enumerate().map(|(i, r)| (r.key.clone(), r.icon.as_str(), i)).collect();
+    let mut own = std::collections::HashSet::new();
+    for item in &pois.items {
+        let Some(i) = filters.row_index_of(item) else { continue };
+        let icon = filters.icon_of(item, pois.cat_index.get(&item.c).map(|&c| &pois.categories[c]));
+        if item.ic.as_deref() == Some(icon) && icon != filters.rows[i].icon && own.insert((i, icon)) {
+            list.push((format!("{}#{icon}", filters.rows[i].key), icon, i));
+        }
+    }
+    let count = (list.len() + LM_GROUPS.len()).max(1);
     let cols = 10usize;
     let rows = count.div_ceil(cols).max(1);
     let cell = 32usize;
@@ -400,8 +423,9 @@ fn ensure_row_thumbs(
     let height = rows * cell;
     let mut pixels = vec![0u8; width * height * 4];
 
-    for (i, row) in filters.rows.iter().enumerate() {
-        let thumb = atlas.compose_thumb_32(&row.icon, row.color_rgb, row.shape);
+    for (i, (key, icon, r)) in list.iter().enumerate() {
+        let row = &filters.rows[*r];
+        let thumb = atlas.compose_thumb_32(icon, row.color_rgb, row.shape);
         let gx = (i % cols) * cell;
         let gy = (i / cols) * cell;
         for y in 0..cell {
@@ -415,10 +439,10 @@ fn ensure_row_thumbs(
         let v1 = (gy + cell) as f32 / height as f32;
         ui_state
             .thumb_uvs
-            .insert(row.key.clone(), Rect::from_min_max(pos2(u0, v0), pos2(u1, v1)));
+            .insert(key.clone(), Rect::from_min_max(pos2(u0, v0), pos2(u1, v1)));
     }
 
-    let base_idx = filters.rows.len();
+    let base_idx = list.len();
     for (gi, grp) in LM_GROUPS.iter().enumerate() {
         let i = base_idx + gi;
         let thumb = atlas.compose_group_icon_32(grp.icon, [205, 214, 245]);
@@ -514,7 +538,7 @@ pub fn build_ui(
 ) -> UiActions {
     ui_state.decor_active = false;
     ui_state.mod_ready = mod_status.all_ready();
-    ensure_row_thumbs(ctx, ui_state, filters, atlas);
+    ensure_row_thumbs(ctx, ui_state, filters, pois, atlas);
     ensure_logo_texture(ctx, ui_state, datos_dir);
 
     let screen = ctx.screen_rect();
@@ -636,6 +660,7 @@ pub fn build_ui(
         news::show_news_modal(ctx, ui_state, lang, &mut recorder);
         overlays::show_fps_meter(ctx, ui_state, false);
         markers::show_toast(ctx, ui_state);
+        trophy_card::show(ctx, ui_state, lang, on_photo_ready);
         splash::show_splash_overlay(ctx, ui_state, lang, i18n, loaded_chunks, total_chunks);
         ui_state.recorder = recorder;
         return actions;
@@ -743,11 +768,13 @@ pub fn build_ui(
     modals::show_settings_modal(ctx, ui_state, lang, i18n, layers, &mut recorder, &mut actions);
     modals::show_help_modal(ctx, ui_state, lang, i18n, &mut recorder);
     news::show_news_modal(ctx, ui_state, lang, &mut recorder);
+    ui_state.minimap_empty = filters.minimap_empty();
     modals::show_game_mods_modal(ctx, ui_state, lang, mod_status, &mut recorder, &mut actions);
     modals::show_play_setup_modal(ctx, ui_state, lang, mod_status, &mut recorder, &mut actions);
     overlays::show_radar_banner(ctx, radar_alert, lang, i18n, pois, &mut actions);
     overlays::show_fps_meter(ctx, ui_state, radar_alert.is_some());
     markers::show_toast(ctx, ui_state);
+    trophy_card::show(ctx, ui_state, lang, on_photo_ready);
     splash::show_splash_overlay(ctx, ui_state, lang, i18n, loaded_chunks, total_chunks);
 
     ui_state.recorder = recorder;

@@ -8,6 +8,7 @@
 //! - County Places dropdown popover
 
 use crate::update::Step;
+use super::trophy_card::Style;
 use super::kit::{self, F, Grad, T, rgba, white};
 use super::layout_record::LayoutRecorder;
 use super::{ActiveModal, MobileUiState, UiActions};
@@ -136,7 +137,7 @@ pub fn show_settings_modal(
             rec.record("#settings-modal", r);
             let body_vp = if landscape {
                 let tabs = [
-                    ("#set-tab-btn-lang", "t_globe", i18n.ui(lang, "set_tab_lang")),
+                    ("#set-tab-btn-lang", "gear", i18n.ui(lang, "set_tab_lang")),
                     ("#set-tab-btn-map", "layers", tr(lang, "Mapa", "Map")),
                     ("#set-tab-btn-host", "t_pc", tr(lang, "Tu PC", "Your PC")),
                     ("#set-tab-btn-upd", "t_sync", i18n.ui(lang, "set_tab_upd")),
@@ -188,7 +189,7 @@ pub fn show_settings_modal(
             let seg_r = Rect::from_min_size(pos2(r.min.x + 17.0, head_r.max.y), vec2(r.width() - 34.0, 44.0));
             kit::fill(&p, seg_r, 11, rgba(0, 0, 0, 0.28));
             let tab_defs = [
-                ("#set-tab-btn-lang", "t_globe", i18n.ui(lang, "set_tab_lang")),
+                ("#set-tab-btn-lang", "gear", i18n.ui(lang, "set_tab_lang")),
                 ("#set-tab-btn-map", "layers", tr(lang, "Mapa", "Map")),
                 ("#set-tab-btn-host", "t_pc", tr(lang, "Tu PC", "Your PC")),
                 ("#set-tab-btn-upd", "t_sync", i18n.ui(lang, "set_tab_upd")),
@@ -265,48 +266,41 @@ pub fn show_settings_modal(
 
                     match tab {
                         0 => {
-                            // Language tab
+                            // General tab
                             let desc_r = kit::para(&cp, pos2(left, y), w, 19.0, &[(i18n.ui(lang, "set_lang_desc").to_string(), T(F::M600, 13.0, 0.0), kit::MUTED)]);
                             rec.record("#set-lang-desc", desc_r);
                             y = desc_r.max.y + 14.0;
 
-                            let lang_opts = [
-                                ("#set-lang-es", Lang::Es, "ES", "Español"),
-                                ("#set-lang-en", Lang::En, "EN", "English"),
-                            ];
-                            let card_w = if landscape { ((w - 10.0) * 0.5).floor() } else { w };
-                            for (i, (id_s, l_val, mono, name)) in lang_opts.into_iter().enumerate() {
-                                let active = lang == l_val;
-                                let cx = if landscape { left + i as f32 * (card_w + 10.0) } else { left };
-                                let cr = Rect::from_min_size(pos2(cx, y), vec2(card_w, 76.0));
-                                rec.record(id_s, cr);
-                                if active {
-                                    kit::grad(&cp, cr, 12, &[Grad::Linear(135.0, &[(0.0, (255, 79, 154, 0.16)), (1.0, (168, 85, 247, 0.12))])]);
-                                    kit::border(&cp, cr, 12, rgba(255, 120, 190, 0.70));
-                                } else {
-                                    kit::fill(&cp, cr, 12, white(0.04));
-                                    kit::border(&cp, cr, 12, white(0.09));
+                            // Language: a row that unfolds the list, so there is room for more
+                            let n = if ui_state.lang_menu { Lang::ALL.len() } else { 0 };
+                            let lr = Rect::from_min_size(pos2(left, y), vec2(w, 54.0 + n as f32 * 48.0));
+                            kit::fill(&cp, lr, 12, white(0.04));
+                            kit::border(&cp, lr, 12, if n > 0 { rgba(255, 120, 190, 0.55) } else { white(0.09) });
+                            let head = Rect::from_min_size(lr.min, vec2(w, 54.0));
+                            rec.record("#set-lang", head);
+                            kit::svg(&cp, "t_globe", Rect::from_center_size(pos2(head.min.x + 25.0, head.center().y), vec2(18.0, 18.0)), white(0.85));
+                            kit::txl(&cp, head.min.x + 46.0, head.center().y, tr(lang, "Idioma", "Language"), T(F::M700, 13.0, 0.0), Color32::WHITE);
+                            kit::txr(&cp, head.max.x - 36.0, head.center().y, lang.name(), T(F::M700, 13.0, 0.0), white(0.80));
+                            super::gta::chevron(&cp, pos2(head.max.x - 20.0, head.center().y), 5.0, if n > 0 { -1.0 } else { 1.0 }, 1.8, white(0.75));
+                            if !dragged && cui.allocate_rect(head.intersect(body_vp), Sense::click()).clicked() {
+                                ui_state.lang_menu = n == 0;
+                            }
+                            for (i, l) in Lang::ALL.into_iter().take(n).enumerate() {
+                                let b = Rect::from_min_size(pos2(left + 6.0, head.max.y + i as f32 * 48.0), vec2(w - 12.0, 42.0));
+                                let on = l == lang;
+                                kit::fill(&cp, b, 9, if on { rgba(255, 79, 154, 0.18) } else { white(0.05) });
+                                kit::txl(&cp, b.min.x + 14.0, b.center().y, l.name(), T(F::M700, 13.5, 0.0), if on { Color32::WHITE } else { white(0.80) });
+                                if on {
+                                    kit::check_mark(&cp, pos2(b.max.x - 20.0, b.center().y), 0.9, Stroke::new(2.0, kit::ACCENT_PINK));
                                 }
-                                let mr = Rect::from_min_size(pos2(cr.min.x + 17.0, cr.min.y + 17.0), vec2(42.0, 42.0));
-                                if active {
-                                    kit::grad(&cp, mr, 21, &[Grad::Linear(135.0, kit::PINK_VIOLET)]);
-                                } else {
-                                    kit::fill(&cp, mr, 21, white(0.08));
-                                }
-                                kit::txc(&cp, mr, mono, T(F::M900, 14.0, 0.0), Color32::WHITE);
-                                kit::txl(&cp, mr.max.x + 14.0, cr.center().y, name, T(F::M800, 15.0, 0.0), Color32::WHITE);
-                                if active {
-                                    let tick_r = Rect::from_min_size(pos2(cr.max.x - 35.0, cr.center().y - 10.0), vec2(20.0, 20.0));
-                                    kit::grad(&cp, tick_r, 10, &[Grad::Linear(135.0, kit::PINK_VIOLET)]);
-                                    kit::check_mark(&cp, tick_r.center(), 0.9, Stroke::new(2.0, Color32::WHITE));
-                                }
-                                if !dragged && cui.allocate_rect(cr.intersect(body_vp), Sense::click()).clicked() && !active {
-                                    actions.set_lang = Some(l_val);
-                                }
-                                if !landscape || i == 1 {
-                                    y += 86.0;
+                                if !dragged && cui.allocate_rect(b.intersect(body_vp), Sense::click()).clicked() {
+                                    ui_state.lang_menu = false;
+                                    if !on {
+                                        actions.set_lang = Some(l);
+                                    }
                                 }
                             }
+                            y = lr.max.y + 8.0;
 
                             y += 10.0;
                             kit::txl(&cp, left, y + 7.0, &i18n.ui(lang, "set_when_opening").to_uppercase(), T(F::M800, 11.0, 0.5), kit::MUTED);
@@ -339,7 +333,44 @@ pub fn show_settings_modal(
                                     actions.toggle_gta = true;
                                 }
                             }
-                            y += 60.0;
+                            y += 66.0;
+
+                            // Card of the trophies: on or off, and which console it looks like
+                            kit::txl(&cp, left, y + 7.0, tr(lang, "TROFEOS", "TROPHIES"), T(F::M800, 11.0, 0.5), kit::MUTED);
+                            y += 22.0;
+                            let sub = tr(lang, "Salta cuando llega un trofeo nuevo al sincronizar con la PC", "Pops up when a new trophy arrives while syncing with the PC");
+                            let sub_g = kit::para_galley(&cp, w - 88.0, 16.0, &[(sub.to_owned(), T(F::M600, 11.5, 0.0), kit::MUTED)]);
+                            let cr = Rect::from_min_size(pos2(left, y), vec2(w, 46.0 + sub_g.size().y));
+                            kit::fill(&cp, cr, 12, white(0.04));
+                            kit::border(&cp, cr, 12, white(0.09));
+                            kit::txl(&cp, cr.min.x + 15.0, cr.min.y + 21.0, tr(lang, "Tarjeta de trofeo", "Trophy card"), T(F::M700, 13.0, 0.0), Color32::WHITE);
+                            cp.galley(pos2(cr.min.x + 15.0, cr.min.y + 32.0), sub_g, Color32::WHITE);
+                            let c = &mut ui_state.trophy_cards;
+                            kit::toggle(&cp, Rect::from_min_size(pos2(cr.max.x - 61.0, cr.center().y - 13.0), vec2(46.0, 26.0)), c.on);
+                            if !dragged && cui.allocate_rect(cr.intersect(body_vp), Sense::click()).clicked() {
+                                c.on = !c.on;
+                                if c.on {
+                                    c.show_sample();
+                                } else {
+                                    c.drop_samples();
+                                }
+                                actions.settings_changed = true;
+                            }
+                            y = cr.max.y + 10.0;
+                            let sw = ((w - 20.0) / 3.0).floor();
+                            for (i, st) in Style::ALL.into_iter().enumerate() {
+                                let on = c.on && c.style == st;
+                                let b = Rect::from_min_size(pos2(left + i as f32 * (sw + 10.0), y), vec2(sw, 46.0));
+                                kit::fill(&cp, b, 12, if on { rgba(255, 79, 154, 0.18) } else { white(0.04) });
+                                kit::border(&cp, b, 12, if on { rgba(255, 120, 190, 0.70) } else { white(0.09) });
+                                kit::txc(&cp, b, st.name(), T(F::M800, 13.5, 0.0), if on { Color32::WHITE } else { white(0.75) });
+                                if !dragged && cui.allocate_rect(b.intersect(body_vp), Sense::click()).clicked() {
+                                    (c.style, c.on) = (st, true);
+                                    c.show_sample();
+                                    actions.settings_changed = true;
+                                }
+                            }
+                            y += 58.0;
                         }
                         3 => {
                             // Updates tab

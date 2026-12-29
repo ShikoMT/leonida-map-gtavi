@@ -780,7 +780,7 @@ pub fn show_poi_hover_tooltip(
             line(y + 7.0, 0.12);
             y += 14.0;
             let key = filters.row_of(item).map_or(item.c.as_str(), |r| r.key.as_str());
-            poi_card::draw_pin(&p, ui_state, key, win::rect(x, y, 20.0, 20.0));
+            poi_card::draw_item_pin(&p, ui_state, key, item, win::rect(x, y, 20.0, 20.0));
             let sc = rgba(215, 222, 245, 0.85);
             let sub = match item.sub.as_deref().filter(|s| !s.is_empty()) {
                 Some(s) => i18n.poi(lang, s),

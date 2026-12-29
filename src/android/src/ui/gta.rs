@@ -1,6 +1,8 @@
 //! Optional "GTA" style, ported from `ui/gta.rs` of the PC app and laid out for fingers:
 //! top band with four tabs, filter panel with an icon column, and the pages
 //! Counties, Brief and Progress.
+mod trophies;
+pub(super) use trophies::{color as tier_color, cup};
 use super::drawer::{self, draw_pin_icon};
 use super::kit::{self, F, Grad, T, rgba, white};
 use super::{ActiveModal, MobileUiState, TodMode, UiActions, card3d};
@@ -89,6 +91,14 @@ pub struct GtaState {
     pub county: Option<usize>,
     pub prog_group: Option<usize>,
     pub prog_stats: bool,
+    pub prog_trophies: bool,
+    /// Filter of the trophies: 0 all, 1 earned, 2 still to get, 3.. by tier
+    pub trophy_filter: usize,
+    pub trophy_sel: Option<&'static str>,
+    /// Hidden ones already uncovered
+    trophy_open: HashSet<&'static str>,
+    /// The chosen trophy fills the page (there is no room beside the grid)
+    trophy_full: bool,
     prog_row: Option<usize>,
     prog_type: Option<String>,
     /// Story open in Brief and the step on screen
@@ -120,6 +130,8 @@ impl GtaState {
         self.tab = tab;
         self.prog_group = None;
         self.prog_stats = false;
+        self.prog_trophies = false;
+        self.trophy_sel = None;
     }
 
     pub fn fling_panel(&mut self, vel: f32) {
@@ -128,7 +140,9 @@ impl GtaState {
 
     /// Back: leaves the subpage first, then returns to the map.
     pub fn back(&mut self) {
-        if self.tab == GtaTab::Progress && (self.prog_group.is_some() || self.prog_stats) {
+        if self.tab == GtaTab::Progress && self.prog_trophies && self.trophy_full && self.trophy_sel.is_some() {
+            self.trophy_sel = None;
+        } else if self.tab == GtaTab::Progress && (self.prog_group.is_some() || self.prog_stats || self.prog_trophies) {
             self.go(GtaTab::Progress);
         } else if self.tab == GtaTab::Brief && self.brief.is_some() {
             self.brief = None;
@@ -342,20 +356,28 @@ fn total_progress(pois: &PoiDatabase, f: &FilterState) -> (usize, usize) {
 /// Title that separates the rows inside a group.
 fn section(key: &str, lang: Lang) -> &'static str {
     match key.split("::").next().unwrap_or(key) {
-        "saltos" | "vuelo" | "saltos_base" => tr(lang, "ACROBACIAS", "STUNTS"),
+        "saltos" | "vuelo" | "saltos_base" | "puentes" => tr(lang, "ACROBACIAS", "STUNTS"),
         "pesca_caza" => tr(lang, "PESCA Y CAZA", "FISHING & HUNTING"),
+        "carreras" | "drones" => tr(lang, "CARRERAS", "RACES"),
+        "tiro" => tr(lang, "TIRO", "SHOOTING"),
+        "aros" | "golf" | "billar" | "meditacion" => tr(lang, "DEPORTE Y RELAX", "SPORTS & RELAX"),
+        "waink" => "WAiNK",
+        "hospitales" | "bomberos" | "policia" => tr(lang, "SERVICIOS", "SERVICES"),
+        "aeropuertos" | "helipuertos" | "trenes" | "colectivo" | "ferry" => tr(lang, "TRANSPORTE", "TRANSPORT"),
+        "chalecos" | "paracaidas" => tr(lang, "PARA AGARRAR", "PICKUPS"),
         "gimnasios" | "arcades" | "clubes" => tr(lang, "OCIO", "LEISURE"),
         "submarino" => tr(lang, "SUBMARINO", "UNDERWATER"),
         "secretos" | "lugares" | "zonas_poi" => tr(lang, "PUNTOS DE INTERÉS", "POINTS OF INTEREST"),
         "pistas" if key.ends_with("acertijos") || key.ends_with("alijos") => tr(lang, "PUNTOS DE INTERÉS", "POINTS OF INTEREST"),
-        "cartas" | "doblones" | "listas" | "libros" | "revistas" | "estilo" | "relojes" | "flamencos" | "ahol" | "pistas" => {
+        "cartas" | "doblones" | "listas" | "libros" | "revistas" | "estilo" | "relojes" | "botellas" | "wyman" | "flamencos" | "ahol" | "pistas" => {
             tr(lang, "COLECCIONABLES", "COLLECTIBLES")
         }
-        "atms" | "bancos" | "empeno" => tr(lang, "ROBOS", "ROBBERIES"),
+        "atms" | "bancos" | "empeno" | "peristas" => tr(lang, "ROBOS", "ROBBERIES"),
         "cajas_fuertes" => tr(lang, "CAJAS FUERTES", "SAFES"),
-        "scoop_contenedor" | "scoop_cajon" | "guaridas" => tr(lang, "BOTINES", "LOOT"),
+        "scoop_contenedor" | "scoop_cajon" | "guaridas" | "laboratorios" | "pedidos" => tr(lang, "BOTINES", "LOOT"),
         "veh_raros" => tr(lang, "COLECCIÓN", "COLLECTION"),
-        "talleres" => tr(lang, "TALLERES", "GARAGES"),
+        "aparicion" => tr(lang, "DÓNDE APARECEN", "WHERE THEY SPAWN"),
+        "talleres" | "concesionarios" | "alquiler" | "estacionamientos" => tr(lang, "TALLERES Y SERVICIOS", "SHOPS & SERVICES"),
         "combustible" => tr(lang, "COMBUSTIBLE", "FUEL"),
         "botes" => tr(lang, "MUELLES Y DEPÓSITOS", "DOCKS & IMPOUNDS"),
         _ => "",
@@ -1148,7 +1170,8 @@ impl PageCx<'_> {
 
     fn pin(&self, p: &Painter, it: &PoiItem, r: Rect, a: f32) {
         if let Some(row) = self.filters.row_of(it) {
-            draw_pin_icon(p, self.atlas, self.atlas_tex, &row.icon, row.shape, row.color_rgb, r, a);
+            let cat = self.pois.cat_index.get(&it.c).map(|&c| &self.pois.categories[c]);
+            draw_pin_icon(p, self.atlas, self.atlas_tex, self.filters.icon_of(it, cat), row.shape, row.color_rgb, r, a);
         }
     }
 
@@ -1236,6 +1259,7 @@ pub fn page(ctx: &egui::Context, s: &mut MobileUiState, c: &mut PageCx, safe: Re
             match g.tab {
                 GtaTab::Counties => counties_page(ui, &p, &mut g, c, area, low, actions),
                 GtaTab::Brief => brief_page(ui, &p, &mut g, c, area, low, actions),
+                _ if g.prog_trophies => trophies::page(ui, &p, &mut g, c, area, low, actions),
                 _ if g.prog_stats => stats_page(ui, &p, &mut g, c, area, low),
                 _ => match g.prog_group {
                     Some(i) => grid_page(ui, &p, &mut g, c, i, area, low, actions),
@@ -1482,18 +1506,18 @@ fn tiles_page(ui: &mut Ui, p: &Painter, g: &mut GtaState, c: &mut PageCx, area: 
     let w = ((area.width() - gap * (cols as f32 - 1.0)) / cols as f32).floor();
     let h = if c.tablet {
         // The whole page in sight, within the shape of the pictures
-        let rows = (groups.len() + 1).div_ceil(cols) as f32;
+        let rows = (groups.len() + 2).div_ceil(cols) as f32;
         ((area.height() - low - 24.0) / rows - gap).clamp(w * 1.0, w * 1.5).floor()
     } else if wide {
         (w * 0.86).round()
     } else {
         (w * 1.16).round()
     };
-    let total = 24.0 + (groups.len() + 1).div_ceil(cols) as f32 * (h + gap) + low;
+    let total = 24.0 + (groups.len() + 2).div_ceil(cols) as f32 * (h + gap) + low;
     let (off, drag) = g.main.run(ui, "progreso", area, total, false, c.now_s, c.free);
     let q = p.with_clip_rect(area.expand2(vec2(4.0, 0.0)));
     let (f_all, t_all) = total_progress(c.pois, c.filters);
-    for n in 0..=groups.len() {
+    for n in 0..groups.len() + 2 {
         let at = pos2(area.min.x + (n % cols) as f32 * (w + gap), (area.min.y + 12.0 + (n / cols) as f32 * (h + gap) - off).round());
         let r = Rect::from_min_size(at, vec2(w, h));
         if r.max.y < area.min.y || r.min.y > area.max.y {
@@ -1508,8 +1532,11 @@ fn tiles_page(ui: &mut Ui, p: &Painter, g: &mut GtaState, c: &mut PageCx, area: 
             ring(&q, m, rad, 6.0, frac(f_all, t_all));
             kit::txc(&q, Rect::from_center_size(m, vec2(rad * 2.0, 40.0)), &format!("{:.1}%", frac(f_all, t_all) * 100.0), T(F::G700, rad * 0.62, 0.0), Color32::WHITE);
             (tr(c.lang, "Estadísticas", "Stats"), f_all, t_all)
+        } else if n == 1 {
+            trophies::tile(&q, c, r, if wide { 40.0 } else { 50.0 });
+            (tr(c.lang, "Trofeos", "Trophies"), crate::trophies::earned(c.found), crate::trophies::ALL.len())
         } else {
-            let (i, f, t) = groups[n - 1];
+            let (i, f, t) = groups[n - 2];
             tile_image(&q, c, LM_GROUPS[i].id, r);
             (tr(c.lang, LM_GROUPS[i].name_es, LM_GROUPS[i].name_en), f, t)
         };
@@ -1533,8 +1560,10 @@ fn tiles_page(ui: &mut Ui, p: &Painter, g: &mut GtaState, c: &mut PageCx, area: 
         if hit {
             if n == 0 {
                 g.prog_stats = true;
+            } else if n == 1 {
+                g.prog_trophies = true;
             } else {
-                g.prog_group = Some(groups[n - 1].0);
+                g.prog_group = Some(groups[n - 2].0);
                 g.prog_row = None;
                 g.prog_type = None;
             }

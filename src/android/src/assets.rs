@@ -55,6 +55,8 @@ mod inner {
                 self.root.join("datos_movil").join(rest)
             } else if let Some(rest) = clean.strip_prefix("fuentes/") {
                 self.root.join("recursos").join("fuentes").join(rest)
+            } else if clean.starts_with("trofeos/") {
+                self.root.join("datos_prueba").join(clean)
             } else {
                 self.root.join("datos").join(clean)
             };

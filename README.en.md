@@ -6,11 +6,11 @@
 
 # Leonida Map — Interactive 3D Map for GTA VI
 
-**Interactive 2D and 3D map of Leonida with live GPS tracking, two-way waypoints, a Day/Night clock synced with the game, 6,219 locations, over 1,000 reference photos and more than 50 codes for safes and doors.**
+**Interactive 2D and 3D map of Leonida with live GPS tracking, two-way waypoints, a Day/Night clock synced with the game, 9,046 locations, almost 5,000 places with a photo and more than 50 codes for safes and doors.**
 
 [![Windows](https://img.shields.io/badge/Windows-Native%20Rust-00E5FF?style=for-the-badge&logo=rust&logoColor=white)](#windows)
 [![Android](https://img.shields.io/badge/Android-100%25%20Offline%20APK-34D399?style=for-the-badge&logo=android&logoColor=white)](#android)
-[![POIs](https://img.shields.io/badge/Locations-6,219%20POIs-F05A94?style=for-the-badge)](#whats-on-the-map)
+[![POIs](https://img.shields.io/badge/Locations-9,046%20POIs-F05A94?style=for-the-badge)](#whats-on-the-map)
 [![VISE](https://img.shields.io/badge/GTA%20VI%20Mod-VISE%20Luau%20Included-A78BFA?style=for-the-badge)](#connecting-it-to-the-game)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20the%20project-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/O4E22CKP3T)
 
@@ -21,7 +21,7 @@
 ---
 
 <p align="center">
-  <img src="docs/img/3.0.3/en/mapa3d.jpg" alt="Vice Beach in 3D at night, with a waypoint set" width="100%" />
+  <img src="docs/img/3.1.0/en/mapa3d.jpg" alt="Vice Beach in 3D at night, with a waypoint set" width="100%" />
 </p>
 
 ## Rebuilt from scratch
@@ -45,21 +45,22 @@ All three carry the map, the places and the photos inside: they work **offline**
 
 ## What's on the map
 
-**6,219 places**, with a photo where there is one. The main ones:
+**9,046 places**, with a photo where there is one. The main ones:
 
 | | |
 | :--- | :--- |
-| **Collectibles** | All 480 trading cards, 112 Ahol artworks, 99 doubloons, 125 flamingos, 26 luxury watches and magazines |
+| **Collectibles** | All 480 trading cards, 112 Ahol artworks, 108 WAiNK, 99 doubloons, 125 flamingos, 35 luxury watches, 72 magazines, 15 Wyman parts and more |
 | **Vehicles** | 209 unique ones, split by how you get them |
 | **Weapons** | 74 unique variants |
-| **Loot** | Over 1,200 safes and strongboxes, 383 SCOOP containers and crates, 320 ATMs |
+| **Loot** | Over 1,200 safes and strongboxes, 383 SCOOP containers and crates, 375 ATMs |
 | **Codes** | More than 50 codes for safes, doors and garages, copied with one click |
-| **Activities** | 154 stunt jumps, 25 base jumps, 50 flying challenges, fishing, hunting and 8 legendary animals |
+| **Activities** | 154 stunt jumps, 25 base jumps, 40 knife flights, 202 bridges to fly under, 100 basketball hoops, fishing, hunting and 8 legendary animals |
 | **Secrets** | The Vice City Portal, 12 step-by-step mysteries and 25 things you can miss, by chapter |
 | **Businesses** | Shops, garages, gun stores, bars, banks, gas stations and more |
+| **Transport** | Bus stops, trains, helipads, airports and where each vehicle spawns |
 
 <p align="center">
-  <img src="docs/img/3.0.3/en/filtros.jpg" alt="2D map by day with the vehicle list open" width="100%" />
+  <img src="docs/img/3.1.0/en/filtros.jpg" alt="2D map by day with the vehicle list open" width="100%" />
 </p>
 
 Turn on only what you are after. The list keeps count of how many you found, and `H` hides the ones you already have.
@@ -72,8 +73,8 @@ The card tells you what is there, how to get it and what it looks like in the ga
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.3/en/ficha.jpg" alt="A unique helicopter" width="100%" /><br/><sub>A unique helicopter</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.3/en/clave.jpg" alt="A safe with its code" width="100%" /><br/><sub>A safe with its code</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.1.0/en/ficha.jpg" alt="A unique helicopter" width="100%" /><br/><sub>A unique helicopter</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.1.0/en/clave.jpg" alt="A safe with its code" width="100%" /><br/><sub>A safe with its code</sub></td>
   </tr>
 </table>
 
@@ -82,7 +83,7 @@ The card tells you what is there, how to get it and what it looks like in the ga
 **Brief** holds the secret missions and what you can miss in each chapter. Every mystery goes by steps: what to do, where, and which one is next.
 
 <p align="center">
-  <img src="docs/img/3.0.3/en/misterio.jpg" alt="The Vice City Portal, step 4 of 14" width="100%" />
+  <img src="docs/img/3.1.0/en/misterio.jpg" alt="The Vice City Portal, step 4 of 14" width="100%" />
 </p>
 
 ### How much is left
@@ -91,17 +92,31 @@ The card tells you what is there, how to get it and what it looks like in the ga
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.3/en/progreso.jpg" alt="Progress" width="100%" /><br/><sub>Progress</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.3/en/condados.jpg" alt="The 5 counties" width="100%" /><br/><sub>The 5 counties</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.1.0/en/progreso.jpg" alt="Progress" width="100%" /><br/><sub>Progress</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.1.0/en/condados.jpg" alt="The 5 counties" width="100%" /><br/><sub>The 5 counties</sub></td>
   </tr>
 </table>
+
+With the map zoomed out, the county under your mouse lights up with its border.
+
+<p align="center">
+  <img src="docs/img/3.1.0/en/condado.jpg" alt="Kelly County lit up on the map" width="100%" />
+</p>
+
+### All 55 trophies
+
+**Progress → Trophies** lists them all, with what to do for each. Hidden ones stay covered until you tap them. With the mod installed they get marked on their own, and earning one shows a pop-up in PS5, Xbox or Steam style.
+
+<p align="center">
+  <img src="docs/img/3.1.0/en/trofeos.jpg" alt="The trophies section" width="100%" />
+</p>
 
 ### Trading cards in 3D
 
 Open a trading card full size and turn it with the mouse to see both sides.
 
 <p align="center">
-  <img src="docs/img/3.0.3/en/carta.jpg" alt="Otis Adams card turned in 3D" width="100%" />
+  <img src="docs/img/3.1.0/en/carta.jpg" alt="Otis Adams card turned in 3D" width="100%" />
 </p>
 
 ### Two styles
@@ -110,8 +125,8 @@ Open a trading card full size and turn it with the mouse to see both sides.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.3/en/gta.jpg" alt="GTA style: map" width="100%" /><br/><sub>GTA style: map</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.3/en/resumen.jpg" alt="GTA style: brief" width="100%" /><br/><sub>GTA style: brief</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.1.0/en/gta.jpg" alt="GTA style: map" width="100%" /><br/><sub>GTA style: map</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.1.0/en/resumen.jpg" alt="GTA style: brief" width="100%" /><br/><sub>GTA style: brief</sub></td>
   </tr>
 </table>
 
@@ -120,7 +135,7 @@ Open a trading card full size and turn it with the mouse to see both sides.
 `Ctrl` + `Shift` + `M` shrinks the window and keeps it on top of the game. It turns with you, shows the street and draws the way to your waypoint. Handy when you play on a single monitor.
 
 <p align="center">
-  <img src="docs/img/3.0.3/en/mini.jpg" alt="Minimap with the way to the waypoint and the street name" width="60%" />
+  <img src="docs/img/3.1.0/en/mini.jpg" alt="Minimap with the way to the waypoint and the street name" width="60%" />
 </p>
 
 ## Connecting it to the game
@@ -128,6 +143,8 @@ Open a trading card full size and turn it with the mouse to see both sides.
 The map works on its own. With the **VISE** mods it also connects to your game:
 
 - **Live map** ([`leonida_tracker.luau`](mod/leonida_tracker.luau)): see where you are, share waypoints both ways with the game's GPS, keep the same time of day and get a notice when you pass near something you have not found.
+- **Collectibles on the minimap** ([`leonida_coleccionables.luau`](mod/leonida_coleccionables.luau)): the ones near you show up on the game's minimap. Pick one up and it goes away and gets marked on the map, with a separate list for each saved game. It shows the ones switched on in the app's filters.
+- **Trophy alerts** ([`leonida_trofeos.luau`](mod/leonida_trofeos.luau)): the pop-up when you earn one, and it gets marked in Progress.
 - **Phone app** ([`leonida_phone.luau`](mod/leonida_phone.luau), optional): Leonida Map inside your character's iFruit, with what is near you and GPS in one tap.
 
 The mods work through the VISE log and do not modify the game's files or your save.
@@ -137,13 +154,15 @@ The mods work through the VISE log and do not modify the game's files or your sa
 1. Install [**VISE**](https://github.com/letilav0/VISE/releases/latest) with the game closed. It goes in the same folder as the program that runs the game: the one with `vodka.exe` on VODKA, the one with `larp.exe` on Larp. Using something else? See the [VISE list](https://github.com/letilav0/VISE#install-30-seconds).
 2. In Leonida Map, hover the **Play** button (bottom left) and click the gear.
 3. In **Game**, check that the folder is that same one. If not, pick it with **Change**.
-4. In **Live map**, click **Install in GTA VI**. If you want the iFruit app, install it from **Phone app**.
+4. In **Live map**, click **Install in GTA VI**: it installs the live map, the collectibles and the trophies. The last two can be turned off right there. If you want the iFruit app, install it from **Phone app**.
 
 <p align="center">
-  <img src="docs/img/3.0.3/en/mods.jpg" alt="Game & mods window" width="100%" />
+  <img src="docs/img/3.1.0/en/mods.jpg" alt="Game & mods window" width="100%" />
 </p>
 
 Rather copy the files by hand, or something is not working? See the [mod guide](mod/INSTALACION.md) (in Spanish).
+
+> The mod cannot detect everything. Unique weapons and stunt jumps are marked by hand, and things you collected before using the mod may need you to mark them.
 
 ## Android
 
@@ -151,17 +170,17 @@ The same map, the same places and both styles, driven with your fingers. It work
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/img/3.0.3/en/cel_filtros.jpg" alt="Filters" width="100%" /><br/><sub>Filters</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.3/en/cel_ficha.jpg" alt="Card" width="100%" /><br/><sub>Card</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.3/en/cel_resumen.jpg" alt="Brief" width="100%" /><br/><sub>Brief</sub></td>
-    <td align="center" width="25%"><img src="docs/img/3.0.3/en/cel_progreso.jpg" alt="Progress" width="100%" /><br/><sub>Progress</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.1.0/en/cel_filtros.jpg" alt="Filters" width="100%" /><br/><sub>Filters</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.1.0/en/cel_ficha.jpg" alt="Card" width="100%" /><br/><sub>Card</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.1.0/en/cel_resumen.jpg" alt="Brief" width="100%" /><br/><sub>Brief</sub></td>
+    <td align="center" width="25%"><img src="docs/img/3.1.0/en/cel_progreso.jpg" alt="Progress" width="100%" /><br/><sub>Progress</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/img/3.0.3/en/cel_horizontal.jpg" alt="Phone in landscape" width="100%" /><br/><sub>Phone in landscape</sub></td>
-    <td align="center" width="50%"><img src="docs/img/3.0.3/en/tablet.jpg" alt="Tablet" width="100%" /><br/><sub>Tablet</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.1.0/en/cel_horizontal.jpg" alt="Phone in landscape" width="100%" /><br/><sub>Phone in landscape</sub></td>
+    <td align="center" width="50%"><img src="docs/img/3.1.0/en/tablet.jpg" alt="Tablet" width="100%" /><br/><sub>Tablet</sub></td>
   </tr>
 </table>
 
@@ -226,5 +245,5 @@ Leonida Map is free and has no paid features. If it helps you, you can buy me a 
 ---
 
 <div align="center">
-<sub>Made by <b>ShikoMT</b>. Fan project, not related to Rockstar Games or Take-Two. GTA VI and its images belong to their owners.<br/>Montserrat typeface, SIL OFL license.</sub>
+<sub>Made by <b>ShikoMT</b>. Fan project, not related to Rockstar Games or Take-Two. GTA VI and its images belong to their owners.<br/>Montserrat typeface, SIL OFL license. The collectibles mod includes parts adapted from <a href="https://github.com/dimouch-design/Leonida-Map-Tracker">Leonida-Map-Tracker</a>, MIT license.</sub>
 </div>

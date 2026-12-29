@@ -379,11 +379,16 @@ pub fn card(ui: &mut Ui, p: &Painter, r: Rect, icon: &str, ic: Color32, title: &
     kit::para(p, pos2(r.min.x + 63.0, r.min.y + 37.0), r.width() - 78.0, 18.45, &card_spans(text));
 }
 
+/// Ancho de las tarjetas de un renglón: una sola lo ocupa entero.
+fn card_w(w: f32, n: usize) -> f32 {
+    if n == 1 { w } else { (w - 10.0) * 0.5 }
+}
+
 /// Tarjetas de a dos por renglón. Devuelve el alto total.
 pub fn cards(ui: &mut Ui, p: &Painter, x: f32, y: f32, w: f32, list: &[(&str, Color32, &str, &str)]) -> f32 {
-    let cw = (w - 10.0) * 0.5;
     let mut cy = y;
     for pair in list.chunks(2) {
+        let cw = card_w(w, pair.len());
         let h = pair.iter().map(|c| card_h(p, cw, c.3)).fold(0.0, f32::max);
         for (i, c) in pair.iter().enumerate() {
             let r = Rect::from_min_max(
@@ -398,9 +403,8 @@ pub fn cards(ui: &mut Ui, p: &Painter, x: f32, y: f32, w: f32, list: &[(&str, Co
 }
 
 pub fn cards_h(p: &Painter, w: f32, list: &[(&str, Color32, &str, &str)]) -> f32 {
-    let cw = (w - 10.0) * 0.5;
     list.chunks(2)
-        .map(|pair| pair.iter().map(|c| card_h(p, cw, c.3)).fold(0.0, f32::max) + 10.0)
+        .map(|pair| pair.iter().map(|c| card_h(p, card_w(w, pair.len()), c.3)).fold(0.0, f32::max) + 10.0)
         .sum::<f32>()
         - 10.0
 }

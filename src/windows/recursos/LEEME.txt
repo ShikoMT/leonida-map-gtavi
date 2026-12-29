@@ -1,4 +1,4 @@
-Leonida Map - Mapa Interactivo 3.0.3
+Leonida Map - Mapa Interactivo 3.1.0
 ====================================
 
 Mapa interactivo 2D/3D de GTA VI hecho por fans. No tiene relación con Rockstar Games.
@@ -17,3 +17,4 @@ Celular
 - En Configuración > Celular se activa el servidor para la app de Android (misma red Wi-Fi).
 
 La tipografía Montserrat se usa con licencia SIL OFL (carpeta "licencias").
+El mod de coleccionables incluye partes adaptadas de Leonida-Map-Tracker, licencia MIT (misma carpeta).

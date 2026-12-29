@@ -1,6 +1,9 @@
 //! Barra de arriba con cuatro pestañas, barra izquierda por categorías y las páginas Condados,
 //! Resumen y Progreso. Las usan los dos estilos: el de GTA y el clásico (`kit::classic`). Las medidas de las páginas salen de los
 //! archivos de interfaz del juego (lienzo de 3840 px, acá a 1600).
+mod trophies;
+pub(super) use trophies::{color as tier_color, cup};
+
 use super::card3d;
 use super::kit::{self, F, Grad, T, rgba, white};
 use super::{ACCENT_TEAL_TEXT, LayoutRecorder, UiActions, UiState};
@@ -110,7 +113,17 @@ pub struct GtaState {
     pub open_sf: Option<String>,
     pub prog_group: Option<usize>,
     pub prog_stats: bool,
+    pub prog_trophies: bool,
+    /// 0 todos, 1 ganados, 2 faltan, 3.. por nivel
+    pub trophy_filter: usize,
+    pub trophy_sel: Option<&'static str>,
+    /// Ocultos que ya se destaparon
+    pub trophy_open: HashSet<&'static str>,
     pub prog_row: Option<usize>,
+    /// La fila elegida tiene sus subgrupos cerrados
+    pub prog_folded: bool,
+    /// Filas con subgrupos para abrir
+    foldable: Vec<bool>,
     pub prog_sel: Option<usize>,
     items: Option<(usize, Vec<usize>)>,
     county_of: Option<Vec<u8>>,
@@ -151,12 +164,13 @@ impl GtaState {
         self.tab = tab;
         self.prog_group = None;
         self.prog_stats = false;
+        self.prog_trophies = false;
         self.prog_sel = None;
     }
 
     /// Escape: primero sale de la subpágina, después vuelve al mapa.
     pub fn back(&mut self) {
-        if self.tab == GtaTab::Progress && (self.prog_group.is_some() || self.prog_stats) {
+        if self.tab == GtaTab::Progress && (self.prog_group.is_some() || self.prog_stats || self.prog_trophies) {
             self.go(GtaTab::Progress);
         } else if self.tab == GtaTab::Brief && self.brief.is_some() {
             self.brief = None;
@@ -433,20 +447,28 @@ fn hover_soft(p: &Painter, r: Rect) {
 /// Título que separa las filas dentro de un grupo.
 fn section(key: &str, lang: Lang) -> &'static str {
     match key.split("::").next().unwrap_or(key) {
-        "saltos" | "vuelo" | "saltos_base" => tr(lang, "ACROBACIAS", "STUNTS"),
+        "saltos" | "vuelo" | "saltos_base" | "puentes" => tr(lang, "ACROBACIAS", "STUNTS"),
         "pesca_caza" => tr(lang, "PESCA Y CAZA", "FISHING & HUNTING"),
+        "carreras" | "drones" => tr(lang, "CARRERAS", "RACES"),
+        "tiro" => tr(lang, "TIRO", "SHOOTING"),
+        "aros" | "golf" | "billar" | "meditacion" => tr(lang, "DEPORTE Y RELAX", "SPORTS & RELAX"),
+        "waink" => "WAiNK",
+        "hospitales" | "bomberos" | "policia" => tr(lang, "SERVICIOS", "SERVICES"),
+        "aeropuertos" | "helipuertos" | "trenes" | "colectivo" | "ferry" => tr(lang, "TRANSPORTE", "TRANSPORT"),
+        "chalecos" | "paracaidas" => tr(lang, "PARA AGARRAR", "PICKUPS"),
         "gimnasios" | "arcades" | "clubes" => tr(lang, "OCIO", "LEISURE"),
         "submarino" => tr(lang, "SUBMARINO", "UNDERWATER"),
         "secretos" | "lugares" | "zonas_poi" => tr(lang, "PUNTOS DE INTERÉS", "POINTS OF INTEREST"),
         "pistas" if key.ends_with("acertijos") || key.ends_with("alijos") => tr(lang, "PUNTOS DE INTERÉS", "POINTS OF INTEREST"),
-        "cartas" | "doblones" | "listas" | "libros" | "revistas" | "estilo" | "relojes" | "flamencos" | "ahol" | "pistas" => {
+        "cartas" | "doblones" | "listas" | "libros" | "revistas" | "estilo" | "relojes" | "botellas" | "wyman" | "flamencos" | "ahol" | "pistas" => {
             tr(lang, "COLECCIONABLES", "COLLECTIBLES")
         }
-        "atms" | "bancos" | "empeno" => tr(lang, "ROBOS", "ROBBERIES"),
+        "atms" | "bancos" | "empeno" | "peristas" => tr(lang, "ROBOS", "ROBBERIES"),
         "cajas_fuertes" => tr(lang, "CAJAS FUERTES", "SAFES"),
-        "scoop_contenedor" | "scoop_cajon" | "guaridas" => tr(lang, "BOTINES", "LOOT"),
+        "scoop_contenedor" | "scoop_cajon" | "guaridas" | "laboratorios" | "pedidos" => tr(lang, "BOTINES", "LOOT"),
         "veh_raros" => tr(lang, "COLECCIÓN", "COLLECTION"),
-        "talleres" => tr(lang, "TALLERES", "GARAGES"),
+        "aparicion" => tr(lang, "DÓNDE APARECEN", "WHERE THEY SPAWN"),
+        "talleres" | "concesionarios" | "alquiler" | "estacionamientos" => tr(lang, "TALLERES Y SERVICIOS", "SHOPS & SERVICES"),
         "combustible" => tr(lang, "COMBUSTIBLE", "FUEL"),
         "botes" => tr(lang, "MUELLES Y DEPÓSITOS", "DOCKS & IMPOUNDS"),
         _ => "",
@@ -776,6 +798,7 @@ fn general_list(
         (tr(lang, "Más cercano sin encontrar", "Nearest not found"), "→".into(), None, 0),
         (i18n.ui(lang, "fd_hide_found"), String::new(), Some(hide_found), 1),
         (if any { tr(lang, "Ocultar todo", "Hide all") } else { tr(lang, "Mostrar todo", "Show all") }, num(visible as usize), None, 2),
+        (tr(lang, "Coleccionables", "Collectibles"), String::new(), Some(filters.collectibles_on()), 3),
     ];
     rows.extend([
         (tr(lang, "Importar progreso", "Import progress"), String::new(), None, 5),
@@ -806,6 +829,7 @@ fn general_list(
         let icon = match act {
             0 => "g_near",
             1 => "g_found",
+            3 => "g_collect",
             2 if any => "g_eye_off",
             2 => "g_eye",
             5 => "g_import",
@@ -832,6 +856,10 @@ fn general_list(
                 1 => actions.toggle_hide_found = true,
                 2 => {
                     filters.toggle_hide_all(pois);
+                    actions.pois_changed = true;
+                }
+                3 => {
+                    filters.toggle_collectibles();
                     actions.pois_changed = true;
                 }
                 5 => actions.import_progress = true,
@@ -1054,7 +1082,7 @@ fn place_photo(p: &Painter, s: &mut UiState, d: &PageData, key: &str, idx: usize
         for it in d.pois.items.iter().filter(|i| i.c != "cartas") {
             *n.entry(it.img.as_deref().unwrap_or("")).or_default() += 1;
         }
-        s.gta.generic = Some(n.into_iter().filter(|(k, v)| !k.is_empty() && *v >= 5).map(|(k, _)| k.to_owned()).collect());
+        s.gta.generic = Some(n.into_iter().filter(|(k, v)| !k.is_empty() && !k.starts_with("mod_veh_") && *v >= 5).map(|(k, _)| k.to_owned()).collect());
     }
     // Primero la foto que puso el usuario en ese lugar
     let id = &d.pois.items[idx].id;
@@ -1190,10 +1218,11 @@ pub fn page(
         let p = ui.painter().clone();
         page_bg(&p, area);
         let k = (area.width() / 1600.0).min(area.height() / 842.0).clamp(0.6, 1.5);
-        super::nav::begin(format!("{:?} {:?} {} {:?}", s.gta.tab, s.gta.prog_group, s.gta.prog_stats, s.gta.brief));
+        super::nav::begin(format!("{:?} {:?} {} {} {:?}", s.gta.tab, s.gta.prog_group, s.gta.prog_stats, s.gta.prog_trophies, s.gta.brief));
         match s.gta.tab {
             GtaTab::Counties => counties_page(ui, &p, s, lang, i18n, d, area, k, actions),
             GtaTab::Brief => brief_page(ui, &p, s, lang, i18n, filters, d, area, k, actions),
+            _ if s.gta.prog_trophies => trophies::page(ui, &p, s, lang, d, area, k, actions),
             _ if s.gta.prog_stats => stats_page(ui, &p, s, lang, filters, d, area, k),
             _ => match s.gta.prog_group {
                 Some(g) => grid_page(ui, &p, s, lang, i18n, filters, d, g, area, k, actions),
@@ -1349,7 +1378,7 @@ fn tiles_page(ui: &mut Ui, p: &Painter, s: &mut UiState, lang: Lang, filters: &F
     let (tw, th, gap) = ((400.0 * k).round(), (601.0 * k).round(), 8.0);
     let x0 = area.min.x + 27.0 * k;
     let y = (area.min.y + (area.height() - th - 46.0 * k) * 0.5).round();
-    let total = (groups.len() + 1) as f32 * (tw + gap) - gap + 54.0 * k;
+    let total = (groups.len() + 2) as f32 * (tw + gap) - gap + 54.0 * k;
     let max = (total - area.width()).max(0.0);
     let id = egui::Id::new("gta_tiles_off");
     let mut off: f32 = ui.data(|m| m.get_temp(id)).unwrap_or(0.0);
@@ -1359,7 +1388,7 @@ fn tiles_page(ui: &mut Ui, p: &Painter, s: &mut UiState, lang: Lang, filters: &F
 
     let mut hovered = None;
     let (f_all, t_all) = total_progress(d.pois, filters);
-    for n in 0..=groups.len() {
+    for n in 0..groups.len() + 2 {
         let r = Rect::from_min_size(pos2((x0 + n as f32 * (tw + gap) - off).round(), y), vec2(tw, th));
         if r.max.x < area.min.x || r.min.x > area.max.x {
             continue;
@@ -1367,8 +1396,10 @@ fn tiles_page(ui: &mut Ui, p: &Painter, s: &mut UiState, lang: Lang, filters: &F
         let resp = hand(ui, r);
         let (title, f, t, g) = if n == 0 {
             (tr(lang, "Estadísticas", "Stats"), f_all, t_all, None)
+        } else if n == 1 {
+            (tr(lang, "Trofeos", "Trophies"), crate::trophies::earned(d.found), crate::trophies::ALL.len(), None)
         } else {
-            let (i, f, t) = groups[n - 1];
+            let (i, f, t) = groups[n - 2];
             (if lang.is_en() { LM_GROUPS[i].name_en } else { LM_GROUPS[i].name_es }, f, t, Some(i))
         };
         kit::grad(p, r, cr(ALL), &[Grad::Linear(155.0, &[(0.0, (72, 48, 88, 1.0)), (1.0, (38, 33, 54, 1.0))])]);
@@ -1377,6 +1408,8 @@ fn tiles_page(ui: &mut Ui, p: &Painter, s: &mut UiState, lang: Lang, filters: &F
             if !drawn {
                 thumb(p, s, &format!("group:{}", LM_GROUPS[i].id), Rect::from_center_size(r.center(), vec2(64.0, 64.0) * k), white(0.8));
             }
+        } else if n == 1 {
+            trophies::tile(p, s, d, r, (58.0 * k).round());
         } else {
             // Estadísticas: el porcentaje total, en grande
             let c = pos2(r.center().x, r.min.y + th * 0.40);
@@ -1409,18 +1442,20 @@ fn tiles_page(ui: &mut Ui, p: &Painter, s: &mut UiState, lang: Lang, filters: &F
                 Some(i) => {
                     s.gta.prog_group = Some(i);
                     s.gta.prog_row = None;
+                    s.gta.prog_folded = false;
                     s.gta.prog_type = None;
                     s.gta.prog_sel = None;
                 }
+                None if n == 1 => s.gta.prog_trophies = true,
                 None => s.gta.prog_stats = true,
             }
         }
     }
-    let first = ((off / (tw + gap)).round() as usize).min(groups.len());
+    let first = ((off / (tw + gap)).round() as usize).min(groups.len() + 1);
     let nt = T(F::Semi, (17.0 * k).max(12.0), 0.0);
     let cy = y + th + 25.0 * k;
     let a = kit::txl(p, x0, cy, &(hovered.unwrap_or(first) + 1).to_string(), nt, Color32::WHITE);
-    kit::txl(p, a.max.x + 6.0, cy, &format!("/ {}", groups.len() + 1), nt, white(0.5));
+    kit::txl(p, a.max.x + 6.0, cy, &format!("/ {}", groups.len() + 2), nt, white(0.5));
 }
 
 fn ring(p: &Painter, c: egui::Pos2, r: f32, w: f32, f: f32) {
@@ -1571,6 +1606,19 @@ fn grid_page(
     if kinds.len() < 2 {
         kinds.clear();
     }
+    if s.gta.foldable.len() != filters.rows.len() {
+        let mut subs: Vec<HashSet<&str>> = vec![HashSet::new(); filters.rows.len()];
+        for it in &d.pois.items {
+            let Some(r) = filters.row_index_of(it) else { continue };
+            if let Some(t) = it.ty.as_deref().or(if filters.rows[r].sf.is_none() { it.sf.as_deref() } else { None }) {
+                subs[r].insert(t);
+            }
+        }
+        s.gta.foldable = subs.iter().map(|v| v.len() > 1).collect();
+    }
+    if s.gta.prog_folded {
+        kinds.clear();
+    }
     let ty = s.gta.prog_type.clone().filter(|t| kinds.iter().any(|v| v.0 == *t));
     let mut pick: Option<(usize, Option<String>)> = None;
     let off = super::win::scroll(ui, &format!("gta_index_{group}"), index, (rows.len() + kinds.len()) as f32 * rh);
@@ -1581,13 +1629,13 @@ fn grid_page(
     for &i in &rows {
         let row = &filters.rows[i];
         let val = format!("{}/{}", row.found, row.count);
-        if index_row(&mut u, &q, slot, k, i == cur && ty.is_none(), (if lang.is_en() { &row.label_en } else { &row.label }, &val)) {
+        if index_row(&mut u, &q, slot, k, i == cur && ty.is_none(), (if lang.is_en() { &row.label_en } else { &row.label }, &val), s.gta.foldable[i].then_some(i == cur && !s.gta.prog_folded)) {
             pick = Some((i, None));
         }
         slot = slot.translate(vec2(0.0, rh));
         for (id, label, (f, t)) in kinds.iter().filter(|_| i == cur) {
             let r = Rect::from_min_max(slot.min + vec2(16.0 * k, 0.0), slot.max);
-            if index_row(&mut u, &q, r, k, ty.as_ref() == Some(id), (label, &format!("{f}/{t}"))) {
+            if index_row(&mut u, &q, r, k, ty.as_ref() == Some(id), (label, &format!("{f}/{t}")), None) {
                 pick = Some((i, Some(id.clone())));
             }
             slot = slot.translate(vec2(0.0, rh));
@@ -1599,6 +1647,8 @@ fn grid_page(
     };
     let pick_done = pick.is_some();
     if let Some((row, t)) = pick {
+        // Tocar la que ya está elegida la cierra o la vuelve a abrir
+        s.gta.prog_folded = row == cur && t.is_none() && !s.gta.prog_folded;
         s.gta.prog_row = Some(row);
         s.gta.prog_type = t;
         s.gta.prog_sel = None;
@@ -1717,7 +1767,8 @@ fn place_name(it: &crate::pois::PoiItem, lang: Lang, i18n: &I18n, zone: bool) ->
     if zone && !it.r.is_empty() { format!("{n} · {}", i18n.poi(lang, &it.r)) } else { n.to_owned() }
 }
 
-fn index_row(ui: &mut Ui, p: &Painter, r: Rect, k: f32, sel: bool, (label, val): (&str, &str)) -> bool {
+/// `open`: si la fila tiene subgrupos, y si se ven.
+fn index_row(ui: &mut Ui, p: &Painter, r: Rect, k: f32, sel: bool, (label, val): (&str, &str), open: Option<bool>) -> bool {
     let resp = hand(ui, r);
     let hov = resp.hovered();
     let on = sel.then(|| chosen_row(p, r));
@@ -1727,7 +1778,13 @@ fn index_row(ui: &mut Ui, p: &Painter, r: Rect, k: f32, sel: bool, (label, val):
     let ink = on.unwrap_or(if hov { Color32::WHITE } else { TEXT });
     let t = T(F::Semi, (14.5 * k).max(11.5), 0.0);
     let vx = kit::txr(p, r.max.x - 12.0, r.center().y, val, T(F::Semi, (13.0 * k).max(11.0), 0.0), on.unwrap_or(white(if hov { 0.9 } else { 0.6 }))).min.x;
-    kit::txl(p, r.min.x + 14.0, r.center().y, &t.fit(p, label, vx - 10.0 - r.min.x - 14.0), t, ink);
+    let x = r.min.x + 14.0;
+    let arrow = if open.is_some() { 22.0 * k } else { 0.0 };
+    let end = kit::txl(p, x, r.center().y, &t.fit(p, label, vx - 10.0 - arrow - x), t, ink).max.x;
+    if let Some(open) = open {
+        let a = ui.ctx().animate_bool_with_time(resp.id.with("open"), open, 0.15);
+        chevron(p, pos2(end + 14.0 * k, r.center().y + 1.0), 5.0 * k, a, 1.8, ink);
+    }
     line_fade(p, r.min.x, r.max.x, r.max.y);
     resp.clicked()
 }

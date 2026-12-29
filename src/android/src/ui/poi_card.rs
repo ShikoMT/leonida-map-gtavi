@@ -405,7 +405,8 @@ pub fn show_info_card(
                                     kit::txc(&cp, pz_r, tr(lang, "Sin vista previa", "No preview"), T(F::M600, 11.0, 0.0), white(0.45));
                                 }
                             }
-                            let tag_txt = i18n.ui(lang, if has_user { "ic_your_capture" } else { "ic_game_ref" });
+                            let look = !has_user && item.img.as_deref().is_some_and(|m| m.starts_with("mod_"));
+                            let tag_txt = if look { tr(lang, "Así se ve en el juego", "What it looks like in game") } else { i18n.ui(lang, if has_user { "ic_your_capture" } else { "ic_game_ref" }) };
                             let tag_t = T(F::M800, 9.5, 0.2);
                             let tag_w = tag_t.width(&cp, tag_txt) + 14.0;
                             let tag_r = Rect::from_min_size(pos2(pz_r.min.x + 7.0, pz_r.max.y - 26.0), vec2(tag_w, 20.0));
