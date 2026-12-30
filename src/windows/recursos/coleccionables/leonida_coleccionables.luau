@@ -54,6 +54,8 @@ local CFG = {
     LANG_ES_MX = 0xA39448F0,
     LANG_ES = 0xC15B10C4,
     KEY_REP = "lc_rep",
+    KEY_VISTOS = "lc_vistos",
+    AUSENTE_VECES = 6,         -- controles seguidos sin ver el objeto para darlo por agarrado
     KEY_PART = "lc_partidas",
     MARCAS_MAX = 12,           -- fechas que se guardan para reconocer cada partida
     PARTIDAS_MAX = 24,
@@ -127,6 +129,48 @@ local PARTES = {
 
 local PARTE_LUGAR = { [0xF4B87D75] = "revistas_-2347_-5522_3", [0xD4B6F9A5] = "revistas_-2353_-5518_6" }
 
+-- Revistas de estilo: el id de cada una y su lugar (salen de los archivos del juego)
+local ID_LUGAR = {
+    [0x1227A854] = "estilo_-6973_3743_5",
+    [0x009A853A] = "estilo_-1871_-5418_13",
+    [0x2F5562AF] = "estilo_-1832_-2444_8",
+    [0xB3C1EB86] = "estilo_1700_1045_25",
+    [0xA133C66A] = "estilo_-343_-2583_2",
+    [0x5E1FABD5] = "estilo_-1228_-1442_148",
+    [0xF288D4AD] = "estilo_-244_2186_2",
+    [0xE219F40F] = "estilo_-2177_-5281_4",
+    [0xADBF8B5B] = "estilo_-4931_-2989_7",
+    [0xB0E1C5A9] = "estilo_-233_2031_2",
+    [0xF9A7D734] = "estilo_1946_1829_40",
+    [0x0B71FAC8] = "estilo_-976_1508_4",
+    [0x79AC573F] = "estilo_-5310_3469_66",
+    [0x75E0E07E] = "estilo_-1625_456_4",
+    [0x40F2F6A3] = "estilo_-6134_4379_16",
+    [0x1B29AB11] = "estilo_-1572_2947_17",
+    [0xDE373129] = "estilo_1487_77_110",
+    [0x308755CC] = "estilo_-2744_-6078_6",
+    [0x01E9F88E] = "estilo_-2627_-3472_9",
+    [0x9785A3C7] = "estilo_-5235_-7273_1",
+    [0xD4281D0B] = "estilo_-458_1815_8",
+    [0x7B5B708D] = "estilo_-6337_4368_12",
+    [0xEE0755FF] = "estilo_1293_2730_2",
+    [0x981CAA2B] = "estilo_-5708_6790_6",
+    [0x8A720ED6] = "estilo_-5090_3890_2",
+    [0x25A44538] = "estilo_-4249_6546_297",
+    [0x1666A6BD] = "estilo_189_-1651_3",
+    [0xE1D23D95] = "estilo_-6001_3321_48",
+    [0x33FBE1E7] = "estilo_-9090_1821_1",
+    [0x410B7ADE] = "estilo_-2820_-3353_5",
+    [0x32B6DE35] = "estilo_-3203_4092_28",
+    [0xDD543371] = "estilo_-5929_-6149_2",
+    [0xCF8A97DE] = "estilo_-5434_6511_85",
+    [0x7810E8E8] = "estilo_-2682_6542_173",
+    [0x5D7EB3C4] = "estilo_-4497_3842_21",
+    [0x143BA13F] = "estilo_-5304_8094_1",
+    [0x05FC04C0] = "estilo_-3981_8450_10",
+    [0xFBB8F162] = "estilo_-4428_5361_169",
+}
+
 -- ---------------------------------------------------------------------------
 -- Indices en memoria (armados una sola vez al cargar)
 -- ---------------------------------------------------------------------------
@@ -142,6 +186,8 @@ local IDX = {
     stat_items = {},      -- lista de indices con det == 4
     objetos = {},         -- lista de indices con det == 5 (objeto que desaparece al agarrarlo)
     rep_por_hash = {},
+    con_id = {},          -- lista de { id del juego, indice } de ID_LUGAR
+    con_modelo = {},      -- lista de { indice, grupo }: repetidos con el modelo que se ve en el lugar
 }
 
 do
@@ -185,6 +231,11 @@ do
                 IDX.rep_items[#IDX.rep_items + 1] = entry
             end
             entry.indices[#entry.indices + 1] = i
+            if p[11] ~= nil then
+                IDX.con_modelo[#IDX.con_modelo + 1] = { i, entry }
+                -- Otra copia de una revista que ya tenes no suma en el juego: se mira si desaparece
+                IDX.objetos[#IDX.objetos + 1] = i
+            end
             if ch ~= 0 then
                 if IDX.col_por_cath[ch] == nil then
                     IDX.col_por_cath[ch] = {}
@@ -203,10 +254,18 @@ do
             end
             local il = rep_cat_seen[ch].indices
             il[#il + 1] = i
+            if p[11] ~= nil then
+                IDX.con_modelo[#IDX.con_modelo + 1] = { i, rep_cat_seen[ch] }
+            end
         elseif det == 4 and h ~= 0 then
             IDX.stat_items[#IDX.stat_items + 1] = i
         elseif det == 5 then
             IDX.objetos[#IDX.objetos + 1] = i
+        end
+    end
+    for h, id in pairs(ID_LUGAR) do
+        if IDX.por_id[id] ~= nil then
+            IDX.con_id[#IDX.con_id + 1] = { h, IDX.por_id[id] }
         end
     end
 end
@@ -294,6 +353,9 @@ local DET = {
     t_marcas = 0.0,
     obj = {},              -- indice -> { visto, falta }
     obj_modelo = {},
+    base_i = 1,
+    vistos = {},           -- modelos que alguna vez se vieron en su lugar (se guardan)
+    ausente = {},          -- indice -> controles seguidos sin ver el objeto
     -- verificacion post-pausa para distinguir carga de otra partida vs pickup en transicion
     post_pendiente = false,
     post_cursor_u = 1,
@@ -357,6 +419,12 @@ local function cargar_preferencias()
                     marcas[tonumber(h)] = tonumber(t)
                 end
                 ST.partidas[#ST.partidas + 1] = { id = id, marcas = marcas }
+            end
+        end
+        local vistos = vise.storage.get(CFG.KEY_VISTOS)
+        if type(vistos) == "string" then
+            for m in string.gmatch(vistos, "[^,]+") do
+                DET.vistos[m] = true
             end
         end
     end)
@@ -510,15 +578,16 @@ end
 
 -- true / false si el objeto del punto esta o no; nil si no se pudo preguntar
 local function objeto_presente(p)
-    local modelo = DET.obj_modelo[p[9]]
+    local nombre = p[11] or p[9]
+    local modelo = DET.obj_modelo[nombre]
     if modelo == nil then
-        local okm, m = pcall(vise.mm3_64, p[9])
+        local okm, m = pcall(vise.mm3_64, nombre)
         if not okm or type(m) ~= "string" then
             log_error_una_vez("modelo", tostring(m))
             return nil
         end
         modelo = m
-        DET.obj_modelo[p[9]] = m
+        DET.obj_modelo[nombre] = m
     end
     for v = 1, 2 do
         local ok, h = pcall(vise.native.call, NAT.CLOSEST_OBJ, "v3,f32,u64,u64,b->h", p[3], p[4], p[5], CFG.OBJ_RADIO_M, modelo, 0, v == 1)
@@ -1021,9 +1090,29 @@ local function revisar_faltas()
     end
 end
 
+-- Las que tienen id propio se leen una por una. Devuelve cuantas marco
+local function marcar_por_id(ci, es_baseline)
+    local n = 0
+    for k = 1, #IDX.con_id do
+        local h, idx = IDX.con_id[k][1], IDX.con_id[k][2]
+        local id = PUNTOS[idx][1]
+        if PUNTOS[idx][2] == ci and not ST.encontrados_juego[id] then
+            local cnt, ok = leer_collectable_found(h)
+            if ok and cnt > 0 then
+                marcar_encontrado(idx, es_baseline)
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
+
 local function resolver_repetido_cercano(etiqueta, indices, veces)
     local marcados = 0
-    for _ = 1, veces do
+    if indices[1] ~= nil and CATEGORIAS[PUNTOS[indices[1]][2]][1] == "estilo" then
+        marcados = marcar_por_id(PUNTOS[indices[1]][2])
+    end
+    for _ = marcados + 1, veces do
         local idx, dist = buscar_mas_cercano(indices, CFG.RADIO_CERCANIA_M)
         if idx ~= nil then
             marcar_encontrado(idx)
@@ -1049,6 +1138,8 @@ local function reiniciar_linea_base(motivo)
     DET.base_r = 1
     DET.base_c = 1
     DET.base_s = 1
+    DET.base_i = 1
+    DET.ausente = {}
     DET.unico_visto = {}
     DET.stat_visto = {}
     DET.rep_item_cnt = {}
@@ -1073,6 +1164,26 @@ local function reiniciar_linea_base(motivo)
     DET.activo_seg = 0.0
     DET.t_marcas = 0.0
     ST.necesita_repaso = true
+end
+
+-- Repetidos agarrados antes de tener el mod: el juego dice cuantos, no cuales. Si faltan ubicar y
+-- al lado del jugador hay un lugar sin su objeto, es uno de esos.
+local function sin_ubicar(g)
+    local n
+    if g.itemHash ~= nil then
+        n = DET.rep_cat_cnt[g.catHash]
+    else
+        n = DET.rep_item_cnt[g.hash]
+    end
+    if n == nil or n <= 0 then
+        return 0
+    end
+    for k = 1, #g.indices do
+        if esta_encontrado(PUNTOS[g.indices[k]][1]) then
+            n = n - 1
+        end
+    end
+    return n
 end
 
 local function paso_baseline()
@@ -1148,6 +1259,16 @@ local function paso_baseline()
         presupuesto = presupuesto - 1
     end
 
+    while presupuesto > 0 and DET.base_i <= #IDX.con_id do
+        local cid = IDX.con_id[DET.base_i]
+        local cnt, ok = leer_collectable_found(cid[1])
+        if ok and cnt > 0 then
+            marcar_encontrado(cid[2], true)
+        end
+        DET.base_i = DET.base_i + 1
+        presupuesto = presupuesto - 1
+    end
+
     while presupuesto > 0 and DET.base_s > #IDX.stat_items and DET.base_t <= #IDX.col_unicos do
         local idx = IDX.col_unicos[DET.base_t]
         if DET.unico_visto[idx] then
@@ -1161,6 +1282,7 @@ local function paso_baseline()
         and DET.base_r > #IDX.rep_items
         and DET.base_c > (#IDX.rep_cats + #IDX.col_cats)
         and DET.base_s > #IDX.stat_items
+        and DET.base_i > #IDX.con_id
         and DET.base_t > #IDX.col_unicos then
         DET.fase = "activo"
         elegir_partida()
@@ -1169,6 +1291,18 @@ local function paso_baseline()
         DET.cursor_stat = 1
         ST.necesita_repaso = true
         detectar_idioma_juego()
+        for k = 1, #IDX.rep_items do
+            local g = IDX.rep_items[k]
+            if g.partes ~= nil and sin_ubicar(g) > 0 then
+                log_info("sin ubicar: " .. sin_ubicar(g) .. " de " .. PUNTOS[g.indices[1]][6])
+            end
+        end
+        for k = 1, #IDX.rep_cats do
+            local g = IDX.rep_cats[k]
+            if sin_ubicar(g) > 0 then
+                log_info("sin ubicar: " .. sin_ubicar(g) .. " de " .. PUNTOS[g.indices[1]][6])
+            end
+        end
         log_info("linea base lista (" .. tostring(#PUNTOS) .. " puntos, idioma=" .. ST.lang .. ")")
     end
 end
@@ -1288,7 +1422,7 @@ local function paso_chequeo_post_pausa()
     end
 end
 
--- Ropa, relojes y botellas: el juego no dice si los tenes, pero el objeto deja de estar
+-- Ropa, relojes, botellas y revistas: el juego no dice si los tenes, pero el objeto deja de estar
 local function vigilar_objetos()
     local lejos2 = CFG.OBJ_CERCA_M * CFG.OBJ_CERCA_M
     local cerca2 = CFG.OBJ_AGARRE_M * CFG.OBJ_AGARRE_M
@@ -1322,6 +1456,45 @@ local function vigilar_objetos()
             elseif hay == false and d2 <= cerca2 and not e.avisado then
                 e.avisado = true
                 log_info("cerca de " .. p[1] .. " y el objeto no se ve")
+            end
+        end
+    end
+end
+
+local function vigilar_ausentes()
+    local cerca2 = CFG.OBJ_AGARRE_M * CFG.OBJ_AGARRE_M
+    for k = 1, #IDX.con_modelo do
+        local idx, g = IDX.con_modelo[k][1], IDX.con_modelo[k][2]
+        local p = PUNTOS[idx]
+        local dx, dy, dz = p[3] - ST.px, p[4] - ST.py, p[5] - ST.pz
+        if dx * dx + dy * dy + dz * dz > cerca2 then
+            DET.ausente[idx] = nil
+        elseif not esta_encontrado(p[1]) then
+            local hay = objeto_presente(p)
+            if hay then
+                DET.ausente[idx] = nil
+                if not DET.vistos[p[11]] then
+                    DET.vistos[p[11]] = true
+                    local l = {}
+                    for m in pairs(DET.vistos) do
+                        l[#l + 1] = m
+                    end
+                    if type(vise.storage) == "table" and type(vise.storage.set) == "function" then
+                        pcall(vise.storage.set, CFG.KEY_VISTOS, table.concat(l, ","))
+                    end
+                end
+            elseif hay == false then
+                local n = (DET.ausente[idx] or 0) + 1
+                DET.ausente[idx] = n
+                -- Sin haber visto nunca ese modelo no se puede asegurar que falte
+                if n == CFG.AUSENTE_VECES then
+                    local quedan = sin_ubicar(g)
+                    log_info("no esta " .. p[1] .. " (sin ubicar: " .. quedan .. ", modelo visto: " .. tostring(DET.vistos[p[11]] == true) .. ")")
+                    if quedan > 0 and DET.vistos[p[11]] then
+                        marcar_encontrado(idx)
+                        guardar_repetido(p[1])
+                    end
+                end
             end
         end
     end
@@ -1461,6 +1634,7 @@ local function paso_vigilancia_vivo(dt)
     if DET.t_obj >= CFG.POLL_OBJ_SEG then
         DET.t_obj = 0.0
         vigilar_objetos()
+        vigilar_ausentes()
     end
 
     DET.t_lento = DET.t_lento + dt

@@ -9,17 +9,17 @@ use crate::i18n::{Lang, tr};
 use egui::{Color32, Rect, pos2, vec2};
 
 /// Versión de estas novedades (una corrección chica sin novedades no la cambia).
-pub const VERSION: &str = "3.1.0";
+pub const VERSION: &str = "3.1.1";
 
 /// Icono, color, título y texto (español, inglés).
 type Card = (&'static str, (u8, u8, u8), [&'static str; 2], [&'static str; 2]);
 const CARDS: [Card; 8] = [
     (
         "c_map", (255, 122, 182),
-        ["Coleccionables en el juego", "Collectibles in the game"],
+        ["Coleccionables, corregido", "Collectibles, fixed"],
         [
-            "Los que tenés cerca salen en el **minimapa** del juego. Al agarrar uno desaparece y se marca solo en el mapa.",
-            "The ones near you show up on the game's **minimap**. Pick one up and it goes away and gets marked on the map.",
+            "Las **revistas** que agarrás se van del **minimapa** aunque ya tuvieras otra igual, y se reconocen más de las que ya tenías.",
+            "**Magazines** you pick up leave the **minimap** even if you already had another copy, and more of the ones you own are recognized.",
         ],
     ),
     (

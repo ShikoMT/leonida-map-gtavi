@@ -10,7 +10,7 @@ use crate::scroll::show_vertical_clipped;
 use egui::{Color32, CornerRadius, Order, Rect, Sense, pos2, vec2};
 
 /// Version these news belong to (a small fix without news does not change it).
-pub const VERSION: &str = "3.1.0";
+pub const VERSION: &str = "3.1.1";
 
 /// Icon, title and text (Spanish, English).
 type Card = (&'static str, [&'static str; 2], [&'static str; 2]);
@@ -56,11 +56,11 @@ const CARDS: [Card; 6] = [
         ],
     ),
     (
-        "t_globe",
-        ["Idioma en General", "Language in General"],
+        "t_star",
+        ["Botón Coleccionables", "Collectibles button"],
         [
-            "El idioma y el estilo del cartel de trofeos están ahora en **Configuración → General**.",
-            "The language and the trophy pop-up style are now in **Settings → General**.",
+            "En la lista, prende todo lo que suma a la **colección**, sin las actividades. Es el mismo que ya estaba en la PC.",
+            "In the list, it turns on everything that counts for the **collection**, without activities. Same as on PC.",
         ],
     ),
 ];

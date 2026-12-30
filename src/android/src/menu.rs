@@ -569,6 +569,28 @@ impl FilterState {
         }
     }
 
+    pub fn collectibles_on(&self) -> bool {
+        COLLECTIBLES.iter().all(|c| {
+            self.enabled_cats.contains(*c)
+                && !self.active_subfilter.contains_key(*c)
+                && !self.off_sf.iter().any(|k| k.split_once("::").is_some_and(|(cat, _)| cat == *c))
+        })
+    }
+
+    /// Turns every collectible on or off and leaves the other filters alone.
+    pub fn toggle_collectibles(&mut self) {
+        let on = !self.collectibles_on();
+        for c in COLLECTIBLES {
+            self.active_subfilter.remove(*c);
+            self.off_sf.retain(|k| k.split_once("::").is_none_or(|(cat, _)| cat != *c));
+            if on {
+                self.enabled_cats.insert((*c).to_owned());
+            } else {
+                self.enabled_cats.remove(*c);
+            }
+        }
+    }
+
     /// Con algo a la vista oculta todo; sin nada a la vista muestra todo.
     pub fn toggle_hide_all(&mut self, pois: &PoiDatabase) {
         self.set_all(pois, !self.any_on());
@@ -643,6 +665,12 @@ impl FilterState {
         out
     }
 }
+
+/// What counts for the collection (same list as the PC app).
+pub const COLLECTIBLES: &[&str] = &[
+    "cartas", "doblones", "listas", "libros", "revistas", "estilo", "relojes", "flamencos", "ahol", "botellas", "wyman",
+    "armas_unicas", "atuendos", "perdibles", "waink",
+];
 
 #[cfg(test)]
 mod tests {

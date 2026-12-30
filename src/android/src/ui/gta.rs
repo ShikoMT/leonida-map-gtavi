@@ -918,20 +918,16 @@ fn general_list(
     let lang = s.lang;
     let (f, t) = total_progress(pois, filters);
     let any = filters.any_on();
-    let gta = kit::skin();
-    let rows: [(&str, &str, Option<bool>, bool); 6] = [
-        ("g_near", tr(lang, "Más cercano sin encontrar", "Nearest not found"), None, true),
-        ("g_found", i18n.ui(lang, "fd_hide_found"), Some(s.hide_found), false),
-        (if any { "g_eye_off" } else { "g_eye" }, if any { tr(lang, "Ocultar todo", "Hide all") } else { tr(lang, "Mostrar todo", "Show all") }, None, false),
-        ("g_import", tr(lang, "Importar progreso", "Import progress"), None, false),
-        ("g_export", tr(lang, "Exportar progreso", "Export progress"), None, false),
-        ("g_reset", tr(lang, "Reiniciar progreso", "Reset progress"), None, false),
+    let rows: [(&str, &str, Option<bool>); 6] = [
+        ("g_found", i18n.ui(lang, "fd_hide_found"), Some(s.hide_found)),
+        (if any { "g_eye_off" } else { "g_eye" }, if any { tr(lang, "Ocultar todo", "Hide all") } else { tr(lang, "Mostrar todo", "Show all") }, None),
+        ("g_collect", tr(lang, "Coleccionables", "Collectibles"), Some(filters.collectibles_on())),
+        ("g_import", tr(lang, "Importar progreso", "Import progress"), None),
+        ("g_export", tr(lang, "Exportar progreso", "Export progress"), None),
+        ("g_reset", tr(lang, "Reiniciar progreso", "Reset progress"), None),
     ];
-    // Classic: "nearest" lives in the round buttons
-    let shown = |i: &usize| gta || *i != 0;
-    let order: Vec<usize> = (0..rows.len()).filter(shown).collect();
     let (head, rh) = (56.0, 46.0);
-    let (off, drag) = g.side.run(ui, "general", list, head + order.len() as f32 * rh + 12.0, false, now_s, free);
+    let (off, drag) = g.side.run(ui, "general", list, head + rows.len() as f32 * rh + 12.0, false, now_s, free);
     let q = p.with_clip_rect(list);
     let y0 = list.min.y - off;
     kit::txl(&q, list.min.x + 2.0, y0 + 13.0, tr(lang, "Progreso total", "Total progress"), T(F::V400, 15.0, 0.0), TEXT);
@@ -939,9 +935,8 @@ fn general_list(
     kit::txr(&q, list.max.x - 6.0, y0 + 13.0, &pct, T(F::V600, 12.5, 0.0), PINK);
     meter(&q, Rect::from_min_size(pos2(list.min.x + 2.0, y0 + 30.0), vec2(list.width() - 8.0, 5.0)), frac(f, t));
     line_fade(&q, list.min.x, list.max.x, y0 + 55.0);
-    for (at, i) in order.into_iter().enumerate() {
-        let (icon, label, sw, arrow) = rows[i];
-        let r = Rect::from_min_size(pos2(list.min.x, y0 + 56.0 + at as f32 * rh), vec2(list.width(), rh - 1.0));
+    for (i, (icon, label, sw)) in rows.into_iter().enumerate() {
+        let r = Rect::from_min_size(pos2(list.min.x, y0 + 56.0 + i as f32 * rh), vec2(list.width(), rh - 1.0));
         let (hit, down) = tap(ui, r, list, drag);
         if down {
             pressed(&q, r);
@@ -955,21 +950,22 @@ fn general_list(
             if on {
                 check(&q, b.center(), 1.1, PINK);
             }
-        } else if arrow {
-            chevron(&q, pos2(r.max.x - 18.0, r.center().y), 7.0, 0.0, 2.0, TEXT);
         }
         line_fade(&q, r.min.x, r.max.x, r.max.y);
         if !hit {
             continue;
         }
         match i {
-            0 => actions.go_nearest_unfound = true,
-            1 => {
+            0 => {
                 s.hide_found = !s.hide_found;
                 actions.hide_found_changed = true;
             }
-            2 => {
+            1 => {
                 filters.toggle_hide_all(pois);
+                actions.filters_changed = true;
+            }
+            2 => {
+                filters.toggle_collectibles();
                 actions.filters_changed = true;
             }
             3 => actions.start_import_progress = true,
